@@ -163,6 +163,14 @@ class TtsSettings with SettingsBase {
 
   Future<void> setOpenaiTtsApiKey(String value) async {
     final trimmed = value.trim();
+    // Null prefs = in-memory sandbox. Never touch the live OS keychain,
+    // and the field must hold the key before this returns (callers do not
+    // always await) — same rule as WebSearchSettings.setSearchApiKey.
+    if (prefs == null) {
+      _openaiTtsApiKey = trimmed;
+      notify();
+      return;
+    }
     if (trimmed.isEmpty) {
       await _secureStore.delete(k('openai_tts_api_key'));
     } else {
@@ -186,6 +194,11 @@ class TtsSettings with SettingsBase {
 
   Future<void> setElevenlabsApiKey(String value) async {
     final trimmed = value.trim();
+    if (prefs == null) {
+      _elevenlabsApiKey = trimmed;
+      notify();
+      return;
+    }
     if (trimmed.isEmpty) {
       await _secureStore.delete(k('elevenlabs_api_key'));
     } else {
