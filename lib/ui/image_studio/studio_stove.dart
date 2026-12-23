@@ -428,9 +428,12 @@ class _StudioStoveState extends State<StudioStove> {
               decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text(
-              '${widget.backendName} · ${widget.reachable ? 'Connected' : 'Not connected'}',
-              style: TextStyle(color: primary),
+            Flexible(
+              child: Text(
+                '${widget.backendName} · ${widget.reachable ? 'Connected' : 'Not connected'}',
+                style: TextStyle(color: primary),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
