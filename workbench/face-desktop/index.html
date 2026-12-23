@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Alice" />
+<meta name="theme-color" content="#062e1d" />
+<title>Alice — Home (v6: Current Story)</title>
+<link href="assets/alice-desktop-fonts.css" rel="stylesheet" />
+<style>
+  :root{
+    --dark:#062e1d; --dark-2:#0a3d27; --green:#00914f; --green-deep:#0e6b38;
+    --sage:#dce8dc; --sage-2:#cddccd; --mint:#bfeeda; --gold:#c9a24d;
+    --bg:#062e1d; --surface:#0b3a26; --surface-2:#0e4630; --ink:#dce8dc;
+    --ink-soft:#a9c6ae; --line:#1e5c3e; --accent:#bfeeda; --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(720px 340px at 88% -60px,rgba(0,145,79,.35),transparent 65%),radial-gradient(560px 300px at -80px 110%,rgba(0,204,204,.05),transparent 55%),linear-gradient(118deg,rgba(4,31,19,.72) 0%,rgba(6,46,29,.68) 46%,rgba(4,31,19,.78) 100%),url("assets/alice-background.webp") center/cover fixed;min-height:100vh;color:var(--ink);font-family:"Jost","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.55}
+  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);padding:14px 0 10px}
+  .titlebar{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start}
+  .tb-side{color:var(--ink-soft);font-size:13px;letter-spacing:.04em;padding-top:10px}
+  .tb-side b{display:block;color:var(--sage);font-weight:600;font-size:15px}
+  .tb-side span{display:block;margin-top:6px;font-size:12.5px}
+  .tb-right{text-align:right}
+  .brand{text-align:center}
+  .brand .product{color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font-size:13px}
+  .brand .rabbit-hole{color:var(--sage);font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;line-height:1.05;letter-spacing:.04em}
+  .brand h1{margin:2px 0 0;font-size:88px;line-height:1;color:var(--sage);letter-spacing:.02em}
+  .brand h1 .ring{display:inline-block;border:3px solid var(--gold);border-radius:50%;width:76px;height:76px;line-height:70px;font-size:54px;color:var(--gold);vertical-align:8px;margin-right:8px}
+  .brand .tag{color:var(--mint);font-style:italic;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;margin-top:2px}
+  main{
+    display:grid;gap:14px;padding:18px 0 28px;
+    grid-template-columns:1.2fr 1.7fr 1.2fr;
+    grid-template-areas:
+      "selectmodel crystal backend"
+      "stage currentstory party"
+      "lore lore lore"
+      "faq faq faq";
+    align-items:start;
+  }
+  .cell{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px}
+  .cell h2{margin:0 0 8px;font-size:24px;color:var(--sage)}
+  .cell h3{margin:0 0 6px;font-size:20px;color:var(--sage)}
+  .muted{color:var(--ink-soft);font-size:14px}
+  .area-selectmodel{grid-area:selectmodel}
+  .area-backend{grid-area:backend}
+  .area-stage{grid-area:stage;display:flex;flex-direction:column;justify-content:space-between}
+  .area-currentstory{grid-area:currentstory;display:flex;flex-direction:column}
+  .area-party{grid-area:party;display:flex;flex-direction:column;justify-content:flex-start}
+  .area-pocket{grid-area:pocket}
+  .area-lore{grid-area:lore;text-align:center}
+  .area-faq{grid-area:faq}
+  .faq-item{margin-top:14px}
+  .toprow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .toprow a{font-size:14px}
+  .cf-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cf-nav button{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px}
+  .cf-nav .new{background:var(--green-deep);color:#f2faf4;border-color:var(--green);box-shadow:0 10px 26px rgba(0,145,79,.35)}
+  .cf-actions{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .cf-actions button{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:6px 14px}
+  .roster{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .roster h3{margin:0 0 8px;font-size:16px;color:var(--sage)}
+  .roster-list{display:flex;flex-direction:column;gap:8px}
+  .roster-row{display:flex;align-items:center;gap:10px;background:var(--dark-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .roster-row img{width:40px;height:40px;object-fit:cover;object-position:top;border-radius:8px}
+  .roster-row .roster-swatch{width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#0a3d27,#062e1d)}
+  .roster-row .roster-info{flex:1;min-width:0}
+  .roster-row .roster-info b{display:block;color:var(--sage);font-size:15px}
+  .roster-row .roster-info span{color:var(--sage);opacity:.75;font-size:13px}
+  .roster-row button{background:var(--green);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:14px}
+  .roster-row button:disabled{background:var(--dark-2);color:var(--sage);opacity:.6}
+
+  .bs-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .bs-row:last-child{border-bottom:0}
+  .bs-row span{color:var(--muted);font-size:15px}
+  .bs-row b{font-weight:600;color:var(--sage);text-align:right}
+  .coverflow-note{text-align:center;color:var(--ink-soft);font-size:13px;font-style:italic;margin:2px 0 0}
+  .clear-btn{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin-top:10px}
+  /* ---- TRUE COVER FLOW ---- */
+  .coverflow{position:relative;height:280px;perspective:1000px;overflow:hidden}
+  .cf-card{position:absolute;left:50%;top:8px;width:170px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .45s ease,opacity .45s ease,box-shadow .3s ease,border-color .3s ease;transform-style:preserve-3d;cursor:pointer}
+  .cf-card img{width:100%;height:200px;object-fit:cover;object-position:top;display:block}
+  .cf-card .cf-info{padding:8px 10px}
+  .cf-card.is-active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 28px rgba(0,0,0,.35)}
+  .cf-card .cf-info b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;color:var(--sage)}
+  .cf-card .cf-info span{color:var(--ink-soft);font-size:13px}
+  .cf-card .swatch{height:200px}
+  .cf-card .sw-story{background:linear-gradient(180deg,#0a1f14,#0e6b38 60%,#bfeeda);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+  .cf-card .sw-new{background:linear-gradient(180deg,#0e6b38,#00914f 60%,#bfeeda)}
+  .cf-card.model-card .cf-info b{font-size:22px}
+  .cf-card.model-card .cf-info span{font-size:14px}
+  /* ---- CURRENT STORY: the big perspective frame ---- */
+  .cloth-tabs{display:flex;gap:6px;margin:8px 0 0}
+  .cloth-tab{flex:1;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px}
+  .cloth-tab.active{background:var(--green-deep);color:#f2faf4;border-color:var(--green)}
+  #sockLength .cloth-tabs{flex-wrap:wrap}
+  .cloth-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .cloth-items[hidden]{display:none}
+  @media (max-width:900px){
+    main{grid-template-columns:1fr;grid-template-areas:"selectmodel" "backend" "stage" "currentstory" "party" "lore" "faq"}
+    .area-stage,.area-party{aspect-ratio:auto}
+  }
+  /* Dynamic, without the crash: transform + opacity only. */
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .cell{animation:riseIn .5s ease both}
+  .cell:nth-child(2){animation-delay:.06s}
+  .cell:nth-child(3){animation-delay:.12s}
+  .cell:nth-child(4){animation-delay:.18s}
+  .cell:nth-child(5){animation-delay:.24s}
+  .cell:nth-child(6){animation-delay:.3s}
+  .cell:nth-child(7){animation-delay:.36s}
+  button{transition:transform .15s ease,box-shadow .15s ease}
+  button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .cf-card:hover{box-shadow:0 10px 28px rgba(0,0,0,.2)}
+  @media (prefers-reduced-motion:reduce){
+    .cell{animation:none}
+    button,.cf-card{transition:none}
+  }
+  .inv-count{float:right;font-size:13px;letter-spacing:.08em;color:var(--ink-soft)}
+  .inv-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .inv-list[hidden]{display:none}
+  .inv-row{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px;color:var(--sage);cursor:pointer;text-align:left}
+  .inv-row .inv-qty{color:var(--ink-soft);font-size:14px}
+  .inv-row.selected{border-color:var(--gold);background:var(--dark-2)}
+  .inv-row.selected .inv-name::before{content:"\25b8 ";color:var(--gold)}
+  .inv-row.equipped .inv-name::before{content:"\2713 ";color:var(--green)}
+  .inspect-panel{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .inspect-panel[hidden]{display:none}
+  .inspect-panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin:0 0 4px;color:var(--sage)}
+  .stat-panel{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .stat-group ~ .stat-group{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .stat-group-label{font-size:13px;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 8px}
+  .stat-panel h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;margin:0;color:var(--sage)}
+  .stat-job{color:var(--gold);font-size:13px;letter-spacing:.12em;margin:2px 0 8px}
+  .stat-pill{display:inline-block;background:var(--gold);color:#1a1206;border-radius:4px;padding:3px 9px;font-weight:600;font-size:13px;letter-spacing:.04em;margin:0 0 8px}
+  .stat-trait{color:var(--mint);font-size:14px;letter-spacing:.06em;margin:0 0 8px}
+  .stat-desc{font-size:15px;margin:0 0 12px}
+  .stat-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .stat-label{width:110px;font-size:13px;letter-spacing:.08em;color:var(--ink-soft)}
+  .stat-track{flex:1;height:10px;background:rgba(220,232,220,.14);border:1px solid rgba(220,232,220,.3);border-radius:3px;overflow:hidden}
+  .stat-fill{height:100%}
+  .fill-voice{background:var(--green)}
+  .fill-vision{background:#00cccc}
+  .fill-story{background:var(--gold)}
+  .fill-atb{background:var(--gold)}
+  .stat-num{font-size:13px;color:var(--ink-soft);min-width:56px;text-align:right}
+  .stat-atb{color:var(--gold);font-weight:600}
+  .inv-tag{display:inline-block;background:var(--gold);color:#1a1206;border-radius:3px;padding:1px 6px;font-size:11px;font-weight:700;letter-spacing:.06em;margin-left:6px;vertical-align:1px}
+  .quest-log{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .quest-log h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin:0 0 8px;color:var(--sage)}
+  .quest-log ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .quest-log li{display:flex;gap:10px;align-items:baseline;font-size:15px;color:var(--ink-soft)}
+  .quest-log li .q-time{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--gold);flex:none}
+  .quest-log li strong{color:var(--ink);font-weight:600}
+  .quest-empty{color:var(--ink-soft);font-size:15px;margin:0}
+  .quest-toggle{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:10px;font:inherit;font-size:14px;padding:8px 12px;cursor:pointer;white-space:nowrap;flex:none}
+  .quest-toggle:hover{background:rgba(201,162,77,.14)}
+  .quest-group{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 4px}
+  .quest-log li .q-name{flex:1;color:var(--ink)}
+  .quest-log li.q-done .q-name{color:var(--ink-soft);text-decoration:line-through}
+  .quest-log li .q-check{color:var(--gold);flex:none;min-width:16px}
+  .area-crystal{grid-area:crystal}
+  .crystal-model{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;color:var(--gold);margin:0 0 10px}
+  .meter{margin:12px 0}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--ink-soft)}
+  .meter-top strong{color:var(--sage);font-size:15px;white-space:nowrap}
+  .meter-track{height:10px;background:rgba(220,232,220,.14);border:1px solid rgba(220,232,220,.3);border-radius:3px;overflow:hidden;margin-top:6px}
+  .meter-fill{height:100%;background:var(--green)}
+  .readout{display:flex;gap:16px;margin:12px 0}
+  .readout div{flex:1}
+  .readout span{display:block;font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
+  .readout strong{font-size:16px;color:var(--sage)}
+  .model-note{font-size:15px;margin:0 0 12px}
+  .slider-row{margin:12px 0}
+  .slider-row label{display:flex;justify-content:space-between;font-size:14px;color:var(--sage)}
+  .slider-row output{color:var(--gold);font-weight:600}
+  .slider-row input[type=range]{width:100%;margin:8px 0 4px}
+  .slider-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft)}
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+  .t-text strong{display:block;font-size:15px;color:var(--sage)}
+  .t-text span{font-size:13px;color:var(--ink-soft)}
+  .switch{width:52px;height:28px;border-radius:999px;border:1px solid var(--line);background:var(--dark-2);position:relative;cursor:pointer;flex:none;padding:0}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--sage);transition:transform .2s ease}
+  .switch[aria-pressed="true"]{background:var(--green-deep);border-color:var(--green)}
+  .switch[aria-pressed="true"]::after{transform:translateX(24px)}
+/* MOBILE PATCH APPLIED */
+@media (max-width: 640px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 12px; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .titlebar { grid-template-columns: minmax(0, 1fr); gap: 10px; text-align: center; }
+  .tb-side, .tb-right { padding-top: 0; text-align: center; }
+  .brand .rabbit-hole { font-size: 28px; }
+  .brand h1 { font-size: 48px; }
+  .brand h1 .ring {
+    width: 44px;
+    height: 44px;
+    line-height: 38px;
+    font-size: 30px;
+    vertical-align: 4px;
+    margin-right: 4px;
+  }
+  .brand .tag { font-size: 16px; }
+  .area-party, .area-party * { max-width: 100%; box-sizing: border-box; }
+  .area-party .coverflow-note,
+  .area-party [id*="party"],
+  .area-party [id*="Party"] {
+    width: auto;
+    min-width: 0;
+    white-space: normal;
+  }
+  .coverflow { overflow: hidden; }
+  .cf-card { width: 120px; }
+}
+/* POCKET MOBILE FIX START */
+@media (max-width: 640px) {
+  .area-pocket,
+  .area-pocket > *,
+  .area-pocket .pocket-layout,
+  .area-pocket .pocket-main,
+  .area-pocket .pocket-body,
+  .area-pocket [class*="pocket"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+  .area-pocket p,
+  .area-pocket .muted,
+  .area-pocket [id*="pocket"] {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .area-pocket [class*="tab"],
+  .area-pocket [role="tablist"] {
+    max-width: 100%;
+    flex-wrap: wrap !important;
+    overflow-x: visible;
+    gap: 6px;
+  }
+  .area-pocket [class*="tab"] button,
+  .area-pocket [class*="tab"] a,
+  .area-pocket [role="tab"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .area-pocket [class*="row"],
+  .area-pocket [class*="item"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+/* POCKET MOBILE FIX END */
+/* POCKET TAB POLISH START */
+@media (max-width: 640px) {
+  .area-pocket .cloth-tabs {
+    flex-wrap: wrap;
+  }
+  .area-pocket .cloth-tab {
+    flex: 1 1 calc(33.333% - 6px);
+    min-width: 0;
+  }
+  .area-pocket .inv-row {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+/* POCKET TAB POLISH END */
+
+  /* Party columns + Pocket editor — desktop parity 2026-12-18, design key */
+  .party-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+  .party-col{background:#0e291d;border:1px solid #22342B;border-radius:10px;padding:8px}
+  .party-col h3{margin:0 0 8px;font-size:15px;color:#c9a24d;letter-spacing:.04em}
+  .party-col button{display:block;width:100%;min-height:44px;margin:0 0 6px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;padding:6px}
+  .party-col button[aria-pressed="true"]{background:#145A38;border-color:#c9a24d;color:#fff}
+  .party-col button:disabled{opacity:.45;cursor:default}
+  .save-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .save-tools button{min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+  .loadout-view{padding-top:18px;padding-bottom:28px}
+  .loadout-view[hidden]{display:none}
+  .loadout-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .loadout-head h2{margin:0;color:#E0F6E8}
+  #partyLoadout{min-height:44px;border-color:#c9a24d}
+  #loadoutBack{min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #c9a24d;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+  .loadout-view .area-pocket{margin-top:14px}
+
+  /* Readability clean-up (2026-12-23) */
+  body{font-size:15px;line-height:1.55}
+  button{min-height:44px;font-size:14px;line-height:1.3}
+  .muted{font-size:14px;line-height:1.55}
+  .tb-side span{font-size:13px}
+  .inv-tag{font-size:12px}
+  .slider-scale{font-size:13px}
+  .quest-log li .q-time{font-size:13px}
+  input,select,textarea{font-size:15px}
+</style>
+<!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
+</head>
+<body>
+<header>
+  <div class="wrap titlebar">
+    <div class="tb-side">
+      <b>Hardware credits</b>
+      <span>RX 580 runs on the open-source Mesa / RADV driver</span>
+    </div>
+    <div class="brand">
+      <div class="product">Product of</div>
+      <div class="rabbit-hole">Rabbit Hole</div>
+      <h1><span class="ring">A</span>lice</h1>
+      <div class="tag">Follow The White Rabbit</div>
+    </div>
+    <div class="tb-side tb-right">
+      <b>Software credits</b>
+      <span>Front Porch AI created by linux4life1</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ROW 1: Select Model | Current Story | Backend Settings -->
+  <div class="cell area-selectmodel">
+    <div class="toprow"><h2 style="margin:0">Story model</h2><span class="muted">Installed on this computer</span></div>
+    <div class="coverflow" id="modelFlow">
+      <div class="cf-card model-card"><div class="cf-info"><b>Rocinante-X</b><span>Rocinante-X-12B heresy · installed · the model Alice runs</span></div></div>
+      <div class="cf-card model-card"><div class="cf-info"><b>Fallback</b><span>Rocinante-12B · installed fallback · not selected</span></div></div>
+    </div>
+    <div class="cf-nav">
+      <button type="button" aria-label="See previous installed model" id="modelPrev">&lt;</button>
+      <button type="button" class="new" id="modelNew" title="Adding a model is not wired yet">Add model</button>
+      <button type="button" aria-label="See next installed model" id="modelNext">&gt;</button>
+    </div>
+  </div>
+  <div class="cell area-crystal" aria-label="The crystal — your model">
+    <h2>The crystal — your model</h2>
+    <p class="muted">In Final Fantasy the crystal is the source of power. In Alice it&apos;s literal: one local model, held on your own machine, doing text, voice, and image in one place.</p>
+    <p class="crystal-model" id="crystalModel">12B &middot; Rocinante-X</p>
+    <div class="meter">
+      <div class="meter-top"><span>Graphics memory (of 8 GB baseline)</span><strong id="vramText">5.1 GB</strong></div>
+      <div class="meter-track"><div class="meter-fill" id="vramFill" style="width:64%"></div></div>
+    </div>
+    <div class="readout">
+      <div><span>Speed</span><strong id="speedText">Snappy</strong></div>
+      <div><span>Best for</span><strong id="bestText">Everyday chat</strong></div>
+    </div>
+    <p class="model-note" id="modelNote">The quick one. Short, bright replies that keep up with you — the everyday driver, and the 12B ceiling stays the ceiling: no 14B, no 30B, no bloat.</p>
+    <div class="slider-row">
+      <label for="tempRange">Creativity <output id="tempOut" for="tempRange">Balanced</output></label>
+      <input type="range" id="tempRange" min="0" max="100" value="50" />
+      <div class="slider-scale"><span>Precise</span><span>Wild</span></div>
+    </div>
+    <div class="toggle-row">
+      <div class="t-text">
+        <strong>Voice</strong>
+        <span>Read replies aloud in a computer voice</span>
+      </div>
+      <button class="switch" id="voiceSwitch" type="button" aria-pressed="false" aria-label="Toggle voice"></button>
+    </div>
+    <div class="toggle-row">
+      <div class="t-text">
+        <strong>Dice mechanics</strong>
+        <span>Off by default. On adds a roll-for-outcome button in chat.</span>
+      </div>
+      <button class="switch" id="diceSwitch" type="button" aria-pressed="false" aria-label="Toggle dice mechanics"></button>
+    </div>
+    <div class="toggle-row">
+      <div class="t-text">
+        <strong>Reply length</strong>
+        <span>Gentle by default. The number is the longest reply Alice will write at that pace.</span>
+      </div>
+      <div id="pacingButtons" role="group" aria-label="Reply length" style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" data-pace="Concise" aria-pressed="false" style="min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Concise 130</button>
+        <button type="button" data-pace="Gentle" aria-pressed="true" style="min-height:44px;background:#145A38;color:#fff;border:1px solid #c9a24d;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Gentle 300</button>
+        <button type="button" data-pace="Balanced" aria-pressed="false" style="min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Balanced 450</button>
+        <button type="button" data-pace="Literary" aria-pressed="false" style="min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Literary 700</button>
+      </div>
+    </div>
+  </div>
+  <div class="cell area-backend">
+    <div class="toprow"><h2 style="margin:0">This computer</h2><a href="#faq">FAQ</a></div>
+    <p class="muted" style="margin:6px 0 0">Alice runs on your machine. Nothing leaves it.</p>
+    <div style="margin-top:12px">
+      <div class="bs-row"><span>Alice program</span><b id="bsOrch">checking…</b></div>
+      <div class="bs-row"><span>Model runner (Ollama)</span><b id="bsOllama">checking…</b></div>
+      <div class="bs-row"><span>Model</span><b id="bsModel">checking…</b></div>
+      <div class="bs-row"><span>This page</span><b>Browser face · your machine</b></div>
+    </div>
+    <div class="save-tools"><button type="button" id="export-save-btn">Save a copy</button><button type="button" id="import-save-btn">Open a saved copy</button><input type="file" id="import-save-file" accept="application/json" style="display:none" /></div>
+    <p class="muted" id="save-sync-status" role="status">Saves are kept on this computer automatically.</p>
+    <p class="muted" style="margin:14px 0 0">This page, your characters, and your story all live on this computer. The model writes the replies.</p>
+  </div>
+
+  <!-- ROW 2 (left): Stage IS a cover flow -->
+  <section class="cell area-stage" aria-label="Stage">
+    <h2>Stage</h2>
+    <div class="coverflow" id="stageFlow"></div>
+    <p class="coverflow-note" id="stageEmpty">No stage yet &mdash; tap + New to build your first stage.</p>
+    <div class="cf-nav">
+      <button type="button" aria-label="Previous stage" id="stagePrev">&lt;</button>
+      <button type="button" class="new" id="stageNew">+ New</button>
+      <button type="button" aria-label="Next stage" id="stageNext">&gt;</button>
+    </div>
+    <div class="cf-actions">
+      <button type="button" id="stageEdit">Edit</button>
+      <button type="button" id="stageDel">Delete</button>
+    </div>
+  </section>
+
+  <!-- ROW 2 (center): Current Story — the big perspective frame -->
+  <section class="cell area-currentstory" aria-label="Current story">
+    <h2>Current Story</h2>
+    <div class="coverflow" id="storyFlow"></div>
+    <p class="coverflow-note" id="storyEmpty">No story yet &mdash; tap + New to build your first story.</p>
+    <div class="cf-nav">
+      <button type="button" aria-label="Previous story" id="storyPrev">&lt;</button>
+      <button type="button" class="new" id="storyNewTop">+ New</button>
+      <button type="button" aria-label="Next story" id="storyNext">&gt;</button>
+    </div>
+    <div class="cf-actions">
+      <button type="button" id="storyEdit">Edit</button>
+      <button type="button" id="storyDel">Delete</button>
+      <button type="button" id="storyBegin">Begin Adventure</button>
+    </div>
+  </section>
+
+  <!-- ROW 2 (right): Party Selection IS the character cover flow -->
+  <aside class="cell area-party" aria-label="Party selection">
+    <h2>Party Selection</h2>
+    <div class="coverflow" id="charFlow"></div>
+    <p class="coverflow-note" id="partyEmpty">Your party is empty — tap + New to build your first character.</p>
+    <div class="cf-nav">
+      <button type="button" aria-label="Previous party member" id="charPrev">&lt;</button>
+      <button type="button" class="new" id="charNew">+ New</button>
+      <button type="button" class="new" id="creatorEngineBtn" onclick="window.location.href='creator-engine.html'">Character creator</button>
+      <button type="button" aria-label="Next party member" id="charNext">&gt;</button>
+    </div>
+    <p class="coverflow-note" id="partyCount">Party: 0 / 10</p>
+    <div class="cf-actions"><button type="button" id="partyEdit">Edit</button><button type="button" id="partyDel">Delete</button><button type="button" id="partyFinalize">Finalize Party</button><button type="button" id="partySetMain">Set as Main</button><button type="button" id="partyLoadout">Loadout</button></div>
+    <div class="party-cols" id="partyCols" aria-label="Party roles — Main char, NPC, Companion">
+      <div class="party-col"><h3>Main char</h3><div id="colMain"></div></div>
+      <div class="party-col"><h3>NPC</h3><div id="colNpc"></div></div>
+      <div class="party-col"><h3>Companion</h3><div id="colCompanion"></div></div>
+    </div>
+    <p class="coverflow-note" id="partyRoleNote">Tap a name in a column to set that role. One character, one role.</p>
+    <div class="stat-panel" id="partyStats">
+      <div class="stat-group">
+        <!-- LAUNCH EMPTY (2026-12-08): the panel starts empty —
+             no pre-loaded character. updatePartyStats fills it in when
+             a party member is picked. -->
+        <h3 id="statName">No one in the party yet</h3>
+        <p class="stat-job" id="statJob">JOB &middot; NEW</p>
+        <p class="stat-pill" id="statPill">PARTY &middot; NEW MEMBER</p>
+        <p class="stat-trait" id="statTrait">YOURS TO FORGE</p>
+        <p class="stat-desc" id="statDesc">A new party member, waiting to be forged.</p>
+      </div>
+      <div class="stat-group">
+        <p class="stat-group-label">Voice &middot; Vision &middot; Story</p>
+        <div class="stat-row"><span class="stat-label">VOICE</span><div class="stat-track"><div class="stat-fill fill-voice" id="statVoice" style="width:0%"></div></div><span class="stat-num" id="statVoiceNum">0 / 100</span></div>
+        <div class="stat-row"><span class="stat-label">VISION</span><div class="stat-track"><div class="stat-fill fill-vision" id="statVision" style="width:0%"></div></div><span class="stat-num" id="statVisionNum">0 / 100</span></div>
+        <div class="stat-row"><span class="stat-label">STORY</span><div class="stat-track"><div class="stat-fill fill-story" id="statStory" style="width:0%"></div></div><span class="stat-num" id="statStoryNum">0 / 100</span></div>
+      </div>
+      <div class="stat-group" id="statGroupAttrs">
+        <p class="stat-group-label">Attributes</p>
+        <div id="statAttrs"></div>
+        <div id="statPools"></div>
+      </div>
+      <div class="stat-group" id="statGroupJourney">
+        <div id="statJourney"></div>
+      </div>
+      <div class="stat-group" id="statGroupAppearance">
+        <div id="statAppearance"></div>
+      </div>
+      <div class="stat-group">
+        <div class="stat-row"><span class="stat-label">Ready</span><div class="stat-track"><div class="stat-fill fill-atb" id="statAtb" style="width:100%"></div></div><span class="stat-num stat-atb">READY</span></div>
+        <p class="muted">A full gauge means ready — the model has warmed up to this character.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ROW 4 -->
+  <div class="cell area-lore">
+    <span class="muted">Lore, and story items ✓ — your world, your rules.</span>
+  </div>
+
+  <!-- FAQ (2026-12-09): anticipated questions, pre-answered
+       in the software. The Backend Settings link points here. -->
+  <section class="cell area-faq" id="faq" aria-label="FAQ">
+    <h2>FAQ</h2>
+    <div class="faq-item">
+      <h3>What is bust height?</h3>
+      <p class="muted">Bust height is a placement, not a length — how high the bust sits, low to high. 0% is low, 100% is high. It stays a percent no matter whether you pick inches or centimeters.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Loadout view: premade starter Pocket only, off the home screen; no fill-out boxes (2026-12-18) -->
+<section id="loadoutView" class="wrap loadout-view" hidden aria-label="Loadout">
+  <div class="loadout-head"><h2>Loadout</h2><button type="button" id="loadoutBack">&larr; Back to home</button></div>
+  <p class="muted">Starter set for the selected party member — always accessible. Tap an item, then Equip or Unequip; the basics save with the character.</p>
+  <!-- Pocket in Space Time — Loadout view only (2026-12-18) -->
+  <section class="cell area-pocket" id="world-lore" aria-label="Pocket in space time">
+    <h3>Pocket in Space Time — starter set</h3>
+    <p class="muted" id="pocketWho">Basics every character carries, no matter what. Equipped is worn; the rest is carried. Finer detail is defined by taking or dropping in story.</p>
+    <p class="muted">A Bag of Holding — it holds the whole scene, the lore, the world, and the character carries it at 0 burden. The stage sits inside the pocket.</p>
+    <div class="cloth-tabs">
+      <button type="button" class="cloth-tab active" data-pocket-tab="clothing">Clothing</button>
+      <button type="button" class="cloth-tab" data-pocket-tab="weapons">Weapons</button>
+      <button type="button" class="cloth-tab" data-pocket-tab="armor">Armor</button>
+      <button type="button" class="cloth-tab" data-pocket-tab="accessories">Accessories</button>
+      <button type="button" class="cloth-tab" data-pocket-tab="items">Items</button>
+      <button type="button" class="cloth-tab" data-pocket-tab="quest">Quest items</button>
+    </div>
+    <div id="pocketClothing">
+      <h3>Clothing <span class="inv-count">7 ITEMS</span></h3>
+      <div class="cloth-tabs">
+        <button type="button" class="cloth-tab active" data-tab="int">Inner</button>
+        <button type="button" class="cloth-tab" data-tab="mid">Middle</button>
+        <button type="button" class="cloth-tab" data-tab="outer">Outer</button>
+        <button type="button" class="cloth-tab" data-tab="feet">Feet</button>
+      </div>
+      <div class="inv-list" id="clothInt">
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Panties" data-desc="Intimates — worn under the middle layer."><span class="inv-name">Panties</span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Bra" data-desc="Intimates — worn under the middle layer."><span class="inv-name">Bra</span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Socks" data-desc="Intimates — worn under the middle layer." data-length="Crew"><span class="inv-name">Socks — Crew</span><span class="inv-qty">×1</span></button>
+      </div>
+      <div class="inv-list" id="clothMid" hidden>
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Shirt" data-desc="Middle layer — shirt, pants, and the like."><span class="inv-name">Shirt</span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Pants" data-desc="Middle layer — shirt, pants, and the like."><span class="inv-name">Pants</span><span class="inv-qty">×1</span></button>
+      </div>
+      <div class="inv-list" id="clothOuter" hidden>
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Jacket" data-desc="Outer layer — jacket, heavy outerwear, hat, and the like."><span class="inv-name">Jacket</span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="clothing" data-item="Hat" data-desc="Outer layer — jacket, heavy outerwear, hat, and the like."><span class="inv-name">Hat</span><span class="inv-qty">×1</span></button>
+      </div>
+      <div class="inv-list" id="clothFeet" hidden>
+        <span class="muted">No shoes yet.</span>
+      </div>
+    </div>
+    <div id="pocketWeapons" hidden>
+      <h3>Weapons</h3>
+      <p class="muted">No weapon in the starter set — basics only until the first store, or whatever the story puts in hand.</p>
+    </div>
+    <div id="pocketArmor" hidden>
+      <h3>Armor</h3>
+      <div class="cloth-tabs">
+        <button type="button" class="cloth-tab active" data-armor-tab="top">Top</button>
+        <button type="button" class="cloth-tab" data-armor-tab="middle">Middle</button>
+        <button type="button" class="cloth-tab" data-armor-tab="legs">Legs</button>
+      </div>
+      <div class="cloth-items" id="armorTop">
+        <span class="muted">Anything above the sternum and the arms.</span>
+      </div>
+      <div class="cloth-items" id="armorMiddle" hidden>
+        <span class="muted">Protects the stomach, intestines, kidneys, liver.</span>
+      </div>
+      <div class="cloth-items" id="armorLegs" hidden>
+        <span class="muted">Protects the legs or calves.</span>
+      </div>
+    </div>
+    <div id="pocketAccessories" hidden>
+      <h3>Accessories</h3>
+      <p class="muted">Quest basics ride under Quest items. No other accessory in the starter set.</p>
+    </div>
+    <div id="pocketItems" hidden>
+      <h3>Items</h3>
+      <p class="muted">Nothing else in the starter set — the story fills the rest.</p>
+    </div>
+    <div id="pocketQuest" hidden>
+      <h3>Quest items <span class="inv-count">5 ITEMS</span></h3>
+      <div class="inv-list">
+        <button type="button" class="inv-row" data-cat="quest" data-item="Brass key, oversized" data-desc="Fits doors that weren't there a moment ago. The most useful silhouette in the whole Pocket — and a quest object, not a weapon: it opens the story." data-use="The brass key turns in a lock in the hedge. A little door breathes open — the stage has somewhere new to be." data-verb="Turn the key"><span class="inv-name">Brass key, oversized <span class="inv-tag">QUEST</span></span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="quest" data-item="The Duchess's fan" data-desc="The Rabbit's whole job, in one object. Returning it completes his errand and possibly his week." data-use="The fan is raised toward the Duchess's doorstep. Somewhere, a herald's shoulders drop two inches with relief." data-verb="Present the fan"><span class="inv-name">The Duchess's fan <span class="inv-tag">QUEST</span></span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="quest" data-item="Map with no roads drawn" data-desc="The Cat's favourite kind of map. Every direction is correct if you walk it grinning." data-use="The map is unfolded. It shows exactly where you are, which — the Cat insists — is the only honest cartography." data-verb="Study the map"><span class="inv-name">Map with no roads drawn <span class="inv-tag">QUEST</span></span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="quest" data-item="Golden Key" data-desc="Opens the low garden door behind the velvet curtain." data-use="The golden key fits the low garden door. Behind the velvet curtain, something small and important clicks." data-verb="Turn the key"><span class="inv-name">Golden Key <span class="inv-tag">QUEST</span></span><span class="inv-qty">×1</span></button>
+        <button type="button" class="inv-row" data-cat="quest" data-item="Brass Pocket Watch" data-desc="Ticking backward since noon; warm to the touch." data-use="The brass pocket watch ticks backward, warm against the palm. Noon is coming from the wrong direction." data-verb="Check the watch"><span class="inv-name">Brass Pocket Watch <span class="inv-tag">QUEST</span></span><span class="inv-qty">×1</span></button>
+      </div>
+    </div>
+    <div class="inspect-panel" id="pocketInspect">
+      <h3 id="inspectName">Panties</h3>
+      <p class="muted" id="inspectDesc">Intimates — worn under the middle layer.</p>
+      <div id="sockLength" hidden>
+        <p class="muted">Length</p>
+        <div class="cloth-tabs">
+          <button type="button" class="cloth-tab sock-len" data-length="Ankle">Ankle</button>
+          <button type="button" class="cloth-tab sock-len active" data-length="Crew">Crew</button>
+          <button type="button" class="cloth-tab sock-len" data-length="Knee-high">Knee-high</button>
+          <button type="button" class="cloth-tab sock-len" data-length="Thigh-high">Thigh-high</button>
+          <button type="button" class="cloth-tab sock-len" data-length="Under butt">Under butt</button>
+        </div>
+        <p class="muted" id="sockLengthDesc">Crew — stops mid-calf.</p>
+      </div>
+      <p class="muted" id="inspectResult" hidden></p>
+      <div id="inspectStats" hidden>
+        <div class="stat-row"><span class="stat-label" id="inspectStat1Label"></span><div class="stat-track"><div class="stat-fill" id="inspectStat1Bar"></div></div><span class="stat-num" id="inspectStat1Num"></span></div>
+        <div class="stat-row"><span class="stat-label" id="inspectStat2Label"></span><div class="stat-track"><div class="stat-fill" id="inspectStat2Bar"></div></div><span class="stat-num" id="inspectStat2Num"></span></div>
+        <div class="stat-row"><span class="stat-label" id="inspectStat3Label"></span><div class="stat-track"><div class="stat-fill" id="inspectStat3Bar"></div></div><span class="stat-num" id="inspectStat3Num"></span></div>
+      </div>
+      <div class="cf-actions">
+        <button type="button" id="inspectEquip">Equip</button>
+        <button type="button" id="inspectUnequip">Unequip</button>
+      </div>
+    </div>
+    <div class="quest-log" id="questLog">
+      <h3>Quest log</h3>
+      <h4 class="quest-group">To do</h4>
+      <ul id="questTodoList"></ul>
+      <h4 class="quest-group">Done</h4>
+      <ul id="questDoneList"></ul>
+      <p class="quest-empty" id="questEmpty">No quests yet. Quests arrive in the story — when the model gives the party a quest, it appears here as to do.</p>
+    </div>
+    <div class="quest-log" id="activityLog">
+      <h3>Party log</h3>
+      <ul id="activityList"></ul>
+      <p class="quest-empty" id="activityEmpty">Nothing yet. Choose a party member, use a Pocket item, picture a scene — it will be written here.</p>
+    </div>
+  </section>
+
+</section>
+
+<script>
+(function () {
+
+  function layout(flow, active) {
+    var cards = flow.querySelectorAll(".cf-card");
+    cards.forEach(function (card, i) {
+      var off = i - active;
+      var t, z, o;
+      if (off === 0)      { t = "translateX(-50%) rotateY(0deg) scale(1)";      z = 3; o = 1; }
+      else if (off === -1){ t = "translateX(calc(-50% - 90px)) rotateY(45deg) scale(0.85)";  z = 2; o = 0.9; }
+      else if (off === 1) { t = "translateX(calc(-50% + 90px)) rotateY(-45deg) scale(0.85)"; z = 2; o = 0.9; }
+      else if (off === -2){ t = "translateX(calc(-50% - 170px)) rotateY(55deg) scale(0.7)";   z = 1; o = 0.55; }
+      else if (off === 2) { t = "translateX(calc(-50% + 170px)) rotateY(-55deg) scale(0.7)";  z = 1; o = 0.55; }
+      else                { t = "translateX(-50%) scale(0.6)"; z = 0; o = 0; }
+      card.style.transform = t;
+      card.style.zIndex = z;
+      card.style.opacity = o;
+      card.classList.toggle("is-active", off === 0);
+      var info = card.querySelector(".cf-info");
+      if (info) info.style.opacity = (off === 0) ? 1 : 0;
+    });
+  }
+  function makeFlow(flowId, onPick) {
+    var flow = document.getElementById(flowId);
+    var active = 0;
+    function cards() { return flow.querySelectorAll(".cf-card"); }
+    function show() { layout(flow, active); if (onPick) onPick(active, cards()); }
+    flow.addEventListener("click", function (e) {
+      var card = e.target.closest(".cf-card");
+      if (!card) return;
+      var list = Array.prototype.slice.call(cards());
+      var i = list.indexOf(card);
+      if (i >= 0) { active = i; show(); }
+    });
+    show();
+    return {
+      prev: function () { var n = cards().length; active = (active + n - 1) % n; show(); },
+      next: function () { var n = cards().length; active = (active + 1) % n; show(); },
+      count: function () { return cards().length; },
+      setActive: function (i) { active = i; show(); }
+    };
+  }
+
+  // The crystal -- your model (FF demo's MODELS, word for word).
+  var MODELS = {
+    fast: { label: "12B \u00b7 Rocinante-X", vram: "7.4 GB", pct: 93, speed: "Deliberate", best: "Roleplay",
+      note: "Rocinante-X-12B heresy is the model chat uses, successor to the Rocinante-12B that won the journal-block bars test (10/11) and stays installed as fallback; the 12B ceiling stays the ceiling: no 14B, no 30B, no bloat." },
+    big: { label: "Rocinante-12B fallback", vram: "\u2014", pct: 0, speed: "\u2014", best: "\u2014",
+      note: "Rocinante-12B stays installed as fallback, but this card selects nothing. Chat keeps using Rocinante-X. Switching models is not wired yet." }
+  };
+  function setModel(key) {
+    var m = MODELS[key];
+    if (!m) {
+      document.getElementById("crystalModel").textContent = "New model";
+      document.getElementById("vramText").textContent = "\u2014";
+      document.getElementById("vramFill").style.width = "0%";
+      document.getElementById("speedText").textContent = "\u2014";
+      document.getElementById("bestText").textContent = "\u2014";
+      document.getElementById("modelNote").textContent = "A new model, waiting to be forged.";
+      return;
+    }
+    document.getElementById("crystalModel").textContent = m.label;
+    document.getElementById("vramText").textContent = m.vram;
+    document.getElementById("vramFill").style.width = m.pct + "%";
+    document.getElementById("speedText").textContent = m.speed;
+    document.getElementById("bestText").textContent = m.best;
+    document.getElementById("modelNote").textContent = m.note;
+  }
+  var tempRange = document.getElementById("tempRange");
+  var tempOut = document.getElementById("tempOut");
+  function showTemp() {
+    var v = Number(tempRange.value);
+    tempOut.textContent = v < 34 ? "Precise" : (v > 66 ? "Wild" : "Balanced");
+  }
+  try {
+    var savedTemp = localStorage.getItem("alice_creativity");
+    if (savedTemp !== null) tempRange.value = savedTemp;
+  } catch (e) {}
+  showTemp();
+  tempRange.addEventListener("input", function () {
+    showTemp();
+    try { localStorage.setItem("alice_creativity", tempRange.value); } catch (e) {}
+  });
+  var voiceOn = false;
+  try { voiceOn = localStorage.getItem("alice_voice") === "1"; } catch (e) {}
+  function setVoice(on) {
+    voiceOn = on;
+    document.getElementById("voiceSwitch").setAttribute("aria-pressed", on ? "true" : "false");
+    try { localStorage.setItem("alice_voice", on ? "1" : "0"); } catch (e) {}
+    if (!on && "speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  setVoice(voiceOn);
+  document.getElementById("voiceSwitch").addEventListener("click", function () { setVoice(!voiceOn); });
+  // Dice mechanics off by default (2026-12-20): absent
+  // setting = off; explicit stored choice respected, init writes nothing.
+  var diceOn = false;
+  try { diceOn = localStorage.getItem("alice_dice_mechanics") === "1"; } catch (e) {}
+  function setDice(on, write) {
+    diceOn = on;
+    document.getElementById("diceSwitch").setAttribute("aria-pressed", on ? "true" : "false");
+    if (write) { try { localStorage.setItem("alice_dice_mechanics", on ? "1" : "0"); } catch (e) {} }
+  }
+  setDice(diceOn, false);
+  document.getElementById("diceSwitch").addEventListener("click", function () { setDice(!diceOn, true); });
+  (function(){ var NAMES=["Concise","Gentle","Balanced","Literary"]; function paint(name){ document.querySelectorAll("#pacingButtons button").forEach(function(b){ var on=b.getAttribute("data-pace")===name; b.setAttribute("aria-pressed",on?"true":"false"); b.style.background=on?"#145A38":"#1B3629"; b.style.color=on?"#fff":"#E0F6E8"; b.style.borderColor=on?"#c9a24d":"#324C3F"; }); } var cur="Gentle"; try{ var st=JSON.parse(localStorage.getItem("alice_settings")||"{}"); var v=String((st.pills&&st.pills.pacing)||st.pacing||"Gentle").split(" ")[0]; if(NAMES.indexOf(v)>=0) cur=v; }catch(e){} paint(cur); document.querySelectorAll("#pacingButtons button").forEach(function(b){ b.addEventListener("click",function(){ var name=b.getAttribute("data-pace"); try{ var st=JSON.parse(localStorage.getItem("alice_settings")||"{}"); st.pills=st.pills||{}; st.pills.pacing=name; st.pacing=name; localStorage.setItem("alice_settings",JSON.stringify(st)); }catch(e){} paint(name); }); }); })();
+  var model = makeFlow("modelFlow", function (i, list) {
+    setModel(i === 0 ? "fast" : (i === 1 ? "big" : "new"));
+  });
+  document.getElementById("modelPrev").addEventListener("click", model.prev);
+  document.getElementById("modelNext").addEventListener("click", model.next);
+  document.getElementById("modelNew").addEventListener("click", function () {
+    // Honest: there is no model-install door yet; no fake card is added.
+    document.getElementById("modelNote").textContent =
+      "Adding a model is not wired yet. Rocinante-X is the installed model chat uses.";
+  });
+
+  // STAGES — LAUNCH EMPTY (2026-12-08): the stage list starts
+  // empty and fills as stages are built in the stage maker. The four
+  // built-in stages (Rabbit Hole, Wonderland Garden, Tea Party,
+  // Queen's Court) are gone from this file; their data lives in the
+  // backup index.html.bak-2026-12-08-launchempty and in git history.
+  // The list is 'alice-stages-v1' on this machine; a saved empty
+  // list [] means empty — nothing is resurrected. NOTE: the stage
+  // maker (stage-maker.html) is the forge door only — it holds no
+  // list; the list lives here, in this flow.
+  function loadStages() {
+    try {
+      var list = JSON.parse(localStorage.getItem('alice-stages-v1') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function saveStages(list) {
+    try { localStorage.setItem('alice-stages-v1', JSON.stringify(list)); } catch (e) {}
+  }
+  // STAGE PICTURES, DRAWN ON THE GPU (2026-12-08): a stage
+  // with a picture idea gets its picture drawn by the GPU — the text
+  // runs on the CPU so the GPU is free for the picture, and the story
+  // does not wait for it. The picture is drawn once per stage and
+  // kept (a stage background is made once and reused for every
+  // return). The request is fire-and-forget: if the picture maker
+  // is not there yet, the stage keeps the picture it was forged
+  // with and nothing breaks.
+  // The picture key carries the style and the Kardashev level, so
+  // a stage in a different style or at a different power is a
+  // different picture — the same name and idea at another scale
+  // does not reuse the old picture.
+  function stageImageKey(name, idea, style, level) {
+    var slug = String(name || "stage").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "stage";
+    var st = (style === "anime" || style === "realistic" || style === "fantasy") ? style : "fantasy";
+    var k = (level === "1" || level === "2" || level === "3" || level === "4") ? level : "0";
+    var h = 0;
+    var s = String(idea || "");
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    var hex = (h >>> 0).toString(16);
+    while (hex.length < 8) hex = "0" + hex;
+    return slug + "-" + st + "-k" + k + "-" + hex;
+  }
+  // Stage pictures are shown if already drawn; loading this
+  // page never renders (2026-12-23: image model only
+  // renders when images are in play).
+  function renderStages() {
+    var flow = document.getElementById('stageFlow');
+    var empty = document.getElementById('stageEmpty');
+    if (!flow) return;
+    flow.innerHTML = '';
+    var list = loadStages();
+    list.forEach(function (s) {
+      var card = document.createElement('div');
+      card.className = 'cf-card';
+      var img = s.img ? '<img src="' + String(s.img).replace(/"/g, '') + '" alt="">' : '<div class="swatch sw-new"></div>';
+      var name = String(s.name || 'New stage').replace(/</g, '&lt;');
+      var tag = String(s.tag || 'Yours to forge').replace(/</g, '&lt;');
+      var k = (s.kardashev && s.kardashev.label) ? '<span style="display:block;color:var(--gold);font-size:13px;margin-top:2px">' + String(s.kardashev.label).replace(/</g, '&lt;') + '</span>' : '';
+      card.innerHTML = img + '<div class="cf-info"><b>' + name + '</b><span>' + tag + '</span>' + k + '</div>';
+      flow.appendChild(card);
+    });
+    if (empty) empty.style.display = list.length ? 'none' : '';
+  }
+  renderStages();
+
+  var stage = makeFlow("stageFlow");
+  document.getElementById("stagePrev").addEventListener("click", stage.prev);
+  document.getElementById("stageNext").addEventListener("click", stage.next);
+  document.getElementById("stageNew").addEventListener("click", function () {
+    try { localStorage.removeItem("alice-stage-edit"); } catch (e) {}
+    window.location.href = "stage-maker.html";
+  });
+  // STAGE EDIT (2026-12-08): the stage maker is the forge
+  // door — Edit opens it, same as + New. (The maker has no edit
+  // mode yet; it opens blank to forge.)
+  document.getElementById("stageEdit").addEventListener("click", function () {
+    var list = loadStages();
+    var cards = document.querySelectorAll("#stageFlow .cf-card");
+    var idx = 0;
+    cards.forEach(function (c, i) { if (c.style.zIndex === "3") idx = i; });
+    try {
+      if (list[idx]) localStorage.setItem("alice-stage-edit", JSON.stringify({ index: idx, stage: list[idx] }));
+      else localStorage.removeItem("alice-stage-edit");
+    } catch (e) {}
+    window.location.href = "stage-maker.html";
+  });
+  // STAGE DEL: remove the active stage from the list for good.
+  document.getElementById("stageDel").addEventListener("click", function () {
+    var cards = document.querySelectorAll("#stageFlow .cf-card");
+    if (!cards.length) return;
+    var active = null, idx = 0;
+    cards.forEach(function (c, i) { if (c.style.zIndex === "3") { active = c; idx = i; } });
+    if (!active) { idx = 0; active = cards[0]; }
+    var b = active.querySelector("b");
+    var name = b ? b.textContent : "this stage";
+    if (!window.confirm("Delete " + name + " from the stages? It is gone for good.")) return;
+    var list = loadStages();
+    list.splice(idx, 1);
+    saveStages(list);
+    renderStages();
+    stage.setActive(Math.max(0, Math.min(idx, list.length - 1)));
+  });
+
+  var partyCount = document.getElementById("partyCount");
+  function updatePartyCount() { var n = document.querySelectorAll("#charFlow .cf-card").length; partyCount.textContent = "Party: " + n + " / 10"; }
+  // QUEST LOG (2026-12-08): the quest log only tells the
+  // model what quests are DONE and what quests NEED to be done.
+  // A quest is a named task the party takes on — a name and a
+  // status (to do / done), nothing more. The list starts empty.
+  // Quests are NOT typed in by the user — a quest is added in
+  // the story and generated by the model: the chat page tells
+  // the model to write a new quest as its own line, "Quest:
+  // <name>", and picks that line up into the log as to do. No
+  // quests are invented by the page. Available quests are NOT
+  // here — they live on the message board in the tavern, not in
+  // the quest log or the checkpoint. The quest log is kept in
+  // 'alice-quests-v1' (version 2). The old version 1 entries
+  // were freeform activity notes, not quests — on first load
+  // they move to the party log ('alice-activity-v1') and the
+  // quest list starts empty.
+  var quests = [];
+  function saveQuests() {
+    try { localStorage.setItem("alice-quests-v1", JSON.stringify({ version: 2, quests: quests })); } catch (e) {}
+  }
+  function questRow(q) {
+    var li = document.createElement("li");
+    if (q.status === "done") li.className = "q-done";
+    var check = document.createElement("span"); check.className = "q-check"; check.textContent = q.status === "done" ? "✓" : "";
+    var name = document.createElement("span"); name.className = "q-name"; name.textContent = q.name;
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "quest-toggle";
+    btn.textContent = q.status === "done" ? "Back to do" : "Mark done";
+    btn.addEventListener("click", function () {
+      q.status = q.status === "done" ? "todo" : "done";
+      saveQuests(); renderQuests();
+    });
+    li.appendChild(check); li.appendChild(name); li.appendChild(btn);
+    return li;
+  }
+  function renderQuests() {
+    var todo = document.getElementById("questTodoList");
+    var done = document.getElementById("questDoneList");
+    var empty = document.getElementById("questEmpty");
+    if (!todo || !done) return;
+    todo.innerHTML = ""; done.innerHTML = "";
+    quests.forEach(function (q) {
+      (q.status === "done" ? done : todo).appendChild(questRow(q));
+    });
+    if (empty) empty.style.display = quests.length ? "none" : "";
+  }
+  function restoreQuests() {
+    try {
+      var raw = localStorage.getItem("alice-quests-v1");
+      if (raw) {
+        var q = JSON.parse(raw);
+        if (q && q.version === 2 && Array.isArray(q.quests)) {
+          q.quests.forEach(function (e) {
+            if (e && typeof e.name === "string" && e.name.trim()) {
+              quests.push({ name: e.name.trim(), status: e.status === "done" ? "done" : "todo" });
+            }
+          });
+        } else if (q && Array.isArray(q.entries) && q.entries.length) {
+          // Old version 1: freeform activity notes, not quests.
+          // Move them to the party log and start the quest list empty.
+          migrateActivity(q.entries);
+          saveQuests();
+        }
+      }
+    } catch (e) { /* an empty log stands */ }
+    renderQuests();
+  }
+  // PARTY LOG: the running record of what happened — a party member
+  // joined or left, an item was equipped or used. Activity notes,
+  // not quests; they live in 'alice-activity-v1' so the quest log
+  // stays clean for the model.
+  var activityCount = 0;
+  var activityEntries = [];
+  function saveActivity() {
+    try { localStorage.setItem("alice-activity-v1", JSON.stringify({ version: 1, entries: activityEntries })); } catch (e) {}
+  }
+  function appendActivityLI(n, html) {
+    var list = document.getElementById("activityList");
+    if (!list) return;
+    var li = document.createElement("li");
+    var t = document.createElement("span"); t.className = "q-time"; t.textContent = "Q" + n;
+    var s = document.createElement("span"); s.innerHTML = html;
+    li.appendChild(t); li.appendChild(s);
+    list.appendChild(li);
+  }
+  function restoreActivity() {
+    try {
+      var raw = localStorage.getItem("alice-activity-v1");
+      if (!raw) return;
+      var a = JSON.parse(raw);
+      if (!a || !Array.isArray(a.entries) || !a.entries.length) return;
+      var empty = document.getElementById("activityEmpty");
+      if (empty) empty.style.display = "none";
+      a.entries.forEach(function (e) {
+        if (!e || typeof e.n !== "number" || typeof e.html !== "string") return;
+        activityEntries.push({ n: e.n, html: e.html });
+        if (e.n > activityCount) activityCount = e.n;
+        appendActivityLI(e.n, e.html);
+      });
+    } catch (e) { /* an empty log stands */ }
+  }
+  function migrateActivity(entries) {
+    // Old quest-log entries were activity notes. Keep them in the
+    // party log only if nothing is already there.
+    try {
+      if (localStorage.getItem("alice-activity-v1")) return;
+      var moved = [];
+      entries.forEach(function (e) {
+        if (e && typeof e.n === "number" && typeof e.html === "string") moved.push({ n: e.n, html: e.html });
+      });
+      if (moved.length) localStorage.setItem("alice-activity-v1", JSON.stringify({ version: 1, entries: moved }));
+    } catch (e) {}
+  }
+  function logActivity(text) {
+    activityCount++;
+    activityEntries.push({ n: activityCount, html: text });
+    saveActivity();
+    var empty = document.getElementById("activityEmpty");
+    if (empty) empty.style.display = "none";
+    appendActivityLI(activityCount, text);
+  }
+  // LAUNCH EMPTY (2026-12-08): the roster starts EMPTY and
+  // fills as characters are built — no pre-loaded characters. The
+  // four built-in mains (Alice, Cheshire, Hatter, Rabbit) are gone
+  // from this file; their data lives in the backup
+  // index.html.bak-2026-12-08-launchempty and in git history.
+  // ROSTER (2026-12-07): PARTY_CHARS is the roster — every
+  // character available to add. Forged characters are saved in
+  // 'alice-roster-v1' (the full roster); on boot the saved roster
+  // replaces the empty start, so forged characters survive. A saved
+  // empty roster [] means empty — nothing is resurrected.
+  var PARTY_CHARS = [];
+  (function(){
+    try{
+      var saved = JSON.parse(localStorage.getItem('alice-roster-v1') || 'null');
+      if (Array.isArray(saved)) PARTY_CHARS = saved;
+    }catch(e){ /* an empty roster stands */ }
+    // SCALE (2026-12-07): attributes now top out at 1000
+    // (were 0-100). A saved roster's attribute values are scaled
+    // x10 once, so a forged character keeps its strength. Guarded
+    // by a flag so it never runs twice, and saved right away.
+    try {
+      if (!localStorage.getItem('alice-attr-scale-1000')) {
+        PARTY_CHARS.forEach(function (c) {
+          (c.attributes || []).forEach(function (a) {
+            if (a && a.name && typeof a.value === 'number') a.value = Math.min(1000, a.value * 10);
+          });
+        });
+        saveRoster();
+        localStorage.setItem('alice-attr-scale-1000', '1');
+      }
+    } catch (e) { /* scaling is best-effort; the roster still loads */ }
+    // BODY UNITS (2026-12-07): body measurements are now real
+    // inches (height in feet and inches), not 0-100. Convert a saved
+    // character's old 0-100 body values to inches once, so it keeps
+    // its shape. Marked by units='in' so it never runs twice.
+    var bodyChanged = false;
+    var toIn = function (v, lo, hi) { var n = (typeof v === 'number') ? v : 0; return Math.round(lo + (Math.max(0, Math.min(100, n)) / 100) * (hi - lo)); };
+    PARTY_CHARS.forEach(function (c) {
+      var ap = c.appearance;
+      if (!ap || typeof ap !== 'object' || ap.units === 'in') return;
+      var hasBody = (ap.height != null || ap.bustSize != null || ap.waist != null || ap.hips != null || ap.shoulderWidth != null || ap.legLength != null || ap.sleeveLength != null || ap.neck != null || ap.thigh != null);
+      if (!hasBody) return;
+      if (ap.height != null) ap.height = toIn(ap.height, 48, 84);
+      if (ap.bustSize != null) ap.bustSize = toIn(ap.bustSize, 28, 50);
+      if (ap.waist != null) ap.waist = toIn(ap.waist, 20, 50);
+      if (ap.hips != null) ap.hips = toIn(ap.hips, 28, 55);
+      if (ap.shoulderWidth != null) ap.shoulderWidth = toIn(ap.shoulderWidth, 12, 24);
+      if (ap.legLength != null) ap.legLength = toIn(ap.legLength, 24, 40);
+      if (ap.sleeveLength != null) ap.sleeveLength = toIn(ap.sleeveLength, 20, 40);
+      if (ap.neck != null) ap.neck = toIn(ap.neck, 12, 20);
+      if (ap.thigh != null) ap.thigh = toIn(ap.thigh, 16, 32);
+      ap.units = 'in';
+      bodyChanged = true;
+    });
+    if (bodyChanged) saveRoster();
+    // 5E ATTRIBUTES (2026-12-07): the six D&D 5th Edition
+    // ability scores are the fundamental attributes. New characters
+    // get all six at 500 in the maker, so there is no per-name
+    // backfill here any more — the four mains it was keyed to are
+    // gone (launch empty, 2026-12-08). What stays is the
+    // rename: "Constitution" became "Endurance", now "Vitality"
+    // (2026-12-07) — the game word for how much a body
+    // can take. Rename any saved one so no one ends up with both.
+    PARTY_CHARS.forEach(function (c) {
+      if (!Array.isArray(c.attributes)) return;
+      c.attributes.forEach(function (a) { if (a && (a.name === "Constitution" || a.name === "Endurance")) a.name = "Vitality"; });
+    });
+  })();
+  function saveRoster() {
+    try { localStorage.setItem('alice-roster-v1', JSON.stringify(PARTY_CHARS)); } catch(e) {}
+  }
+  function setBar(id, numId, val) {
+    document.getElementById(id).style.width = val + "%";
+    document.getElementById(numId).textContent = val + " / 100";
+  }
+  function updatePartyStats(i, list) {
+    // The party card carries its roster index (data-roster). The stat
+    // panel shows that roster character, not the card's position.
+    var card = (list && list[i]) ? list[i] : null;
+    var ri = card ? parseInt(card.getAttribute("data-roster"), 10) : NaN;
+    var c = (!isNaN(ri) && PARTY_CHARS[ri]) ? PARTY_CHARS[ri] : null;
+    var cardName = "";
+    if (card) { var b = card.querySelector("b"); if (b) cardName = b.textContent; }
+    if (!c) {
+      document.getElementById("statName").textContent = cardName || "No one in the party yet";
+      document.getElementById("statJob").textContent = "JOB \u00b7 NEW";
+      document.getElementById("statPill").textContent = "PARTY \u00b7 NEW MEMBER";
+      document.getElementById("statTrait").textContent = "YOURS TO FORGE";
+      document.getElementById("statDesc").textContent = "A new party member, waiting to be forged.";
+      setBar("statVoice", "statVoiceNum", 0);
+      setBar("statVision", "statVisionNum", 0);
+      setBar("statStory", "statStoryNum", 0);
+      var emptyAttrs = document.getElementById("statAttrs");
+      if (emptyAttrs) emptyAttrs.innerHTML = "";
+      var emptyPools = document.getElementById("statPools");
+      if (emptyPools) emptyPools.innerHTML = "";
+      var emptyJourney = document.getElementById("statJourney");
+      if (emptyJourney) emptyJourney.innerHTML = "";
+      var emptyApp = document.getElementById("statAppearance");
+      if (emptyApp) emptyApp.innerHTML = "";
+      ["statGroupAttrs", "statGroupJourney", "statGroupAppearance"].forEach(function (id) {
+        var g = document.getElementById(id);
+        if (g) g.style.display = "none";
+      });
+      return;
+    }
+    document.getElementById("statName").textContent = c.name;
+    document.getElementById("statJob").textContent = "JOB \u00b7 " + c.job.toUpperCase();
+    document.getElementById("statPill").textContent = "PARTY \u00b7 ACTIVE MEMBER: " + c.name.toUpperCase() + " \u00b7 " + c.job.toUpperCase();
+    document.getElementById("statTrait").textContent = c.trait.toUpperCase();
+    document.getElementById("statDesc").textContent = c.desc;
+    setBar("statVoice", "statVoiceNum", c.voice);
+    setBar("statVision", "statVisionNum", c.vision);
+    setBar("statStory", "statStoryNum", c.story);
+    // HERO'S JOURNEY (2026-12-08): the origin story — the
+    // first five stages of Vogler's 12 stages, after Campbell.
+    // Shown as a compact list under the attributes, only when the
+    // character has an answer. Stages 6-12 are the adventure itself
+    // and are never asked up front.
+    var journeyBox = document.getElementById("statJourney");
+    if (journeyBox) {
+      journeyBox.innerHTML = "";
+      var journey = {};
+      ["ordinary", "call", "refusal", "mentor", "threshold"].forEach(function (k) { journey[k] = (c.journey && c.journey[k]) || ""; });
+      // Characters forged before the journey change carry old
+      // six-questions answers: who -> ordinary, why -> call,
+      // fears -> refusal. The never line is dropped.
+      if (!journey.ordinary && !journey.call && !journey.refusal && !journey.mentor && !journey.threshold && c.six) {
+        journey.ordinary = c.six.who || "";
+        journey.call = c.six.why || "";
+        journey.refusal = c.six.fears || "";
+      }
+      var journeyLabels = [["Ordinary World", "ordinary"], ["Call to Adventure", "call"], ["Refusal of the Call", "refusal"], ["Meeting with the Mentor", "mentor"], ["Crossing the First Threshold", "threshold"]];
+      var anyJourney = journeyLabels.some(function (pair) { return journey[pair[1]]; });
+      if (anyJourney) {
+        var journeyTitle = document.createElement("p");
+        journeyTitle.className = "stat-label";
+        journeyTitle.style.margin = "0 0 6px";
+        journeyTitle.textContent = "ORIGIN STORY · THE HERO'S JOURNEY";
+        journeyBox.appendChild(journeyTitle);
+        journeyLabels.forEach(function (pair) {
+          var ans = journey[pair[1]];
+          if (!ans) return;
+          var q = document.createElement("p");
+          q.style.margin = "0 0 8px";
+          q.style.fontSize = "15px";
+          q.style.lineHeight = "1.45";
+          var ql = document.createElement("b");
+          ql.style.color = "var(--gold)";
+          ql.textContent = pair[0] + ": ";
+          q.appendChild(ql);
+          q.appendChild(document.createTextNode(String(ans)));
+          journeyBox.appendChild(q);
+        });
+      }
+    }
+    // MEASUREMENTS (2026-12-07): body measurements are real
+    // inches (and cm), not 0-100. Height is feet and inches.
+    function inToCm(inches) { return Math.round(inches * 2.54); }
+    // UNITS (2026-12-07): the user picks inches or
+    // centimeters in the maker; the party panel follows that saved
+    // choice. Height reads "5 ft 9 inches" — ft short, inches
+    // spelled out. Compact marks (5'9") were tried and did not
+    // read clearly, so the words stay.
+    function getUnit() {
+      try { return localStorage.getItem('alice-measurement-unit') || 'in'; } catch (e) { return 'in'; }
+    }
+    function fmtMeasure(inches) {
+      if (getUnit() === "cm") return inToCm(inches) + " cm";
+      return inches + " inches";
+    }
+    function fmtHeight(inches) {
+      if (getUnit() === "cm") return inToCm(inches) + " cm";
+      var ft = Math.floor(inches / 12);
+      var inch = inches % 12;
+      return ft + " ft " + inch + " inches";
+    }
+    // APPEARANCE (2026-12-07): hair color, eye color, skin
+    // color, hair length. Shown as one compact line with colour dots
+    // under the origin story, only when at least one is set.
+    var appBox = document.getElementById("statAppearance");
+    if (appBox) {
+      appBox.innerHTML = "";
+      var app = c.appearance || {};
+      var appParts = [];
+      if (app.hairColor || app.hairLength) appParts.push("Hair" + (app.hairLength ? " " + app.hairLength : "") + (app.hairColor ? " " + app.hairColor : ""));
+      if (app.eyeColor) appParts.push("Eyes " + app.eyeColor);
+      if (app.skinColor) appParts.push("Skin " + app.skinColor);
+      if (app.sex === "male") appParts.push("Male");
+      else if (app.sex === "female") appParts.push("Female");
+      else if (app.sex === "custom") appParts.push("Custom");
+      if (app.bustHeight) appParts.push("Bust height " + app.bustHeight + "%");
+      if (app.bustSize) appParts.push("Bust size " + fmtMeasure(app.bustSize));
+      if (app.height) appParts.push("Height " + fmtHeight(app.height));
+      if (app.shoulderWidth) appParts.push("Shoulder width " + fmtMeasure(app.shoulderWidth));
+      if (app.sleeveLength) appParts.push("Sleeve length " + fmtMeasure(app.sleeveLength));
+      if (app.neck) appParts.push("Neck " + fmtMeasure(app.neck));
+      if (app.waist) appParts.push("Waist " + fmtMeasure(app.waist));
+      if (app.hips) appParts.push("Hips " + fmtMeasure(app.hips));
+      if (app.legLength) appParts.push("Inseam " + fmtMeasure(app.legLength));
+      if (app.thigh) appParts.push("Thigh " + fmtMeasure(app.thigh));
+      if (app.fatContent) appParts.push("Fat " + app.fatContent + "%");
+      if (app.muscleContent) appParts.push("Muscle " + app.muscleContent + "%");
+      if (app.bmi) {
+        var bf = app.fatContent || 0, bm = app.muscleContent || 0, bh = app.height || 0;
+        var bl = (bm >= 50 && bf <= 35 && bh >= 72) ? "Heroic" : (bh < 66 && bm >= 35 && bf >= 25) ? "Stout" : (bm >= 40 && bf >= 30) ? "Powerful" : (bf >= 35) ? "Heavy" : (bm >= 30 && bf <= 20) ? "Athletic" : (bh >= 72 && bf <= 20 && bm < 30) ? "Wiry" : (bf <= 15) ? "Slim" : "Average";
+        appParts.push("BMI " + (Math.round(app.bmi * 10) / 10) + " " + bl);
+      }
+      if (appParts.length) {
+        var aLine = document.createElement("p");
+        aLine.style.margin = "0";
+        aLine.style.fontSize = "15px";
+        aLine.style.lineHeight = "1.45";
+        var aLabel = document.createElement("b");
+        aLabel.style.color = "var(--gold)";
+        aLabel.textContent = "APPEARANCE: ";
+        aLine.appendChild(aLabel);
+        aLine.appendChild(document.createTextNode(appParts.join(" \u00b7 ")));
+        appBox.appendChild(aLine);
+      }
+    }
+    // Custom attributes (2026-12-07): the ones she added on the
+    // character-maker page, shown as extra stat rows under Story.
+    var attrsBox = document.getElementById("statAttrs");
+    if (attrsBox) {
+      attrsBox.innerHTML = "";
+      (c.attributes || []).forEach(function (a) {
+        if (!a || !a.name) return;
+        var row = document.createElement("div");
+        row.className = "stat-row";
+        var label = document.createElement("span");
+        label.className = "stat-label";
+        label.textContent = String(a.name).toUpperCase();
+        var track = document.createElement("div");
+        track.className = "stat-track";
+        var fill = document.createElement("div");
+        fill.className = "stat-fill fill-voice";
+        fill.style.width = ((a.value || 0) / 10) + "%";
+        track.appendChild(fill);
+        var num = document.createElement("span");
+        num.className = "stat-num";
+        num.textContent = (a.value || 0) + " / 1000";
+        row.appendChild(label);
+        row.appendChild(track);
+        row.appendChild(num);
+        attrsBox.appendChild(row);
+      });
+    }
+    // HEALTH & MP (2026-12-09): Health starts at 200 HP, max
+    // 10,000 — not rolled, not from Vitality. An older character
+    // without stored Health keeps the Health it had (Vitality x10).
+    // MP is Intelligence itself (tops out at 1,000). Each attribute
+    // tops out at 1,000, save for HP at 10,000. Shown as a numbers
+    // line under the attribute bars.
+    var poolsBox = document.getElementById("statPools");
+    if (poolsBox) {
+      poolsBox.innerHTML = "";
+      var poolParts = [];
+      var healthNow = (c.health != null) ? c.health : null;
+      (c.attributes || []).forEach(function (a) {
+        if (!a || !a.name) return;
+        if (a.name === "Vitality" && healthNow == null) healthNow = (a.value || 0) * 10;
+        if (a.name === "Intelligence") poolParts.push("MP " + (a.value || 0));
+      });
+      if (healthNow != null) poolParts.unshift("Health " + healthNow);
+      if (poolParts.length) {
+        var pLine = document.createElement("p");
+        pLine.style.margin = "8px 0 0";
+        pLine.style.fontSize = "15px";
+        pLine.style.lineHeight = "1.45";
+        pLine.appendChild(document.createTextNode(poolParts.join(" \u00b7 ")));
+        poolsBox.appendChild(pLine);
+      }
+    }
+    // DECLUTTER (2026-12-08): a detail group only shows
+    // when it has something in it — an empty group would leave a
+    // bare divider behind.
+    (function () {
+      var shown = {};
+      [["statGroupAttrs", "statAttrs"], ["statGroupAttrs", "statPools"], ["statGroupJourney", "statJourney"], ["statGroupAppearance", "statAppearance"]].forEach(function (pair) {
+        var box = document.getElementById(pair[1]);
+        if (box && box.children.length) shown[pair[0]] = true;
+      });
+      ["statGroupAttrs", "statGroupJourney", "statGroupAppearance"].forEach(function (id) {
+        var g = document.getElementById(id);
+        if (g) g.style.display = shown[id] ? "" : "none";
+      });
+    })();
+  }
+  // Flipping through the party just shows the member (stat panel only).
+  // It does NOT write to the quest log (2026-12-07). The log
+  // only records real party events: joining, leaving, setting a main,
+  // finalizing.
+  var party = makeFlow("charFlow", function (i, list) {
+    updatePartyCount();
+    updatePartyStats(i, list);
+  });
+
+  // ROSTER + MANUAL ADD (2026-12-07). The roster is every
+  // character available to add. The roster LIST no longer shows under
+  // Party Selection (2026-12-08) — the add/delete door is the
+  // roster box above the Tailor Filter in the maker, which is not
+  // built yet. The party is built by hand, never auto-filled. The
+  // party (roster indices) is saved to 'alice-party-v1' so it
+  // survives a reload.
+  function partyRosterIndices() {
+    var out = [];
+    document.querySelectorAll("#charFlow .cf-card").forEach(function (card) {
+      var ri = parseInt(card.getAttribute("data-roster"), 10);
+      if (!isNaN(ri)) out.push(ri);
+    });
+    return out;
+  }
+  function saveParty() {
+    try { localStorage.setItem("alice-party-v1", JSON.stringify(partyRosterIndices())); } catch(e) {}
+  }
+  function partyCardHTML(c, ri) {
+    var img = c.img ? '<img src="' + String(c.img).replace(/"/g, '') + '" alt="">' : '<div class="swatch sw-new"></div>';
+    var name = String(c.name || "New Character").replace(/</g, '&lt;');
+    var tag = String(c.tag || c.trait || c.desc || "Yours to forge").replace(/</g, '&lt;');
+    return img + '<div class="cf-info"><b>' + name + '</b><span>' + tag + '</span></div>';
+  }
+  // Restore the saved party on load (roster indices -> cards).
+  (function(){
+    try{
+      var saved = JSON.parse(localStorage.getItem("alice-party-v1") || "[]");
+      if (!Array.isArray(saved) || !saved.length) return;
+      var flow = document.getElementById("charFlow");
+      if (!flow) return;
+      saved.forEach(function (ri) {
+        var c = PARTY_CHARS[ri];
+        if (!c) return;
+        var card = document.createElement("div");
+        card.className = "cf-card";
+        card.setAttribute("data-roster", String(ri));
+        card.innerHTML = partyCardHTML(c, ri);
+        flow.appendChild(card);
+      });
+      var empty = document.getElementById("partyEmpty");
+      if (empty && flow.querySelectorAll(".cf-card").length) empty.style.display = "none";
+      party.setActive(0);
+      updatePartyCount();
+    }catch(e){ /* an empty party stands */ }
+  })();
+  document.getElementById("charPrev").addEventListener("click", party.prev);
+  document.getElementById("charNext").addEventListener("click", party.next);
+  // NEW (2026-12-07): + New goes into the character creation
+  // window, blank, to make a brand new character.
+  document.getElementById("charNew").addEventListener("click", function () {
+    if (party.count() >= 10) { partyCount.textContent = "Party is full — 10 members max"; return; }
+    try { localStorage.removeItem("alice-character-edit"); } catch (e) {}
+    window.location.href = "character-maker.html";
+  });
+
+  // DEDUPE (2026-12-07): remove duplicate party cards — same
+  // name, keep the first — and dedupe PARTY_CHARS by name too, so the
+  // stat panel stays in step. Alice and White Rabbit were on the list
+  // twice; this cleans that up and stops it coming back.
+  function dedupeParty() {
+    // Identity is the roster slot / stable id, never the name:
+    // Lea Main and Lea Companion are two characters (2026-12-18).
+    var flow = document.getElementById("charFlow");
+    if (!flow) return;
+    var seen = {};
+    Array.prototype.slice.call(flow.querySelectorAll(".cf-card")).forEach(function (card) {
+      var ri = card.getAttribute("data-roster");
+      if (ri === null || ri === "") return;
+      if (seen[ri]) card.remove(); else seen[ri] = true;
+    });
+    updatePartyCount();
+  }
+  // FINALIZE PARTY (2026-12-07): finalizing confirms the party
+  // she built by hand. It does NOT add anyone — there are no built-in
+  // mains any more (launch empty, 2026-12-08). It logs the
+  // party as ready.
+  document.getElementById("partyFinalize").addEventListener("click", function () {
+    dedupeParty();
+    var names = [];
+    document.querySelectorAll("#charFlow .cf-card b").forEach(function (b) { names.push(b.textContent.trim()); });
+    if (!names.length) { partyCount.textContent = "The party is empty — tap + New to build your first character"; return; }
+    saveParty();
+    logActivity("<strong>Party finalized</strong> — " + names.join(", ") + " ready for the adventure.");
+    partyCount.textContent = "Party finalized — " + names.length + " / 10";
+  });
+
+  // PARTY EDIT / DEL / SET AS MAIN (2026-12-07).
+  // Edit opens the character creation window with the selected member
+  // loaded. Del deletes the selected member. Set as Main marks the
+  // selected member as the main character you play as (the flow's
+  // "equip main character" — there was no way to do it before).
+  function activePartyIndex() {
+    var cards = document.querySelectorAll("#charFlow .cf-card");
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].style.zIndex === "3") return i;
+    }
+    return 0;
+  }
+  function activePartyCard() {
+    var cards = document.querySelectorAll("#charFlow .cf-card");
+    var i = activePartyIndex();
+    return cards[i] || null;
+  }
+  document.getElementById("partyEdit").addEventListener("click", function () {
+    var card = activePartyCard();
+    if (!card) { partyCount.textContent = "The party is empty — tap + New to build your first character"; return; }
+    // The card carries its roster index; Edit loads that roster
+    // character into the character creation window.
+    var ri = parseInt(card.getAttribute("data-roster"), 10);
+    var c = (!isNaN(ri) && PARTY_CHARS[ri]) ? PARTY_CHARS[ri] : null;
+    var cardName = "";
+    var cardTag = "";
+    var img = "";
+    if (card) {
+      var b = card.querySelector("b");
+      var s = card.querySelector("span");
+      var im = card.querySelector("img");
+      if (b) cardName = b.textContent;
+      if (s) cardTag = s.textContent;
+      if (im) img = im.getAttribute("src") || "";
+    }
+    var rec = {
+      index: isNaN(ri) ? -1 : ri,
+      name: cardName,
+      job: c ? c.job : "",
+      trait: c ? c.trait : "",
+      desc: c ? c.desc : cardTag,
+      voice: c ? c.voice : 80,
+      vision: c ? c.vision : 80,
+      story: c ? c.story : 80,
+      img: img,
+      // EDIT FIX (2026-12-08): carry the attributes,
+      // appearance, and journey into the maker — without them the
+      // maker opens empty and saving from there would wipe them.
+      // HEALTH (2026-12-09): carry Health too, or the maker
+      // falls back to Vitality x10 and shows the wrong number.
+      attributes: c ? (c.attributes || []) : [],
+      health: c ? (c.health != null ? c.health : null) : null,
+      appearance: c ? (c.appearance || {}) : {},
+      journey: c ? (c.journey || {}) : {},
+      six: c ? (c.six || null) : null,
+      id: c ? c.id : undefined, characterRole: c ? c.characterRole : undefined,
+      classSociety: c ? c.classSociety : undefined, species: c ? c.species : undefined,
+      alignment: c ? c.alignment : undefined, subclasses: c ? c.subclasses : undefined,
+      level: c ? c.level : undefined, jobMix: c ? c.jobMix : undefined,
+      jobMixText: c ? c.jobMixText : undefined, pocket: c ? c.pocket : undefined,
+      state: c ? c.state : undefined
+    };
+    try { localStorage.setItem("alice-character-edit", JSON.stringify(rec)); } catch (e) {}
+    window.location.href = "character-maker.html";
+  });
+  // Del removes the selected member from the PARTY. The character
+  // stays in the roster data (PARTY_CHARS); the roster list no longer
+  // shows on the home page (2026-12-08).
+  document.getElementById("partyDel").addEventListener("click", function () {
+    var cards = document.querySelectorAll("#charFlow .cf-card");
+    if (!cards.length) return;
+    var i = activePartyIndex();
+    var card = cards[i];
+    if (!card) return;
+    var b = card.querySelector("b");
+    var name = b ? b.textContent : "";
+    card.remove();
+    updatePartyCount();
+    saveParty();
+    var n = party.count();
+    if (n > 0) {
+      var ni = Math.min(i, n - 1);
+      party.setActive(ni);
+      if (typeof updatePartyStats === "function") updatePartyStats(ni, document.querySelectorAll("#charFlow .cf-card"));
+    } else {
+      var empty = document.getElementById("partyEmpty");
+      if (empty) empty.style.display = "";
+      if (typeof updatePartyStats === "function") updatePartyStats(0, []);
+    }
+    if (name) logActivity("<strong>" + String(name).replace(/</g, '&lt;') + "</strong> left the party.");
+  });
+  document.getElementById("partySetMain").addEventListener("click", function () {
+    var cards = document.querySelectorAll("#charFlow .cf-card");
+    if (!cards.length) return;
+    var i = activePartyIndex();
+    cards.forEach(function (c) {
+      var badge = c.querySelector(".main-badge");
+      if (badge) badge.remove();
+    });
+    var card = cards[i];
+    if (!card) return;
+    var info = card.querySelector(".cf-info");
+    var b = card.querySelector("b");
+    var name = b ? b.textContent : "";
+    if (info && b) {
+      var badge = document.createElement("span");
+      badge.className = "main-badge";
+      badge.textContent = "MAIN";
+      badge.style.cssText = "display:inline-block;color:var(--gold);font-size:11px;letter-spacing:.12em;border:1px solid var(--gold);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle";
+      b.parentNode.insertBefore(badge, b.nextSibling);
+    }
+    try { localStorage.setItem("alice-main-character", name); } catch (e) {}
+    partyCount.textContent = name + " is now the main character";
+    if (name) logActivity("<strong>" + String(name).replace(/</g, '&lt;') + "</strong> set as the main character.");
+  });
+
+  // Clean up any duplicate party members left over from before
+  // (Alice and White Rabbit were on the list twice). Runs once on load.
+  dedupeParty();
+
+  // Forged/edited character: a character made or changed on the character
+  // making page, kept on this machine. The maker leaves one record in
+  // 'alice-character-save'; this applies it once, then clears it.
+  // Mirrors the forged-stages pattern. Also re-applies the MAIN badge.
+  (function(){
+    try{
+      var raw = localStorage.getItem('alice-character-save');
+      if (raw) {
+        var rec = JSON.parse(raw);
+        localStorage.removeItem('alice-character-save');
+        if (rec && rec.name) {
+          var flow = document.getElementById('charFlow');
+          if (flow) {
+            var img = rec.img ? '<img src="' + String(rec.img).replace(/"/g, '') + '" alt="">' : '<div class="swatch sw-new"></div>';
+            var name = String(rec.name).replace(/</g, '&lt;');
+            var tag = String(rec.desc || rec.trait || 'Yours to forge').replace(/</g, '&lt;');
+            if (rec.mode === 'edit' && typeof rec.index === 'number' && PARTY_CHARS[rec.index]) {
+              // Edit: update the ROSTER entry, and any party card showing
+              // that roster character.
+              var c = PARTY_CHARS[rec.index];
+              c.name = rec.name; c.job = rec.job || c.job; c.trait = rec.trait || c.trait;
+              c.desc = rec.desc || c.desc; c.voice = rec.voice; c.vision = rec.vision; c.story = rec.story;
+              c.attributes = Array.isArray(rec.attributes) ? rec.attributes : (c.attributes || []);
+              if (rec.journey && typeof rec.journey === "object") {
+                c.journey = rec.journey;
+              } else if ((rec.six && typeof rec.six === "object") || (rec.detail && typeof rec.detail === "object")) {
+                // Forged before the Hero's Journey change: old
+                // six-questions answers map who -> ordinary, why ->
+                // call, fears -> refusal. The never line is dropped — a
+                // moral line that emerges in play.
+                var oldSix = (rec.six && typeof rec.six === "object") ? rec.six : {};
+                var oldDetail = (rec.detail && typeof rec.detail === "object") ? rec.detail : {};
+                c.journey = { ordinary: oldSix.who || "", call: oldSix.why || "", refusal: oldSix.fears || oldDetail.fears || "", mentor: "", threshold: "" };
+              }
+              if (rec.appearance && typeof rec.appearance === "object") c.appearance = rec.appearance;
+              if (rec.health != null) c.health = rec.health;
+              ['id','characterRole','classSociety','species','alignment','subclasses','level','jobMix','jobMixText','pocket','pocketStarter','state']
+                .forEach(function(k){ if (rec[k] !== undefined) c[k] = rec[k]; });
+              c.img = rec.img || c.img; c.tag = rec.desc || rec.trait || c.tag;
+              saveRoster();
+              flow.querySelectorAll('.cf-card').forEach(function (card) {
+                var ri = parseInt(card.getAttribute('data-roster'), 10);
+                if (ri === rec.index) {
+                  var cimg = c.img ? '<img src="' + String(c.img).replace(/"/g, '') + '" alt="">' : '<div class="swatch sw-new"></div>';
+                  card.innerHTML = cimg + '<div class="cf-info"><b>' + String(c.name).replace(/</g, '&lt;') + '</b><span>' + String(c.tag || c.trait || c.desc || 'Yours to forge').replace(/</g, '&lt;') + '</span></div>';
+                }
+              });
+            } else {
+              // New: the forged character joins the ROSTER (not straight
+              // into the party — adds them by hand from the roster).
+              if (typeof PARTY_CHARS !== 'undefined') {
+                var newJourney = (rec.journey && typeof rec.journey === 'object') ? rec.journey : null;
+                if (!newJourney && rec.six && typeof rec.six === 'object') {
+                  // Forged before the Hero's Journey change.
+                  newJourney = { ordinary: rec.six.who || '', call: rec.six.why || '', refusal: rec.six.fears || '', mentor: '', threshold: '' };
+                }
+                if (!newJourney) newJourney = {};
+                if (!newJourney.refusal && rec.detail && rec.detail.fears) newJourney.refusal = rec.detail.fears;
+                PARTY_CHARS.push({ id: rec.id || ('c-' + Date.now().toString(36)), characterRole: rec.characterRole || 'npc', classSociety: rec.classSociety || 'Working class', species: rec.species || '', alignment: rec.alignment || '', subclasses: rec.subclasses || [], level: rec.level || 1, jobMix: rec.jobMix, jobMixText: rec.jobMixText, pocket: rec.pocket, pocketStarter: rec.pocketStarter, state: rec.state, name: rec.name, job: rec.job || 'Wayfarer', trait: rec.trait || '', desc: rec.desc || '', voice: rec.voice || 80, vision: rec.vision || 80, story: rec.story || 80, attributes: Array.isArray(rec.attributes) ? rec.attributes : [], journey: newJourney, appearance: (rec.appearance && typeof rec.appearance === 'object') ? rec.appearance : {}, img: rec.img || '', health: (rec.health != null ? rec.health : 200), tag: rec.desc || rec.trait || 'Yours to forge' });
+                saveRoster();
+              }
+            }
+            updatePartyCount();
+          }
+        }
+      }
+      // Re-apply the MAIN badge (the main character you play as).
+      var mainName = localStorage.getItem('alice-main-character');
+      if (mainName) {
+        var cards = document.querySelectorAll('#charFlow .cf-card');
+        cards.forEach(function (card) {
+          var b = card.querySelector('b');
+          if (b && b.textContent === mainName) {
+            var info = card.querySelector('.cf-info');
+            if (info && !card.querySelector('.main-badge')) {
+              var badge = document.createElement('span');
+              badge.className = 'main-badge';
+              badge.textContent = 'MAIN';
+              badge.style.cssText = 'display:inline-block;color:var(--gold);font-size:11px;letter-spacing:.12em;border:1px solid var(--gold);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle';
+              b.parentNode.insertBefore(badge, b.nextSibling);
+            }
+          }
+        });
+      }
+    }catch(e){ /* never break the page */ }
+  })();
+
+  // STORIES — LAUNCH EMPTY (2026-12-08): the story list
+  // starts empty and fills as stories are built. The three
+  // built-in stories (Garden Party, Tea at Six, Queen's Trial) are
+  // gone from this file; their data lives in the backup
+  // index.html.bak-2026-12-08-launchempty and in git history.
+  // There is no separate story maker — stories are made here, on
+  // the home page (+ New / Edit / Del), and kept in
+  // 'alice-stories-v1' on this machine. A saved empty list [] means
+  // empty — nothing is resurrected.
+  function loadStories() {
+    try {
+      var list = JSON.parse(localStorage.getItem('alice-stories-v1') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function saveStories(list) {
+    try { localStorage.setItem('alice-stories-v1', JSON.stringify(list)); } catch (e) {}
+  }
+  function renderStories() {
+    var flow = document.getElementById('storyFlow');
+    var empty = document.getElementById('storyEmpty');
+    if (!flow) return;
+    flow.innerHTML = '';
+    var list = loadStories();
+    list.forEach(function (s) {
+      var card = document.createElement('div');
+      card.className = 'cf-card story-card';
+      var name = String(s.name || 'New story').replace(/</g, '&lt;');
+      var tag = String(s.tag || 'Yours to forge').replace(/</g, '&lt;');
+      card.innerHTML = '<div class="swatch sw-story"></div><div class="cf-info"><b>' + name + '</b><span>' + tag + '</span></div>';
+      flow.appendChild(card);
+    });
+    if (empty) empty.style.display = list.length ? 'none' : '';
+  }
+  renderStories();
+  var story = makeFlow("storyFlow");
+  document.getElementById("storyPrev").addEventListener("click", story.prev);
+  document.getElementById("storyNext").addEventListener("click", story.next);
+  document.getElementById("storyNewTop").addEventListener("click", function () {
+    var list = loadStories();
+    var n = list.length + 1;
+    list.push({ name: 'New Story ' + n, tag: 'Yours to forge' });
+    saveStories(list);
+    renderStories();
+    story.setActive(list.length - 1);
+  });
+  // BEGIN ADVENTURE (2026-12-07): gather the active Model,
+  // Stage, Party members and Story, save them, and open the chat
+  // place (chat.html) where the adventure happens.
+  document.getElementById("storyBegin").addEventListener("click", function () {
+    function activeName(flowId) {
+      var flow = document.getElementById(flowId);
+      if (!flow) return "";
+      var cards = flow.querySelectorAll(".cf-card");
+      var active = null;
+      cards.forEach(function (c) { if (c.style.zIndex === "3") active = c; });
+      if (!active && cards.length) active = cards[0];
+      var b = active ? active.querySelector("b") : null;
+      return b ? b.textContent : "";
+    }
+    var setup = {
+      model: activeName("modelFlow"),
+      stage: activeName("stageFlow"),
+      story: activeName("storyFlow"),
+      party: []
+    };
+    var charFlow = document.getElementById("charFlow");
+    if (charFlow) charFlow.querySelectorAll(".cf-card b").forEach(function (b) { setup.party.push(b.textContent); });
+    try { localStorage.setItem("alice_adventure", JSON.stringify(setup)); } catch (e) {}
+    window.location.href = "chat.html";
+  });
+  document.getElementById("storyEdit").addEventListener("click", function () {
+    var flow = document.getElementById("storyFlow");
+    var cards = flow.querySelectorAll(".cf-card");
+    var active = null, idx = 0;
+    cards.forEach(function (c, i) { if (c.style.zIndex === "3") { active = c; idx = i; } });
+    if (!active) return;
+    var b = active.querySelector("b");
+    var name = prompt("Rename this story:", b ? b.textContent : "");
+    if (!name) return;
+    var list = loadStories();
+    if (!list[idx]) return;
+    list[idx].name = name;
+    saveStories(list);
+    renderStories();
+    story.setActive(idx);
+  });
+  document.getElementById("storyDel").addEventListener("click", function () {
+    var flow = document.getElementById("storyFlow");
+    var cards = flow.querySelectorAll(".cf-card");
+    if (!cards.length) return;
+    var active = null, idx = 0;
+    cards.forEach(function (c, i) { if (c.style.zIndex === "3") { active = c; idx = i; } });
+    if (!active) { idx = 0; active = cards[0]; }
+    var list = loadStories();
+    list.splice(idx, 1);
+    saveStories(list);
+    renderStories();
+    story.setActive(Math.max(0, Math.min(idx, list.length - 1)));
+  });
+  var armorTabs = { top: "armorTop", middle: "armorMiddle", legs: "armorLegs" };
+  document.querySelectorAll("[data-armor-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-armor-tab]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var tab = btn.getAttribute("data-armor-tab");
+      Object.keys(armorTabs).forEach(function (t) {
+        document.getElementById(armorTabs[t]).hidden = (t !== tab);
+      });
+    });
+  });
+  // The pill is the filter: the inspect panel only ever shows an item from
+  // the tab that is open, each item on its own. Tabs with no items hide the
+  // panel outright, so a clothing item never shows under Weapons or Armor.
+  function visiblePocketRows(panel) {
+    var out = [];
+    panel.querySelectorAll(".inv-row").forEach(function (row) {
+      var list = row.closest(".inv-list");
+      if (list && list.hidden) return;
+      out.push(row);
+    });
+    return out;
+  }
+  function syncInspectForTab(tab) {
+    var panel = document.getElementById(pocketTabs[tab]);
+    var inspect = document.getElementById("pocketInspect");
+    if (!panel || !inspect) return;
+    var rows = visiblePocketRows(panel);
+    if (!rows.length) { inspect.hidden = true; return; }
+    inspect.hidden = false;
+    if (selectedRow && rows.indexOf(selectedRow) !== -1) { showInspect(selectedRow); }
+    else { showInspect(rows[0]); }
+  }
+  var pocketTabs = { clothing: "pocketClothing", weapons: "pocketWeapons", armor: "pocketArmor", accessories: "pocketAccessories", items: "pocketItems", quest: "pocketQuest" };
+  document.querySelectorAll("[data-pocket-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-pocket-tab]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var tab = btn.getAttribute("data-pocket-tab");
+      Object.keys(pocketTabs).forEach(function (t) {
+        document.getElementById(pocketTabs[t]).hidden = (t !== tab);
+      });
+      syncInspectForTab(tab);
+    });
+  });
+  // FF inventory: tap a row to inspect it; Equip lives in the inspect panel.
+  var equipped = {};
+  var selectedRow = null;
+  // STARTER SET (2026-12-18): the premade Pocket inventory is
+  // the basics every character has access to, no matter what. There is
+  // no fill-out editor: tap a pill/item, Equip or Unequip. Equipped =
+  // worn, the rest of the starter set = carried, and both save on the
+  // character record (rec.pocket + rec.pocketStarter) so party.md
+  // always carries the basics. alice-pocket-v1 stays as a mirror for
+  // the checkpoint/chat readers that already use it.
+  var STARTER_CLOTHING = ["Panties", "Bra", "Socks", "Shirt", "Pants", "Jacket", "Hat"];
+  var STARTER_WORN = ["Panties", "Bra", "Socks", "Shirt", "Pants"];
+  var STARTER_ACCESSORIES = ["Brass key, oversized", "The Duchess's fan", "Map with no roads drawn", "Golden Key"];
+  var STARTER_TECH = ["Brass Pocket Watch"];
+  function starterLabel(name) { return name === "Socks" ? "Socks — " + sockLength : name; }
+  function starterRecord() {
+    var card = activePartyCard();
+    var ri = card ? parseInt(card.getAttribute("data-roster"), 10) : NaN;
+    if (!isNaN(ri) && PARTY_CHARS[ri]) return PARTY_CHARS[ri];
+    for (var i = 0; i < PARTY_CHARS.length; i++)
+      if (PARTY_CHARS[i] && PARTY_CHARS[i].characterRole === "main") return PARTY_CHARS[i];
+    return PARTY_CHARS[0] || null;
+  }
+  function starterExtraText(c) {
+    // One-time legacy capture: anything the old fill-out boxes held
+    // that is not a starter item is kept, never silently dropped.
+    var extra = {}, pocket = (c && c.pocket && typeof c.pocket === "object") ? c.pocket : {};
+    var known = {};
+    STARTER_CLOTHING.concat(STARTER_ACCESSORIES, STARTER_TECH).forEach(function (n) { known[n] = 1; });
+    known["Socks — Crew"] = 1;
+    ["clothing", "weapons", "armor", "accessories", "tech"].forEach(function (cat) {
+      var v = pocket[cat], sides = { worn: "", carried: "" };
+      if (v && typeof v === "object") { sides.worn = v.worn || ""; sides.carried = v.carried || ""; }
+      else if (typeof v === "string") sides.carried = v;
+      ["worn", "carried"].forEach(function (side) {
+        var keep = String(sides[side]).split(/[;,\n]/).map(function (s) { return s.trim(); })
+          .filter(function (s) { return s && !known[s] && s.indexOf("Socks — ") !== 0; });
+        if (keep.length) { extra[cat] = extra[cat] || {}; extra[cat][side] = keep.join(", "); }
+      });
+    });
+    return extra;
+  }
+  function ensureStarter(c, legacy) {
+    if (!c || typeof c !== "object") return false;
+    var changed = false;
+        // Revert 2026-12-18: clarifications out, Equip/Unequip stays.
+        // Species back to single; no portrait framing/outfit defaults;
+        // Pocket back to starter Equip/Unequip (equipped = worn and
+        // visible, the rest carried unseen in the Pocket).
+        ['speciesMix','portraitFraming','portraitOutfit'].forEach(function(k){ if (k in c) { delete c[k]; changed = true; } });
+        if (c.pocketStarter && c.pocketStarter.where) {
+          var wornText = (c.pocket && c.pocket.clothing && c.pocket.clothing.worn) || '';
+          c.pocketStarter.equipped = STARTER_CLOTHING.filter(function(n){
+            return wornText.split(', ').some(function(s){ return s === n || s.indexOf(n + ' — ') === 0; });
+          });
+          var drop = {};
+          STARTER_CLOTHING.concat(STARTER_ACCESSORIES, STARTER_TECH,
+            ['Shorts','Boots','Everyday outfit','Coat','Sleepwear','Walking staff','Pocket knife','Padded vest','Leather bracers','Satchel','Hair ribbon','Waterskin','Brass lantern','Notebook & pencil','Pocket watch','Brass key','oversized'])
+            .forEach(function(n){ drop[n] = 1; });
+          var extra = c.pocketStarter.extra || {};
+          Object.keys(extra).forEach(function(cat){ ['worn','carried'].forEach(function(side){
+            if (!extra[cat] || !extra[cat][side]) return;
+            var keep = String(extra[cat][side]).split(', ').filter(function(s){ return s && !drop[s] && s.indexOf('Socks — ') !== 0; });
+            if (keep.length) extra[cat][side] = keep.join(', '); else delete extra[cat][side];
+          }); });
+          c.pocketStarter.extra = extra;
+          delete c.pocketStarter.where;
+          c.pocket = {};
+          changed = true;
+        }
+    if (!c.pocketStarter || typeof c.pocketStarter !== "object") {
+      var eq = STARTER_WORN.slice(), len = "Crew";
+      if (legacy && Array.isArray(legacy.equipped)) {
+        eq = legacy.equipped.map(function (e) { return e && e.item; })
+          .filter(function (n) { return STARTER_CLOTHING.indexOf(n) >= 0; });
+        if (legacy.sockLength) len = legacy.sockLength;
+      }
+      c.pocketStarter = { equipped: eq, sockLength: len, extra: starterExtraText(c) };
+      changed = true;
+    }
+    if (!Array.isArray(c.pocketStarter.equipped)) { c.pocketStarter.equipped = STARTER_WORN.slice(); changed = true; }
+    if (!c.pocketStarter.sockLength) { c.pocketStarter.sockLength = "Crew"; changed = true; }
+    if (!c.pocketStarter.extra || typeof c.pocketStarter.extra !== "object") c.pocketStarter.extra = {};
+    // Keep any non-starter text an older cached editor wrote, once.
+    var foundExtra = starterExtraText(c);
+    Object.keys(foundExtra).forEach(function (cat) {
+      ["worn", "carried"].forEach(function (side) {
+        var add = foundExtra[cat][side]; if (!add) return;
+        c.pocketStarter.extra[cat] = c.pocketStarter.extra[cat] || {};
+        var cur = c.pocketStarter.extra[cat][side] || "";
+        add.split(", ").forEach(function (part) {
+          if (part && cur.split(", ").indexOf(part) < 0) cur = cur ? cur + ", " + part : part;
+        });
+        if (cur !== (c.pocketStarter.extra[cat][side] || "")) { c.pocketStarter.extra[cat][side] = cur; changed = true; }
+      });
+    });
+    if (syncStarterPocket(c)) changed = true;
+    return changed;
+  }
+  function syncStarterPocket(c) {
+    if (!c || !c.pocketStarter) return false;
+    var eq = c.pocketStarter.equipped || [], extra = c.pocketStarter.extra || {};
+    function join(list, cat, side) {
+      var parts = list.slice();
+      if (extra[cat] && extra[cat][side]) parts.push(extra[cat][side]);
+      return parts.join(", ");
+    }
+    var worn = STARTER_CLOTHING.filter(function (n) { return eq.indexOf(n) >= 0; }).map(starterLabelFor(c));
+    var carried = STARTER_CLOTHING.filter(function (n) { return eq.indexOf(n) < 0; }).map(starterLabelFor(c));
+    var next = {
+      clothing: { worn: join(worn, "clothing", "worn"), carried: join(carried, "clothing", "carried") },
+      weapons: { worn: join([], "weapons", "worn"), carried: join([], "weapons", "carried") },
+      armor: { worn: join([], "armor", "worn"), carried: join([], "armor", "carried") },
+      accessories: { worn: join([], "accessories", "worn"), carried: join(STARTER_ACCESSORIES, "accessories", "carried") },
+      tech: { worn: join([], "tech", "worn"), carried: join(STARTER_TECH, "tech", "carried") }
+    };
+    if (JSON.stringify(c.pocket || {}) === JSON.stringify(next)) return false;
+    c.pocket = next;
+    return true;
+  }
+  function starterLabelFor(c) {
+    return function (name) {
+      return name === "Socks" ? "Socks — " + ((c.pocketStarter && c.pocketStarter.sockLength) || "Crew") : name;
+    };
+  }
+  function applyStarter() {
+    var c = starterRecord();
+    var who = document.getElementById("pocketWho");
+    if (who) who.textContent = c
+      ? ("Starter set for " + (c.name || "the selected member") + " — always accessible. Equipped is worn; the rest is carried. Basics save to their party.md section; finer detail by taking or dropping in story.")
+      : "Starter set — always accessible. Forge a character and these basics save with them; equipped is worn, the rest is carried.";
+    if (c) ensureStarter(c);
+    equipped = {};
+    if (c) (c.pocketStarter.equipped || []).forEach(function (n) { equipped[n] = true; });
+    else STARTER_WORN.forEach(function (n) { equipped[n] = true; });
+    if (c && c.pocketStarter.sockLength) sockLength = c.pocketStarter.sockLength;
+    document.querySelectorAll(".inv-row").forEach(function (row) {
+      row.classList.toggle("equipped", !!equipped[row.getAttribute("data-item")]);
+    });
+    renderSockLength();
+    if (selectedRow) showInspect(selectedRow);
+  }
+
+  // Stats show for armor / weapons / accessories -- never for clothing.
+  function showInspect(row) {
+    document.querySelectorAll(".inv-row").forEach(function (r) { r.classList.remove("selected"); });
+    row.classList.add("selected");
+    selectedRow = row;
+    document.getElementById("inspectName").textContent = row.getAttribute("data-item");
+    document.getElementById("inspectDesc").textContent = row.getAttribute("data-desc");
+    var sockBox = document.getElementById("sockLength");
+    if (sockBox) {
+      var isSocks = row.getAttribute("data-item") === "Socks";
+      sockBox.hidden = !isSocks;
+      if (isSocks) { renderSockLength(); }
+    }
+    var btn = document.getElementById("inspectEquip");
+    var unequipBtn = document.getElementById("inspectUnequip");
+    var cat = row.getAttribute("data-cat") || "";
+    var res = document.getElementById("inspectResult");
+    if (res) { res.hidden = true; res.textContent = ""; }
+    if (cat === "quest") {
+      btn.textContent = row.getAttribute("data-verb") || "Use";
+      unequipBtn.hidden = true;
+      document.getElementById("inspectStats").hidden = true;
+    } else {
+      btn.textContent = "Equip";
+      unequipBtn.hidden = false;
+      unequipBtn.textContent = "Unequip";
+    }
+    var statsBox = document.getElementById("inspectStats");
+    var showStats = (cat !== "quest") && (cat === "armor" || cat === "weapons" || cat === "accessories");
+    statsBox.hidden = !showStats;
+    if (showStats) {
+      var stats = [];
+      try { stats = JSON.parse(row.getAttribute("data-stats") || "[]"); } catch (e) { stats = []; }
+      for (var s = 0; s < 3; s++) {
+        var st = stats[s] || null;
+        var lab = document.getElementById("inspectStat" + (s + 1) + "Label");
+        var bar = document.getElementById("inspectStat" + (s + 1) + "Bar");
+        var num = document.getElementById("inspectStat" + (s + 1) + "Num");
+        var rowEl = lab ? lab.closest(".stat-row") : null;
+        if (st) {
+          lab.textContent = st.label;
+          bar.style.width = st.value + "%";
+          num.textContent = st.value + " / 100";
+          if (rowEl) rowEl.hidden = false;
+        } else if (rowEl) { rowEl.hidden = true; }
+      }
+    }
+  }
+  document.querySelectorAll(".inv-row").forEach(function (row) {
+    row.addEventListener("click", function () { showInspect(row); });
+  });
+  document.getElementById("inspectEquip").addEventListener("click", function () {
+    if (!selectedRow) return;
+    var name = selectedRow.getAttribute("data-item");
+    var cat = selectedRow.getAttribute("data-cat") || "";
+    if (cat === "quest") {
+      var useText = selectedRow.getAttribute("data-use") || "";
+      var res = document.getElementById("inspectResult");
+      if (res && useText) { res.textContent = useText; res.hidden = false; }
+      if (useText) logActivity("<strong>" + name + "</strong> — " + useText);
+      return;
+    }
+    var label = name === "Socks" ? "Socks (" + sockLength + ")" : name;
+    if (!equipped[name]) { equipped[name] = true; selectedRow.classList.add("equipped"); logActivity("<strong>" + label + "</strong> equipped."); savePocket(); }
+  });
+  document.getElementById("inspectUnequip").addEventListener("click", function () {
+    if (!selectedRow) return;
+    var name = selectedRow.getAttribute("data-item");
+    var cat = selectedRow.getAttribute("data-cat") || "";
+    if (cat === "quest") return;
+    var label = name === "Socks" ? "Socks (" + sockLength + ")" : name;
+    if (equipped[name]) { delete equipped[name]; selectedRow.classList.remove("equipped"); logActivity("<strong>" + label + "</strong> unequipped."); savePocket(); }
+  });
+  // Socks length: the Int layer holds Socks, Bra, Panties; only Socks has a
+  // length. Standard starting set — you can correct it. Default Crew.
+  var sockLength = "Crew";
+  var SOCK_LENGTHS = {
+    "Ankle": "stops at the ankle.",
+    "Crew": "stops mid-calf.",
+    "Knee-high": "stops just below the knee.",
+    "Thigh-high": "stops mid-thigh.",
+    "Under butt": "stops just under the glutes."
+  };
+  // POCKET PERSISTENCE (2026-12-08): the Pocket in Space Time
+  // is part of the inn save point — the checkpoint is the state of the
+  // party after a rest, so what is equipped (and the sock length) is
+  // kept in 'alice-pocket-v1' on this machine. The chat page reads it
+  // at save time and stores it in the checkpoint. The home page
+  // restores it on load, so the Pocket survives a reload.
+  function savePocket() {
+    var c = starterRecord();
+    if (c) {
+      ensureStarter(c);
+      c.pocketStarter.equipped = STARTER_CLOTHING.filter(function (n) { return equipped[n]; });
+      c.pocketStarter.sockLength = sockLength;
+      syncStarterPocket(c);
+      saveRoster();
+    }
+    try {
+      var items = [];
+      document.querySelectorAll(".inv-row").forEach(function (row) {
+        var name = row.getAttribute("data-item");
+        if (!name || !equipped[name]) return;
+        var entry = { item: name, cat: row.getAttribute("data-cat") || "" };
+        if (name === "Socks") entry.length = sockLength;
+        items.push(entry);
+      });
+      localStorage.setItem("alice-pocket-v1", JSON.stringify({ version: 1, equipped: items, sockLength: sockLength }));
+    } catch (e) {}
+  }
+  function restorePocket() {
+    var legacy = null;
+    try {
+      var raw = localStorage.getItem("alice-pocket-v1");
+      if (raw) legacy = JSON.parse(raw);
+    } catch (e) { legacy = null; }
+    if (legacy && typeof legacy.sockLength === "string" && SOCK_LENGTHS[legacy.sockLength])
+      sockLength = legacy.sockLength;
+    // Seed every character's starter basics once; the selected/main
+    // character inherits any pre-existing global equip choices.
+    var sel = starterRecord(), changed = false;
+    PARTY_CHARS.forEach(function (c) {
+      if (ensureStarter(c, c === sel ? legacy : null)) changed = true;
+    });
+    if (changed) saveRoster();
+    applyStarter();
+  }
+  function sockRow() {
+    var rows = document.querySelectorAll("#clothInt .inv-row");
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute("data-item") === "Socks") return rows[i];
+    }
+    return null;
+  }
+  function renderSockLength() {
+    var row = sockRow();
+    if (!row) return;
+    row.setAttribute("data-length", sockLength);
+    var nameEl = row.querySelector(".inv-name");
+    if (nameEl) nameEl.textContent = "Socks — " + sockLength;
+    var descEl = document.getElementById("sockLengthDesc");
+    if (descEl) descEl.textContent = sockLength + " — " + (SOCK_LENGTHS[sockLength] || "");
+    document.querySelectorAll(".sock-len").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-length") === sockLength);
+    });
+    if (selectedRow === row) {
+      document.getElementById("inspectDesc").textContent = row.getAttribute("data-desc") + " Length: " + sockLength + ".";
+    }
+  }
+  document.querySelectorAll(".sock-len").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      sockLength = btn.getAttribute("data-length");
+      renderSockLength();
+      savePocket();
+    });
+  });
+  restorePocket();
+  restoreQuests();
+  restoreActivity();
+  renderSockLength();
+  syncInspectForTab("clothing");
+  var clothTabs = { int: "clothInt", mid: "clothMid", outer: "clothOuter", feet: "clothFeet" };
+  document.querySelectorAll("[data-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var tab = btn.getAttribute("data-tab");
+      Object.keys(clothTabs).forEach(function (t) {
+        document.getElementById(clothTabs[t]).hidden = (t !== tab);
+      });
+      syncInspectForTab("clothing");
+    });
+  });
+  /* Desktop parity (2026-12-18): party columns Main/NPC/Companion,
+     starter Pocket equip state, finalize lock — same shape as mobile.
+     One character, one role; identity by stable id, never name. */
+  (function () {
+    var ROLES = [["main", "colMain", "Main char"], ["npc", "colNpc", "NPC"],
+                 ["love-interest", "colCompanion", "Companion"]];
+    var CATS = ["clothing", "weapons", "armor", "accessories", "tech"];
+    function hub() { try { return JSON.parse(localStorage.getItem("alice_hub_ui") || "{}"); } catch (e) { return {}; } }
+    function setHub(patch) { var h = hub(); Object.keys(patch).forEach(function (k) { h[k] = patch[k]; });
+      try { localStorage.setItem("alice_hub_ui", JSON.stringify(h)); } catch (e) {} }
+    function locked() { return !!hub().partyFinalized; }
+    function ensureIds() { var changed = false;
+      PARTY_CHARS.forEach(function (c, i) { if (c && !c.id) { c.id = "c-desktop-" + i + "-" + String(c.name || "char").toLowerCase().replace(/[^a-z0-9]+/g, "-"); changed = true; }
+        if (c && !c.characterRole) { c.characterRole = "npc"; changed = true; } });
+      if (changed) saveRoster(); }
+    function partyIndices() { return partyRosterIndices(); }
+    function note(t) { var n = document.getElementById("partyRoleNote"); if (n) n.textContent = t; }
+    function renderColumns() {
+      ensureIds();
+      var inParty = {}; partyIndices().forEach(function (ri) { inParty[ri] = 1; });
+      ROLES.forEach(function (r) {
+        var host = document.getElementById(r[1]); if (!host) return;
+        host.innerHTML = "";
+        if (!PARTY_CHARS.length) { host.innerHTML = '<p class="muted">No characters yet.</p>'; return; }
+        PARTY_CHARS.forEach(function (c, ri) {
+          var b = document.createElement("button"); b.type = "button";
+          b.textContent = (c.name || "New Character") + (c.job ? " · " + c.job : "");
+          b.setAttribute("aria-label", "Set " + (c.name || "character") + " as " + r[2]);
+          b.setAttribute("aria-pressed", c.characterRole === r[0] ? "true" : "false");
+          b.disabled = locked() || (!inParty[ri] && partyIndices().length >= 10 && c.characterRole !== r[0]);
+          b.addEventListener("click", function () { assignRole(ri, r[0]); });
+          host.appendChild(b);
+        });
+      });
+      var fin = document.getElementById("partyFinalize");
+      if (fin) fin.textContent = locked() ? "Party locked · tap to unlock" : "Finalize Party";
+      var del = document.getElementById("partyDel");
+      if (del) del.disabled = locked();
+      renderPocket();
+    }
+    function assignRole(ri, role) {
+      if (locked()) { note("Party is locked — tap Finalize Party to unlock."); return; }
+      var c = PARTY_CHARS[ri]; if (!c) return;
+      if (role === "npc" && (c.characterRole === "main" || c.characterRole === "love-interest")) {
+        note((c.name || "That character") + " holds a role — tap another name in that column to move it.");
+        return; }
+      PARTY_CHARS.forEach(function (o) {
+        if (o !== c && (role === "main" || role === "love-interest") && o.characterRole === role)
+          o.characterRole = "npc"; });
+      c.characterRole = role;
+      if (role === "main") { try {
+        localStorage.setItem("alice-main-character", c.name || "");
+        localStorage.setItem("alice-main-character-id", c.id || "");
+        localStorage.setItem("alice_active_character", JSON.stringify(c)); } catch (e) {} }
+      var idxs = partyIndices();
+      if (idxs.indexOf(ri) < 0) {
+        if (idxs.length >= 10) { note("Party is full — 10 members max."); return; }
+        var flow = document.getElementById("charFlow");
+        var card = document.createElement("div"); card.className = "cf-card";
+        card.setAttribute("data-roster", String(ri)); card.innerHTML = partyCardHTML(c, ri);
+        flow.appendChild(card);
+        var empty = document.getElementById("partyEmpty"); if (empty) empty.style.display = "none";
+        party.setActive(party.count() - 1);
+      }
+      saveRoster(); saveParty(); updatePartyCount(); renderColumns();
+      note((c.name || "Character") + " is now " +
+        (role === "main" ? "Main char" : role === "love-interest" ? "Companion" : "NPC") + ".");
+    }
+    function selectedRecord() {
+      var card = activePartyCard(); if (!card) return null;
+      var ri = parseInt(card.getAttribute("data-roster"), 10);
+      return (!isNaN(ri) && PARTY_CHARS[ri]) ? PARTY_CHARS[ri] : null;
+    }
+    function renderPocket() { applyStarter(); }
+    function freshButton(id) {
+      var old = document.getElementById(id); if (!old) return null;
+      var clone = old.cloneNode(true); old.parentNode.replaceChild(clone, old); return clone;
+    }
+    var finBtn = freshButton("partyFinalize");
+    if (finBtn) finBtn.addEventListener("click", function () {
+      if (locked()) { setHub({ partyFinalized: false }); renderColumns();
+        note("Party unlocked."); return; }
+      dedupeParty();
+      var idxs = partyIndices();
+      if (!idxs.length) { partyCount.textContent = "The party is empty — tap + New to build your first character"; return; }
+      var members = idxs.map(function (ri) { return PARTY_CHARS[ri]; }).filter(Boolean);
+      if (!members.some(function (c) { return c.characterRole === "main"; })) {
+        note("Pick a Main char in the columns before finalizing."); return; }
+      if (members.length >= 2 && !members.some(function (c) { return c.characterRole === "love-interest"; })) {
+        note("Pick a Companion in the columns before finalizing."); return; }
+      saveRoster(); saveParty(); setHub({ partyFinalized: true });
+      logActivity("<strong>Party finalized</strong> — " +
+        members.map(function (c) { return c.name; }).join(", ") + " ready for the adventure.");
+      partyCount.textContent = "Party finalized — " + members.length + " / 10";
+      renderColumns();
+    });
+    var mainBtn = freshButton("partySetMain");
+    if (mainBtn) mainBtn.addEventListener("click", function () {
+      var card = activePartyCard(); if (!card) return;
+      var ri = parseInt(card.getAttribute("data-roster"), 10);
+      if (!isNaN(ri)) assignRole(ri, "main");
+    });
+    var beginBtn = freshButton("storyBegin");
+    if (beginBtn) beginBtn.addEventListener("click", function () {
+      function activeCard(flowId) {
+        var cards = document.querySelectorAll("#" + flowId + " .cf-card"), active = null;
+        cards.forEach(function (c) { if (c.style.zIndex === "3") active = c; });
+        return active || cards[0] || null;
+      }
+      function cardName(card) { var b = card ? card.querySelector("b") : null;
+        return b ? b.textContent : ""; }
+      var stageCard = activeCard("stageFlow"), storyCard = activeCard("storyFlow");
+      var stages = []; try { stages = JSON.parse(localStorage.getItem("alice-stages-v1") || "[]"); } catch (e) {}
+      var stage = stages.filter(function (s) { return s.name === cardName(stageCard); })[0] || null;
+      var stories = loadStories();
+      var storyIdx = Array.prototype.indexOf.call(
+        document.querySelectorAll("#storyFlow .cf-card"), storyCard);
+      if (storyIdx >= 0 && stories[storyIdx] && stage) {
+        stories[storyIdx].stageId = stage.id || ""; stories[storyIdx].stageName = stage.name || "";
+        saveStories(stories);
+      }
+      var members = partyIndices().map(function (ri) { return PARTY_CHARS[ri]; }).filter(Boolean);
+      var setup = { model: cardName(activeCard("modelFlow")),
+        stage: stage ? stage.name : cardName(stageCard),
+        stageId: stage ? (stage.id || "") : "",
+        story: cardName(storyCard),
+        party: members.map(function (c) { return c.name; }),
+        partyMembers: members.map(function (c) {
+          return { id: c.id, name: c.name, job: c.job, characterRole: c.characterRole }; }),
+        partyLocked: locked() };
+      try { localStorage.setItem("alice_adventure", JSON.stringify(setup));
+        if (stage) localStorage.setItem("alice_active_stage", JSON.stringify(stage)); } catch (e) {}
+      window.location.href = "chat.html";
+    });
+    ["charPrev", "charNext"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", function () { setTimeout(renderPocket, 30); });
+    });
+    renderColumns();
+    window.__aliceDesktopParity = { renderColumns: renderColumns, assignRole: assignRole, renderPocket: renderPocket };
+  })();
+
+})();
+
+  // Backend status: live from the bridge health check; honest if it cannot answer.
+  (function(){
+    try{
+      var o = document.getElementById('bsOrch');
+      var ol = document.getElementById('bsOllama');
+      var m = document.getElementById('bsModel');
+      if(!o || !m) return;
+      fetch('/api/health').then(function(r){ return r.json(); }).then(function(h){
+        if(!h) return;
+        o.textContent = (h.status === 'ok' ? 'ok' : 'degraded') + ' · :' + (h.port || 8081);
+        if(ol) ol.textContent = h.ollama === 'up' ? 'running' : 'down — click the Alice icon';
+        if(h.model) m.textContent = h.model;
+      }).catch(function(){
+        o.textContent = 'not answering';
+        if(ol) ol.textContent = 'unknown';
+        m.textContent = 'unknown';
+      });
+    }catch(e){ /* never break the page */ }
+  })();
+</script>
+<script>
+(function () {
+  var main = document.querySelector("main.wrap");
+  var view = document.getElementById("loadoutView");
+  var openBtn = document.getElementById("partyLoadout");
+  var backBtn = document.getElementById("loadoutBack");
+  if (!main || !view || !openBtn || !backBtn) return;
+  function openLoadout() {
+    main.style.display = "none"; view.hidden = false;
+    if (window.__aliceDesktopParity && window.__aliceDesktopParity.renderPocket)
+      window.__aliceDesktopParity.renderPocket();
+    window.scrollTo(0, 0);
+    try { history.replaceState(null, "", "#loadout"); } catch (e) {}
+  }
+  function closeLoadout() {
+    view.hidden = true; main.style.display = "";
+    window.scrollTo(0, 0);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+  openBtn.addEventListener("click", openLoadout);
+  backBtn.addEventListener("click", closeLoadout);
+  if (location.hash === "#loadout") openLoadout();
+})();
+</script>
+<script src="alice-save-sync.js"></script>
+</body>
+</html>

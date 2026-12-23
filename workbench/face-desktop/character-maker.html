@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Alice — Make a character</title>
+<link href="assets/alice-desktop-fonts.css" rel="stylesheet" />
+<style>
+  :root{
+    --dark:#062e1d; --dark-2:#0a3d27; --green:#00914f; --green-deep:#0e6b38;
+    --sage:#dce8dc; --sage-2:#cddccd; --mint:#bfeeda; --gold:#c9a24d;
+    --bg:#062e1d; --surface:#0b3a26; --surface-2:#0e4630; --ink:#dce8dc;
+    --ink-soft:#a9c6ae; --line:#1e5c3e; --accent:#bfeeda; --shadow:0 18px 44px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(720px 340px at 88% -60px,rgba(0,145,79,.35),transparent 65%),radial-gradient(560px 300px at -80px 110%,rgba(0,204,204,.05),transparent 55%),linear-gradient(118deg,rgba(4,31,19,.72) 0%,rgba(6,46,29,.68) 46%,rgba(4,31,19,.78) 100%),url("assets/alice-background.webp") center/cover fixed;min-height:100vh;color:var(--ink);font-family:"Jost","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.55}
+  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1560px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);padding:14px 0 10px}
+  .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  .topbar a{font-size:15px;text-decoration:none}
+  .topbar a:hover{text-decoration:underline}
+  h1{margin:18px 0 4px;font-size:44px;line-height:1.05;color:var(--sage)}
+  .lede{color:var(--ink-soft);margin:0 0 18px;max-width:640px}
+  .cell{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .top-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1.05fr) minmax(0,.9fr);gap:16px;margin-bottom:18px;align-items:start}
+  .top-grid .cell{margin-bottom:0}
+  .change-portrait{display:block;margin:12px auto 0;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:15px}
+  .change-portrait:hover{border-color:var(--gold);color:var(--gold)}
+  .portrait-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+  .portrait-pop.open{display:flex}
+  .portrait-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(640px,92vw);box-shadow:var(--shadow)}
+  .portrait-card h3{margin:0 0 4px;font-size:24px;color:var(--sage)}
+  .portrait-card .muted{margin:0 0 4px}
+  .portrait-card .img-pick{margin-top:14px}
+  .portrait-card .cancel{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:10px 20px;font-size:16px}
+  .portrait-card .cancel:hover{border-color:var(--gold);color:var(--gold)}
+  .portrait-actions{display:flex;gap:12px;margin-top:18px}
+  .measure-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+  .tailor-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  #sexRow{flex:1;justify-content:center}
+  #unitRow{flex:1;justify-content:flex-end}
+  .tailor-cell .stat-line label{width:144px;white-space:nowrap}
+  .maker-roster-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .maker-roster-row:first-child{border-top:0}
+  .maker-roster-row img{width:44px;height:44px;object-fit:cover;border-radius:10px;display:block;flex:none}
+  .maker-roster-swatch{width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#0a3d27,#062e1d);flex:none}
+  .maker-roster-info{flex:1;min-width:0}
+  .maker-roster-info b{display:block;color:var(--sage);font-size:17px}
+  .maker-roster-info span{color:var(--ink-soft);font-size:14px}
+  .maker-roster-row button{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:15px;flex:none}
+  .maker-roster-row button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+  .maker-roster-row button:disabled{opacity:.55;cursor:default}
+  .tailor-head h2{margin:0;font-size:28px;color:var(--sage);flex:1;min-width:160px}
+  .height-selects{flex:1;display:flex;gap:10px}
+  .height-selects select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background-color:var(--dark-2);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23dce8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 14px center;color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:12px 36px 12px 14px;font:inherit;font-size:17px;color-scheme:dark;cursor:pointer;transition:border-color .18s ease,color .18s ease,box-shadow .18s ease,background-color .18s ease}
+  .height-selects select:hover{box-shadow:0 0 14px rgba(201,162,77,.28);border-color:var(--gold);color:var(--gold);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23c9a24d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
+  .height-selects select:focus{box-shadow:0 0 18px rgba(201,162,77,.35);outline:2px solid var(--gold);outline-offset:1px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23c9a24d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
+  .height-selects select option{background:var(--dark-2);color:var(--sage)}
+  .height-selects select option:checked{color:var(--gold)}
+  /* HEIGHT HIGHLIGHTS (2026-12-08): a warm gold glow and a brief flash when the value changes, so the dropdowns feel alive — the same gold the face already uses for picked states. */
+  @keyframes height-glow{0%{box-shadow:0 0 0 2px rgba(201,162,77,.8),0 0 22px rgba(201,162,77,.5)}100%{box-shadow:0 0 0 0 rgba(201,162,77,0),0 0 0 rgba(201,162,77,0)}}
+  @keyframes height-num-glow{0%{color:var(--gold);text-shadow:0 0 14px rgba(201,162,77,.65)}100%{color:var(--sage);text-shadow:0 0 0 rgba(201,162,77,0)}}
+  .height-select-btn.height-flash{animation:height-glow .7s ease-out}
+  #bodyHeightNum.height-flash{animation:height-num-glow .7s ease-out}
+  @media (prefers-reduced-motion:reduce){.height-select-btn{transition:none}.height-select-btn.height-flash,#bodyHeightNum.height-flash{animation:none}.height-list{transition:none}}
+  /* HEIGHT DROPDOWN LIST (2026-12-08): the open list is a themed panel, not the native popup — the same dark green, border and radius as the closed control, capped to about four rows with a scroll so the page below stays in view. */
+  .height-selects .height-dd{flex:1;min-width:0;position:relative;display:flex}
+  .height-dd select{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+  .height-select-btn{flex:1;min-width:0;position:relative;display:block;width:100%;background-color:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:12px 36px 12px 14px;font:inherit;font-size:17px;color-scheme:dark;cursor:pointer;text-align:left;white-space:nowrap;transition:border-color .18s ease,color .18s ease,box-shadow .18s ease,background-color .18s ease}
+  .height-select-btn:hover{box-shadow:0 0 14px rgba(201,162,77,.28);border-color:var(--gold);color:var(--gold)}
+  .height-select-btn:focus{box-shadow:0 0 18px rgba(201,162,77,.35);outline:2px solid var(--gold);outline-offset:1px}
+  .height-select-btn .chev{position:absolute;right:14px;top:50%;transform:translateY(-50%);transition:transform .18s ease;pointer-events:none}
+  .height-dd.open .height-select-btn .chev{transform:translateY(-50%) rotate(180deg)}
+  .height-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;margin:0;padding:4px;list-style:none;background:var(--dark-2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow),0 0 18px rgba(201,162,77,.18);max-height:190px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold) var(--dark-2);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+  .height-dd.open .height-list{opacity:1;visibility:visible;transform:translateY(0)}
+  .height-dd.drop-up .height-list{top:auto;bottom:calc(100% + 6px);transform:translateY(4px)}
+  .height-dd.drop-up.open .height-list{transform:translateY(0)}
+  .height-list::-webkit-scrollbar{width:8px}
+  .height-list::-webkit-scrollbar-thumb{background:rgba(201,162,77,.55);border-radius:4px}
+  .height-list::-webkit-scrollbar-track{background:transparent}
+  .height-list li{padding:9px 14px;color:var(--sage);font-size:17px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .height-list li.is-highlight{background:rgba(201,162,77,.16);color:var(--gold)}
+  .height-list li.is-picked{color:var(--gold);background:rgba(201,162,77,.08)}
+  .stat-line output.wide{width:auto;min-width:150px}
+  .stat-line input[type="range"]:disabled{opacity:.7;cursor:default}
+  @media (max-width:1250px){ .top-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:900px){ .top-grid{grid-template-columns:1fr} .measure-grid{grid-template-columns:1fr} }
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .field input[type="text"],.field textarea{width:100%;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:17px}
+  .field textarea{min-height:84px;resize:vertical}
+  .field input[type="text"]:focus,.field textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .field .hint{color:var(--ink-soft);font-size:14px;margin-top:6px}
+  .field input[type="range"]{width:100%;accent-color:var(--green)}
+  .stat-line{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .stat-line label{width:80px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0}
+  .stat-line output{width:96px;text-align:right;color:var(--sage);font-size:15px;white-space:nowrap}
+  .img-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .img-opt{border:2px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:var(--dark-2);text-align:left}
+  .img-opt img{width:100%;height:110px;object-fit:cover;object-position:top;display:block}
+  .img-opt .swatch{height:110px;background:linear-gradient(180deg,#0a3d27,#062e1d)}
+  .img-opt span{display:block;padding:8px 10px;font-size:14px;color:var(--sage)}
+  .img-opt.is-picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .img-opt.is-picked span{color:var(--gold)}
+  .img-opt-own{border-style:dashed}
+  .img-opt-own .own-plus{height:110px;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--sage)}
+  .img-opt-own.is-picked{border-style:solid}
+  #attrList{display:flex;flex-direction:column;gap:10px}
+  .attr-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--dark-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .attr-row input[type="text"]{flex:1 1 100%;min-width:0;background:transparent;color:var(--sage);border:none;border-bottom:1px solid var(--line);padding:6px 2px;font:inherit;font-size:16px}
+  .attr-row input[type="text"]:focus{outline:none;border-bottom-color:var(--gold)}
+  .attr-row output{flex:1;width:58px;text-align:right;color:var(--sage);font-size:14px;white-space:nowrap}
+  .attr-row .attr-remove{background:none;border:none;color:var(--ink-soft);font-size:20px;line-height:1;padding:2px 6px}
+  .attr-row .attr-remove:hover{color:#f2b8b8}
+  .add-attr{background:var(--dark-2);color:var(--sage);border:1px dashed var(--line);border-radius:10px;padding:10px 16px;font-size:16px;margin-top:10px}
+  .add-attr:hover{border-color:var(--gold);color:var(--gold)}
+  .roll-attr{background:var(--green-deep);color:#f2faf4;border:1px solid var(--green);border-radius:10px;padding:10px 16px;font-size:16px;margin-top:10px;margin-left:8px}
+  .roll-attr:hover{filter:brightness(1.1)}
+  .roll-attr:disabled{opacity:.45;cursor:default;filter:none}
+  .journey-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .journey-grid .field{margin-bottom:0}
+  .journey-grid .field textarea{min-height:64px}
+  .journey-lede{color:var(--ink-soft);font-size:14px;margin:0 0 14px}
+  @media (max-width:700px){ .journey-grid{grid-template-columns:1fr} }
+  .swatch-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .swatch-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+  .swatch-btn.is-picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .swatch-custom{height:34px;border-radius:17px;border:2px dashed var(--line);padding:0 14px;cursor:pointer;background:var(--dark-2);color:var(--sage);font-size:14px;white-space:nowrap}
+  .swatch-custom:hover{border-color:var(--gold);color:var(--gold)}
+  .len-row{display:flex;flex-wrap:wrap;gap:8px}
+  .len-btn{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px}
+  .len-btn.is-picked{background:var(--green-deep);border-color:var(--green);color:#f2faf4}
+  .color-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+  .color-pop.open{display:flex}
+  .color-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,92vw);box-shadow:var(--shadow)}
+  .color-card h3{margin:0 0 4px;font-size:24px;color:var(--sage)}
+  .color-card .muted{margin:0 0 14px}
+  .color-wheel-wrap{display:flex;gap:16px;align-items:flex-start}
+  .color-wheel-wrap canvas{border-radius:50%;cursor:crosshair;flex:none;touch-action:none}
+  .color-preview{width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:#fff}
+  .color-preview-wrap{display:flex;flex-direction:column;gap:6px;align-items:center}
+  .color-preview-wrap span{font-size:13px;color:var(--ink-soft)}
+  .color-mixer{margin-top:14px}
+  .color-mixer label{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .color-mixer .mixer-row{display:flex;align-items:center;gap:10px}
+  .color-mixer input[type="range"]{flex:1;accent-color:var(--green)}
+  .color-mixer output{width:52px;text-align:right;color:var(--sage);font-size:14px}
+  .color-hex{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .color-hex label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .color-hex input{flex:1;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+  .color-actions{display:flex;gap:12px;margin-top:18px}
+  .color-actions .use{background:var(--green-deep);color:#f2faf4;border:1px solid var(--green);border-radius:10px;padding:10px 20px;font-size:16px}
+  .color-actions .cancel{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:10px 20px;font-size:16px}
+  .preview{margin-top:6px}
+  .preview .cf-card{width:100%;max-width:320px;margin:0 auto;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .preview .cf-card img{width:100%;height:420px;object-fit:contain;display:block;background:var(--surface-2)}
+  .preview .cf-card .swatch{height:420px;padding:18px 0;box-sizing:border-box;background:linear-gradient(180deg,#0a3d27,#062e1d)}
+  .pv-groups{margin-top:12px;text-align:left}
+  .pv-group{margin-top:10px}
+  .pv-group[hidden]{display:none}
+  .pv-head{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .pv-line{color:var(--ink-soft);font-size:14px;line-height:1.5}
+  .pv-attr{display:flex;align-items:center;gap:10px}
+  .pv-attr-name{min-width:96px;color:var(--sage)}
+  .pv-bar{flex:1;height:8px;background:var(--dark-2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .pv-bar i{display:block;height:100%;background:var(--green)}
+  .pv-attr output{color:var(--ink-soft);font-size:13px;white-space:nowrap}
+  .pv-pool{display:flex;justify-content:space-between;align-items:baseline;color:var(--sage);font-size:16px;font-weight:600;line-height:1.7}
+  .pv-pool span{color:var(--gold);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+  .pv-who b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;color:var(--sage)}
+  .pv-who>span{display:block;color:var(--ink-soft);font-size:14px}
+  #pvPools{margin-top:6px}
+  .actions{display:flex;gap:12px;align-items:center;margin-top:20px}
+  .actions .forge{background:var(--green-deep);color:#f2faf4;border:1px solid var(--green);border-radius:10px;padding:12px 22px;font-size:17px;box-shadow:0 10px 26px rgba(0,145,79,.35)}
+  .actions .forge:hover{filter:brightness(1.1)}
+  .actions a{font-size:15px}
+  .note{color:var(--ink-soft);font-size:14px;margin-top:16px}
+  @media (max-width:700px){ .img-pick{grid-template-columns:repeat(2,1fr)} h1{font-size:34px} }
+
+  /* Identity parity pills/folds (design key forest/gold, 44px) */
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .id-pill{min-height:44px;padding:8px 16px;border-radius:999px;background:var(--surface-2);color:var(--sage);border:1px solid var(--line);font-size:15px}
+  .id-pill:hover:not(:disabled){border-color:var(--gold)}
+  .id-pill.is-on{background:var(--green-deep);border-color:var(--gold);color:#f2faf4}
+  .id-pill:disabled{opacity:.45;cursor:default}
+  .id-fold{background:var(--dark-2);border:1px solid var(--line);border-radius:10px;padding:6px 14px 12px;margin-bottom:18px}
+  .id-fold summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .mix-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .mix-cell{background:var(--dark-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+  .mix-cell.empty{border-style:dashed}
+  .mix-cell .mix-val{color:var(--gold);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+  .mix-cell .mix-detail{color:var(--ink-soft);font-size:13px}
+  .mix-total{grid-column:1/-1;color:var(--ink-soft);font-size:14px}
+
+  /* Tailor Filter left of Full body figure (2026-12-18): desktop has the real estate, so tailor and figure sit side by side — sliders left, live figure right, no jumping back and forth. Mobile face unchanged (tailor under figure there). */
+  .top-grid>.tailor-cell .measure-grid{grid-template-columns:1fr}
+  .top-grid>.tailor-cell .tailor-head h2{flex:1 1 100%}
+  .top-grid>.tailor-cell #sexRow,.top-grid>.tailor-cell #unitRow{flex:1 1 100%;justify-content:flex-start}
+  .top-grid>.tailor-cell .stat-line{flex-wrap:wrap}
+  .top-grid>.tailor-cell .stat-line label{width:auto;flex:1}
+  .top-grid>.tailor-cell .stat-line output{width:auto}
+  .top-grid>.tailor-cell .stat-line input[type="range"]{flex:1 1 100%;order:3}
+  .top-grid>.tailor-cell .height-selects{flex:1 1 100%;order:3}
+  .top-grid>.tailor-cell .stat-line output.wide{min-width:0}
+/* MOBILE PATCH APPLIED */
+@media (max-width: 640px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+</style>
+<!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <a href="/desktop/">&larr; Home</a>
+      <span style="color:var(--ink-soft);font-size:14px">Alice &middot; Make a character</span>
+    </div>
+  </header>
+
+  <main>
+    <h1 id="pageTitle">Make a character</h1>
+    <p class="lede" id="pageLede">A character is someone who performs on the stage. Give them a name, a job, a line that says who they are, and a portrait — then forge them, and they join the roster below. Add puts them in the party on the home page.</p>
+
+    <div class="top-grid">
+      <div class="cell">
+        <div class="field">
+          <label for="charName">Name</label>
+          <input type="text" id="charName" placeholder="Alice" maxlength="60" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="charJob">Job</label>
+          <input type="text" id="charJob" placeholder="Wayfarer" maxlength="60" autocomplete="off" />
+          <div class="hint">What they do on the stage — Wayfarer, Illusionist, Timekeeper, Herald, or your own single word (Technomancer). The mix stays behind the scenes.</div>
+          <div class="pill-row" role="group" aria-label="Class mix mode">
+            <button type="button" id="class-mode-single" class="id-pill is-on" aria-pressed="true">Single class</button>
+            <button type="button" id="class-mode-mix" class="id-pill" aria-pressed="false">Custom mix</button>
+          </div>
+          <div id="class-job-pills" class="pill-row" role="group" aria-label="Job pills"></div>
+          <div id="class-mix-rows" class="mix-grid" hidden></div>
+          <p id="class-mix-note" class="hint" hidden>Class mixer: up to four jobs, each rolls 3d6 starting points (3–18), cap 25 each, overall cap 100. Growth is 4 points per level.</p>
+          <div class="pill-row"><button type="button" id="class-roll-mix" class="id-pill" hidden>Roll points · 3 re-rolls left</button></div>
+          <p id="class-born-line" class="hint"></p>
+          <div class="pill-row" role="group" aria-label="Born into it"><button type="button" id="class-born-toggle" class="id-pill is-on" aria-pressed="true">Born into it</button></div>
+          <div id="class-route-pills" class="pill-row" role="group" aria-label="Leaving routes" hidden></div>
+        </div>
+
+        <div class="field">
+          <label for="charStanding">Class in Society</label>
+          <input type="text" id="charStanding" value="Working class" maxlength="60" autocomplete="off" />
+          <div class="hint">Standing is where they sit in society. Job is what they do — clergy is a job.</div>
+          <div id="class-status-pills" class="pill-row" role="group" aria-label="Class in society pills"></div>
+        </div>
+        <p class="hint" style="margin:0 0 14px">Level 1 at the start of the story · wealth follows their standing.</p>
+        <details id="char-species-fold" class="id-fold">
+          <summary>Species · optional</summary>
+          <div class="hint">Leave blank and it stays unsaid.</div>
+          <div id="char-species-pills" class="pill-row" role="group" aria-label="Species"></div>
+          <input type="text" id="charSpecies" placeholder="Your own species" maxlength="60" autocomplete="off" style="margin-top:10px;width:100%;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit" />
+        </details>
+        <details id="char-alignment-fold" class="id-fold">
+          <summary>Alignment · optional</summary>
+          <div id="char-alignment-pills" class="pill-row" role="group" aria-label="Alignment"></div>
+        </details>
+        <details id="char-subclass-fold" class="id-fold">
+          <summary>Subclasses · pick up to three · optional</summary>
+          <div id="char-subclass-pills" class="pill-row" role="group" aria-label="Subclasses"></div>
+          <p id="char-subclass-count" class="hint">0 / 3 selected</p>
+        </details>
+        <div class="field">
+          <label for="charTrait">Trait</label>
+          <input type="text" id="charTrait" placeholder="Curious · Kind · Quietly brave" maxlength="80" autocomplete="off" />
+          <div class="hint">A few words, separated by dots — who they are at a glance.</div>
+        </div>
+
+        <div class="field">
+          <label>Voice, Vision, Story</label>
+          <div class="stat-line"><span>Voice</span><output id="charVoiceNum" data-value="">—</output></div>
+          <div class="stat-line"><span>Vision</span><output id="charVisionNum" data-value="">—</output></div>
+          <div class="stat-line"><span>Story</span><output id="charStoryNum" data-value="">—</output></div>
+          <div class="hint">Rolled with your attributes — the dice decide, no sliders. Voice is how they speak, vision is how they see, story is how much tale they carry.</div>
+        </div>
+      </div>
+
+      <div class="cell">
+        <div class="field">
+          <label>Attributes</label>
+          <div class="hint" style="margin:0 0 10px">The dice decide the numbers — 3d6 each, mapped up to 1000. Add a name only (Courage, Magic, Stealth, anything), then roll it. No sliders, nothing set by hand.</div>
+          <div id="attrList"></div>
+          <button type="button" class="add-attr" id="addAttrBtn">+ Add attribute</button>
+          <button type="button" class="roll-attr" id="rollAttrBtn">Roll attributes</button>
+          <div class="hint" id="rollNote" style="display:none"></div>
+        </div>
+      </div>
+
+    <div class="cell tailor-cell">
+      <div class="tailor-head">
+        <h2>Tailor Filter</h2>
+        <span class="len-row" id="sexRow">
+          <button type="button" class="len-btn" data-sex="male">Male</button>
+          <button type="button" class="len-btn" data-sex="female">Female</button>
+          <button type="button" class="len-btn" data-sex="custom">Custom</button>
+        </span>
+        <div class="len-row" id="unitRow">
+          <button type="button" class="len-btn" data-unit="in">Inches</button>
+          <button type="button" class="len-btn" data-unit="cm">Centimeters</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:0 0 14px">Your unit for every measurement — it sticks.</p>
+      <div class="measure-grid">
+        <div>
+          <div class="field">
+            <div class="stat-line"><label for="bustSize">Bust size</label><input type="range" id="bustSize" min="28" max="50" value="36"><output id="bustSizeNum">36 inches</output></div>
+            <div class="hint">How big around the bust is.</div>
+            <div class="stat-line"><label for="bustHeight">Bust height</label><input type="range" id="bustHeight" min="0" max="100" value="50"><output id="bustHeightNum">50%</output></div>
+            <div class="stat-line"><label for="shoulderWidth">Shoulder width</label><input type="range" id="shoulderWidth" min="12" max="24" value="17"><output id="shoulderWidthNum">17 inches</output></div>
+            <div class="hint">How wide the shoulders are — narrow to broad.</div>
+            <div class="stat-line"><label for="sleeveLength">Sleeve length</label><input type="range" id="sleeveLength" min="20" max="40" value="32"><output id="sleeveLengthNum">32 inches</output></div>
+            <div class="hint">How long the sleeve is — shoulder to wrist.</div>
+            <div class="stat-line"><label for="neck">Neck</label><input type="range" id="neck" min="12" max="20" value="15"><output id="neckNum">15 inches</output></div>
+            <div class="hint">How big around the neck is.</div>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <div class="stat-line"><label for="bodyWaist">Waist</label><input type="range" id="bodyWaist" min="20" max="50" value="28"><output id="bodyWaistNum">28 inches</output></div>
+            <div class="stat-line"><label for="bodyHips">Hips</label><input type="range" id="bodyHips" min="28" max="55" value="38"><output id="bodyHipsNum">38 inches</output></div>
+            <div class="stat-line"><label for="legLength">Inseam</label><input type="range" id="legLength" min="24" max="40" value="31"><output id="legLengthNum">31 inches</output></div>
+            <div class="hint">How long the inseam is — crotch to ankle.</div>
+            <div class="stat-line"><label for="thigh">Thigh</label><input type="range" id="thigh" min="16" max="32" value="22"><output id="thighNum">22 inches</output></div>
+            <div class="hint">How big around the thigh is.</div>
+            <div class="stat-line"><label>Height</label><span class="height-selects"><select id="heightFeet" aria-label="Feet"><option value="4">4 ft</option><option value="5" selected>5 ft</option><option value="6">6 ft</option><option value="7">7 ft</option></select><select id="heightInches" aria-label="Inches"><option value="0">0 in</option><option value="1">1 in</option><option value="2">2 in</option><option value="3">3 in</option><option value="4">4 in</option><option value="5">5 in</option><option value="6">6 in</option><option value="7" selected>7 in</option><option value="8">8 in</option><option value="9">9 in</option><option value="10">10 in</option><option value="11">11 in</option></select></span><output id="bodyHeightNum" class="wide">5 ft 7 inches</output></div>
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:6px">
+        <label>Build</label>
+        <div class="stat-line"><label for="bodyFat">Fat content</label><input type="range" id="bodyFat" min="0" max="100" value="20"><output id="bodyFatNum">20%</output></div>
+        <div class="stat-line"><label for="bodyMuscle">Muscle content</label><input type="range" id="bodyMuscle" min="0" max="100" value="30"><output id="bodyMuscleNum">30%</output></div>
+        <div class="stat-line"><label for="bmiSlider">BMI</label><input type="range" id="bmiSlider" min="14" max="40" step="0.1" value="23.4" disabled><output id="bmiSliderNum">23.4</output></div>
+        <p class="muted" id="bmiDerived" style="margin:8px 0 0">BMI 23.4 · Athletic</p>
+        <div class="hint">Fat and muscle are the description. BMI is worked out behind the scenes from them — it moves when they do, it can't be dragged. The build reads Heroic, Stout, Powerful, Athletic, Wiry, Average, Slim, or Heavy.</div>
+      </div>
+    </div>
+      <div class="cell figure-cell">
+        <div class="field preview">
+          <label>Full body figure</label>
+          <div class="cf-card">
+            <img id="pvImg" src="" alt="" style="display:none" />
+            <div class="swatch" id="pvSwatch"><svg viewBox="0 0 120 300" role="img" aria-label="Empty full body figure" style="height:100%;max-height:380px;width:auto;display:block;margin:0 auto" fill="none" stroke="#c9a24d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="26" r="16"/><path d="M60 44 C48 52 42 64 43 82 L45 118 L50 150 L47 205 L44 268 M60 44 C72 52 78 64 77 82 L75 118 L70 150 L73 205 L76 268 M43 70 C34 88 28 108 27 130 M77 70 C86 88 92 108 93 130 M47 268 L42 282 M73 268 L78 282 M45 118 C52 126 68 126 75 118"/></svg></div>
+          </div>
+          <div class="hint" id="pvEmptyHint" style="display:none">The figure follows the Tailor sliders — generate a full body portrait when the shape is right.</div>
+          <button type="button" class="change-portrait" id="changePortraitBtn">Generate portrait</button>
+          <p class="hint" id="pvGenStatus" role="status"></p>
+          <div class="pv-groups" id="pvGroups">
+            <div class="pv-group pv-who" id="pvGroupWho"><b id="pvName">New character</b><span id="pvJob"></span><span id="pvTrait"></span><div id="pvPools"></div></div>
+            <div class="pv-group" id="pvGroupAttrs"><div class="pv-head">Attributes</div><div id="pvAttrs"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell" id="rosterBoxCell">
+      <div class="field" style="margin-bottom:0">
+        <label>Roster — the party you are moving through the story with</label>
+        <div class="hint" style="margin:0 0 10px">Everyone you have made, in one place. Add puts someone in the party on the home page; Del takes them off the roster for good.</div>
+        <div id="makerRosterList"></div>
+        <div class="hint" id="makerRosterNote" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <h2 style="margin:0 0 14px;font-size:28px;color:var(--sage)">Colours &amp; Hair</h2>
+      <div class="measure-grid">
+        <div>
+          <div class="field">
+            <label>Hair color</label>
+            <div class="swatch-row" id="hairColorRow"></div>
+          </div>
+          <div class="field">
+            <label>Eye color</label>
+            <div class="swatch-row" id="eyeColorRow"></div>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label>Skin color</label>
+            <div class="swatch-row" id="skinColorRow"></div>
+          </div>
+          <div class="field">
+            <label>Hair length</label>
+            <div class="len-row" id="hairLenRow"></div>
+            <div class="hint">Pick one — floor length, buzz cut, pixie, bob, shoulder length, mid back, under butt, mid thigh.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="field">
+      <div class="field">
+        <label>Character detail</label>
+        <p class="journey-lede">Five questions, one origin story — the first five stages of the Hero's Journey (Vogler's 12 stages, after Campbell). Where they come from, what pulls them out, what holds them back, who helps them go, and the step they can't take back. Leave any blank — the rest builds as they grow.</p>
+        <div class="journey-grid">
+          <div class="field">
+            <label for="journeyOrdinary">Ordinary World</label>
+            <textarea id="journeyOrdinary" placeholder="Home, work, everyday life — and what is missing from it&hellip;" maxlength="300"></textarea>
+            <div class="hint">Where do they come from, and what is their everyday life — and what is missing from it?</div>
+          </div>
+          <div class="field">
+            <label for="journeyCall">Call to Adventure</label>
+            <textarea id="journeyCall" placeholder="What happens that makes staying the same impossible&hellip;" maxlength="300"></textarea>
+            <div class="hint">What pulls them out of that life — what happens that makes staying the same impossible?</div>
+          </div>
+          <div class="field">
+            <label for="journeyRefusal">Refusal of the Call</label>
+            <textarea id="journeyRefusal" placeholder="What holds them back — or nothing yet&hellip;" maxlength="300"></textarea>
+            <div class="hint">What holds them back — what are they afraid to lose, or to risk, by going? Leave blank if there is none — some heroes go at once.</div>
+          </div>
+          <div class="field">
+            <label for="journeyMentor">Meeting with the Mentor</label>
+            <textarea id="journeyMentor" placeholder="Who — or what — helps them get ready to go&hellip;" maxlength="300"></textarea>
+            <div class="hint">Who — or what — helps them get ready to go, and what do they receive that they couldn't get alone? A person, a book, a memory, a letter — or none yet.</div>
+          </div>
+          <div class="field" style="grid-column:1 / -1">
+            <label for="journeyThreshold">Crossing the First Threshold</label>
+            <textarea id="journeyThreshold" placeholder="The step they take that they can't take back&hellip;" maxlength="300"></textarea>
+            <div class="hint">What is the step they take that they can't take back — what do they leave behind when they go? The step out — not what happens on the other side.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="forge" id="forgeBtn">Forge the character</button>
+      <a href="/desktop/">Cancel</a>
+    </div>
+    <p class="note" id="saveNote">Forging saves the character on this machine and takes you back home, where they join the roster. Add puts them in the party.</p>
+  </main>
+</div>
+
+<div class="portrait-pop" id="portraitPop" role="dialog" aria-label="Pick a portrait">
+  <div class="portrait-card">
+    <h3>Pick a portrait</h3>
+    <p class="muted">Tap one to stand in for them. You can change it later.</p>
+    <div class="img-pick" id="portraitPick">
+      <button type="button" class="img-opt" data-img="assets/alice.webp" data-label="Alice">
+        <img src="assets/alice.webp" alt="Alice" /><span>Alice</span>
+      </button>
+      <button type="button" class="img-opt" data-img="assets/cheshire.webp" data-label="Cheshire">
+        <img src="assets/cheshire.webp" alt="Cheshire" /><span>Cheshire</span>
+      </button>
+      <button type="button" class="img-opt" data-img="assets/hatter.webp" data-label="Hatter">
+        <img src="assets/hatter.webp" alt="Hatter" /><span>Hatter</span>
+      </button>
+      <button type="button" class="img-opt" data-img="assets/rabbit.webp" data-label="Rabbit">
+        <img src="assets/rabbit.webp" alt="Rabbit" /><span>Rabbit</span>
+      </button>
+      <button type="button" class="img-opt" data-img="" data-label="No portrait yet">
+        <div class="swatch"></div><span>No portrait yet</span>
+      </button>
+      <button type="button" class="img-opt img-opt-own" id="ownPortraitOpt" data-label="Your own portrait">
+        <div class="own-plus">+</div><span>Insert your own portrait</span>
+      </button>
+    </div>
+    <input type="file" id="ownPortraitFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" />
+    <p class="muted" id="portraitMsg" style="display:none"></p>
+    <div class="portrait-actions">
+      <button type="button" class="cancel" id="portraitCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="color-pop" id="colorPop" role="dialog" aria-label="Pick a colour">
+  <div class="color-card">
+    <h3>Pick a colour</h3>
+    <p class="muted">Tap the wheel, or use the mixers. Type a hex code to set it, or copy the code out.</p>
+    <div class="color-wheel-wrap">
+      <canvas id="colorWheel" width="220" height="220"></canvas>
+      <div class="color-preview-wrap">
+        <div class="color-preview" id="colorPreview"></div>
+        <span>Preview</span>
+      </div>
+    </div>
+    <div class="color-mixer">
+      <label for="mixHue">Hue</label>
+      <div class="mixer-row"><input type="range" id="mixHue" min="0" max="360" value="30"><output id="mixHueNum">30</output></div>
+    </div>
+    <div class="color-mixer">
+      <label for="mixSat">Saturation</label>
+      <div class="mixer-row"><input type="range" id="mixSat" min="0" max="100" value="50"><output id="mixSatNum">50%</output></div>
+    </div>
+    <div class="color-mixer">
+      <label for="mixOp">Opacity</label>
+      <div class="mixer-row"><input type="range" id="mixOp" min="0" max="100" value="100"><output id="mixOpNum">100%</output></div>
+    </div>
+    <div class="color-hex">
+      <label for="colorHex">Hex</label>
+      <input type="text" id="colorHex" value="#6b4226" maxlength="9" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="color-actions">
+      <button type="button" class="use" id="colorUse">Use this colour</button>
+      <button type="button" class="cancel" id="colorCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  // EDIT mode: the home page leaves the member to edit in
+  // 'alice-character-edit' before opening this page. NEW mode: no key.
+  var edit = null;
+  try { edit = JSON.parse(localStorage.getItem('alice-character-edit') || 'null'); } catch(e) { edit = null; }
+  var isEdit = !!(edit && typeof edit === 'object');
+  var editIndex = isEdit ? (edit.index || 0) : -1;
+
+  var nameEl = document.getElementById('charName');
+  var jobEl = document.getElementById('charJob');
+  var traitEl = document.getElementById('charTrait');
+  var voiceNum = document.getElementById('charVoiceNum');
+  var visionNum = document.getElementById('charVisionNum');
+  var storyNum = document.getElementById('charStoryNum');
+  var pvName = document.getElementById('pvName');
+  var pvJob = document.getElementById('pvJob');
+  var pvTrait = document.getElementById('pvTrait');
+  var pvImg = document.getElementById('pvImg');
+  var pvSwatch = document.getElementById('pvSwatch');
+  var pickedImg = '';
+
+  // Portrait picker: a popup under the preview — the refined sketch
+  // (2026-12-08) has only the preview in the top-right
+  // column, no picker grid. One picked at a time; picking one
+  // closes the popup. Cancel or tapping outside closes it without
+  // changing anything.
+  var portraitPop = document.getElementById('portraitPop');
+  var opts = Array.prototype.slice.call(document.querySelectorAll('#portraitPick .img-opt:not(.img-opt-own)'));
+  var ownOpt = document.getElementById('ownPortraitOpt');
+  var ownFile = document.getElementById('ownPortraitFile');
+  var portraitMsg = document.getElementById('portraitMsg');
+  function pick(opt){
+    opts.forEach(function(o){ o.classList.remove('is-picked'); });
+    if (ownOpt) ownOpt.classList.remove('is-picked');
+    opt.classList.add('is-picked');
+    pickedImg = opt.getAttribute('data-img') || '';
+    // PREVIEW STAYS EMPTY UNTIL FORGE (2026-12-09): in NEW
+    // mode the choice is recorded but nothing shows yet.
+    if (isEdit) {
+      if (pickedImg) { pvImg.style.display = ''; pvImg.src = pickedImg; if (pvSwatch) pvSwatch.style.display = 'none'; }
+      else { pvImg.style.display = 'none'; if (pvSwatch) pvSwatch.style.display = ''; }
+    }
+  }
+  opts.forEach(function(o){ o.addEventListener('click', function(){ pick(o); if (portraitPop) portraitPop.classList.remove('open'); }); });
+  // GENERATE PORTRAIT (2026-12-18): full body figure,
+  // drawn on this machine through /api/image. The empty adult
+  // figure silhouette holds the frame until a portrait fills it.
+  var changePortraitBtn = document.getElementById('changePortraitBtn');
+  if (changePortraitBtn) changePortraitBtn.addEventListener('click', function(){
+    var status = document.getElementById('pvGenStatus');
+    function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+    var sexBtn = document.querySelector('#sexRow .len-btn.is-picked');
+    var fields = {
+      framing: 'full-body',
+      name: val('charName') || 'Alice', job: val('charJob'), trait: val('charTrait'),
+      classSociety: val('charStanding'),
+      species: (window.__aliceIdentityExtras ? window.__aliceIdentityExtras.snapshot().species : val('charSpecies')),
+      jobMixText: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().jobMixText : ''),
+      sex: sexBtn ? sexBtn.getAttribute('data-sex') : '',
+      render_intent: 'explicit-portrait'
+    };
+    changePortraitBtn.disabled = true;
+    if (status) status.textContent = 'Drawing the full body portrait on this machine\u2026';
+    fetch('/api/image', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fields) })
+      .then(function(r){ return r.json().then(function(dd){ if (!r.ok) throw new Error(dd.error || 'Picture drawing failed.'); return dd; }); })
+      .then(function(dd){
+        pickedImg = dd.url;
+        pvImg.src = dd.url; pvImg.style.display = '';
+        if (pvSwatch) pvSwatch.style.display = 'none';
+        var hint = document.getElementById('pvEmptyHint'); if (hint) hint.style.display = 'none';
+        if (status) status.textContent = 'Portrait ready. Forge to keep them.';
+      })
+      .catch(function(e){ if (status) status.textContent = 'Could not draw the portrait: ' + e.message; })
+      .finally(function(){ changePortraitBtn.disabled = false; });
+  });
+  var portraitCancel = document.getElementById('portraitCancel');
+  if (portraitCancel) portraitCancel.addEventListener('click', function(){ if (portraitPop) portraitPop.classList.remove('open'); });
+  if (portraitPop) portraitPop.addEventListener('click', function(e){ if (e.target === portraitPop) portraitPop.classList.remove('open'); });
+
+  // INSERT YOUR OWN PORTRAIT (2026-12-08): pick an image
+  // file from your own machine. It is stored with the character
+  // as a data URL (presets stay as paths), shown in the preview,
+  // and carried to the home party card and back into Edit. Large
+  // images are downscaled to 512px on the longest side before
+  // storing, so localStorage does not fill up.
+  function pickCustom(dataUrl){
+    opts.forEach(function(o){ o.classList.remove('is-picked'); });
+    if (ownOpt) ownOpt.classList.add('is-picked');
+    pickedImg = dataUrl;
+    // PREVIEW STAYS EMPTY UNTIL FORGE (2026-12-09): in NEW
+    // mode the choice is recorded but nothing shows yet.
+    if (isEdit) {
+      if (dataUrl) { pvImg.style.display = ''; pvImg.src = dataUrl; if (pvSwatch) pvSwatch.style.display = 'none'; }
+      else { pvImg.style.display = 'none'; if (pvSwatch) pvSwatch.style.display = ''; }
+    }
+  }
+  if (ownOpt && ownFile) ownOpt.addEventListener('click', function(){ if (portraitMsg) portraitMsg.style.display = 'none'; ownFile.click(); });
+  if (ownFile) ownFile.addEventListener('change', function(){
+    var file = ownFile.files && ownFile.files[0];
+    ownFile.value = '';
+    if (!file) return;
+    if (!file.type || file.type.indexOf('image/') !== 0) {
+      if (portraitMsg) { portraitMsg.textContent = 'That file is not an image \u2014 pick a jpg, png, webp or gif.'; portraitMsg.style.display = ''; }
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var maxSide = 512;
+        var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        var dataUrl = reader.result;
+        if (scale < 1 || (typeof dataUrl === 'string' && dataUrl.length > 700000)) {
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = (file.type === 'image/png') ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85);
+        }
+        if (portraitMsg) portraitMsg.style.display = 'none';
+        pickCustom(dataUrl);
+        if (portraitPop) portraitPop.classList.remove('open');
+      };
+      img.onerror = function(){
+        if (portraitMsg) { portraitMsg.textContent = 'That image could not be read \u2014 try a different file.'; portraitMsg.style.display = ''; }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // NO SLIDERS (2026-12-18): a slider is god mode from the
+  // user side. Voice/Vision/Story and every attribute are rolled
+  // 3d6 and shown as numbers only — nothing here is set by hand.
+  function setStat(num, v){
+    if (!num) return;
+    if (v == null || v === '') { num.dataset.value = ''; num.textContent = '\u2014'; }
+    else { num.dataset.value = v; num.textContent = v + ' / 100'; }
+  }
+  function statValue(num){ var v = num && num.dataset.value; return v === '' || v == null ? null : parseInt(v, 10); }
+
+  // ATTRIBUTES (2026-12-07): name only per row; number rolled 3d6, mapped 0-1000, display only.
+  // Add as many as you want; each row has a remove (x). They save
+  // with the character and show in the Party stats on the home page.
+  var attrList = document.getElementById('attrList');
+  // ROSTER BOX (2026-12-08): the Edit button's second half \u2014
+  // edit the party you are moving through the story with. The box
+  // sits just above the Tailor Filter and lists everyone in the
+  // roster (alice-roster-v1). LAUNCH EMPTY (2026-12-08):
+  // the roster starts empty and fills as characters are built — no
+  // pre-loaded characters. The four built-in mains are gone from
+  // this file; their data lives in the backup
+  // character-maker.html.bak-2026-12-08-launchempty and in git
+  // history. Add puts someone in the party (alice-party-v1);
+  // Del takes them off the roster for good. The roster data is the
+  // same store the home page uses \u2014 no second roster.
+  var makerRoster = null;
+  function loadMakerRoster() {
+    try {
+      var raw = localStorage.getItem('alice-roster-v1');
+      if (raw) {
+        var saved = JSON.parse(raw);
+        if (Array.isArray(saved)) return saved;
+      }
+    } catch (e) {}
+    return [];
+  }
+  function saveMakerRoster() {
+    try { localStorage.setItem('alice-roster-v1', JSON.stringify(makerRoster)); } catch (e) {}
+  }
+  function loadMakerParty() {
+    try {
+      var p = JSON.parse(localStorage.getItem('alice-party-v1') || '[]');
+      return Array.isArray(p) ? p : [];
+    } catch (e) { return []; }
+  }
+  function saveMakerParty(p) {
+    try { localStorage.setItem('alice-party-v1', JSON.stringify(p)); } catch (e) {}
+  }
+  function renderMakerRoster() {
+    var box = document.getElementById('makerRosterList');
+    var note = document.getElementById('makerRosterNote');
+    if (!box) return;
+    box.innerHTML = '';
+    if (note) { note.style.display = 'none'; note.textContent = ''; }
+    if (!makerRoster.length) {
+      var empty = document.createElement('div');
+      empty.className = 'hint';
+      empty.textContent = 'No one here yet \u2014 forge your first character above, and they will show up here.';
+      box.appendChild(empty);
+      return;
+    }
+    var inParty = loadMakerParty();
+    makerRoster.forEach(function (c, ri) {
+      var row = document.createElement('div');
+      row.className = 'maker-roster-row';
+      var media = c.img ? '<img src="' + String(c.img).replace(/"/g, '') + '" alt="">' : '<div class="maker-roster-swatch"></div>';
+      var name = String(c.name || 'New character').replace(/</g, '&lt;');
+      var job = String(c.job || '').replace(/</g, '&lt;');
+      row.innerHTML = media + '<div class="maker-roster-info"><b>' + name + '</b><span>' + job + '</span></div>';
+      var already = inParty.indexOf(ri) !== -1;
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.textContent = already ? 'In party' : 'Add';
+      addBtn.disabled = already;
+      addBtn.addEventListener('click', function () { makerAddToParty(ri); });
+      row.appendChild(addBtn);
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = 'Del';
+      delBtn.addEventListener('click', function () { makerDelFromRoster(ri); });
+      row.appendChild(delBtn);
+      box.appendChild(row);
+    });
+  }
+  function makerRosterNote(msg) {
+    var note = document.getElementById('makerRosterNote');
+    if (note) { note.textContent = msg; note.style.display = ''; }
+  }
+  function makerAddToParty(ri) {
+    var c = makerRoster[ri];
+    if (!c) return;
+    var party = loadMakerParty();
+    if (party.indexOf(ri) !== -1) return;
+    if (party.length >= 10) { makerRosterNote('Party is full \u2014 10 members max.'); return; }
+    party.push(ri);
+    saveMakerParty(party);
+    renderMakerRoster();
+  }
+  function makerDelFromRoster(ri) {
+    var c = makerRoster[ri];
+    if (!c) return;
+    if (isEdit && ri === editIndex) { makerRosterNote('This one is open in the editor above \u2014 save or go home before deleting them.'); return; }
+    var name = c.name || 'this character';
+    if (!window.confirm('Delete ' + name + ' from the roster? They leave the party too, for good.')) return;
+    // The party is roster indices, so deleting one shifts every
+    // index after it \u2014 remap the saved party so it still points at
+    // the same people.
+    var party = loadMakerParty();
+    var next = [];
+    party.forEach(function (idx) {
+      if (idx === ri) return;
+      next.push(idx > ri ? idx - 1 : idx);
+    });
+    saveMakerParty(next);
+    try {
+      if (localStorage.getItem('alice-main-character') === c.name) localStorage.removeItem('alice-main-character');
+    } catch (e) {}
+    makerRoster.splice(ri, 1);
+    saveMakerRoster();
+    renderMakerRoster();
+  }
+  makerRoster = loadMakerRoster();
+  renderMakerRoster();
+
+  function addAttrRow(name, value){
+    var row = document.createElement('div');
+    row.className = 'attr-row';
+    var nameIn = document.createElement('input');
+    nameIn.type = 'text';
+    nameIn.placeholder = 'Courage';
+    nameIn.maxLength = 40;
+    nameIn.autocomplete = 'off';
+    nameIn.value = name || '';
+    // Display only (2026-12-18): name in, number rolled.
+    var out = document.createElement('output');
+    if (value == null) {
+      // Not rolled yet — the row stays blank until the dice decide.
+      row.dataset.value = '';
+      out.textContent = '\u2014';
+      row.dataset.rolled = '0';
+    } else {
+      row.dataset.value = value;
+      out.textContent = value + ' / 1000';
+      row.dataset.rolled = '1';
+    }
+    var rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'attr-remove';
+    rm.setAttribute('aria-label', 'Remove attribute');
+    rm.textContent = '\u00d7';
+    rm.addEventListener('click', function(){ row.remove(); updateAttrs(); });
+    nameIn.addEventListener('input', updateAttrs);
+    row.appendChild(nameIn);
+    row.appendChild(out);
+    row.appendChild(rm);
+    attrList.appendChild(row);
+    return row;
+  }
+  function collectAttrs(){
+    var out = [];
+    Array.prototype.slice.call(attrList.querySelectorAll('.attr-row')).forEach(function(row){
+      var name = row.querySelector('input[type="text"]').value.trim();
+      if (!name) return;
+      var v = parseInt(row.dataset.value, 10) || 0;
+      out.push({ name: name, value: v });
+    });
+    return out;
+  }
+
+  // ROLL (2026-12-09): 3d6 per attribute, in order, mapped
+  // so the average lands at 500 — (roll - 3) x 1000 / 15. A 3 rolls
+  // 0, an 18 rolls 1000.
+  // MULLIGANS (2026-12-09): three do-overs. A mulligan
+  // re-rolls every attribute and you keep the new set, for better
+  // or worse — it replaces the old roll, it does not pick the best
+  // of the rolls. A row added after the first roll just gets its
+  // one roll when you tap, without spending a mulligan.
+  var mulligansLeft = 3;
+  var hasRolled = false;
+  function rollD6(){ return 1 + Math.floor(Math.random() * 6); }
+  function rollRow(row){
+    var nm = row.querySelector('input[type="text"]');
+    var name = (nm && nm.value.trim()) || 'Attribute';
+    var out = row.querySelector('output');
+    var d1 = rollD6(), d2 = rollD6(), d3 = rollD6();
+    var sum = d1 + d2 + d3;
+    var v = Math.round((sum - 3) * 1000 / 15);
+    row.dataset.value = v;
+    if (out) out.textContent = v + ' / 1000';
+    row.dataset.rolled = '1';
+    return name + ' ' + d1 + '+' + d2 + '+' + d3 + '=' + sum + ' \u2192 ' + v;
+  }
+  function rollStat(num, label){
+    var sum = rollD6() + rollD6() + rollD6();
+    var v = Math.round((sum - 3) * 100 / 15);
+    setStat(num, v);
+    return label + ' 3d6=' + sum + ' \u2192 ' + v + ' / 100';
+  }
+  function rollAllStats(parts){
+    parts.push(rollStat(voiceNum, 'Voice'));
+    parts.push(rollStat(visionNum, 'Vision'));
+    parts.push(rollStat(storyNum, 'Story'));
+  }
+  function rollAttrs(){
+    var rows = Array.prototype.slice.call(attrList.querySelectorAll('.attr-row'));
+    var blank = rows.filter(function(r){ return r.dataset.rolled !== '1'; });
+    var parts = [];
+    var isMulligan = false;
+    if (isEdit) {
+      // Existing numbers are locked; only a newly added name rolls.
+      blank.forEach(function(row){ parts.push(rollRow(row)); });
+      if (statValue(voiceNum) === null) parts.push(rollStat(voiceNum, 'Voice'));
+      if (statValue(visionNum) === null) parts.push(rollStat(visionNum, 'Vision'));
+      if (statValue(storyNum) === null) parts.push(rollStat(storyNum, 'Story'));
+      hasRolled = true;
+    } else if (!hasRolled) {
+      blank.forEach(function(row){ parts.push(rollRow(row)); });
+      rollAllStats(parts);
+      hasRolled = true;
+    } else if (blank.length) {
+      blank.forEach(function(row){ parts.push(rollRow(row)); });
+    } else if (mulligansLeft > 0 && rows.length) {
+      isMulligan = true;
+      rows.forEach(function(row){ parts.push(rollRow(row)); });
+      rollAllStats(parts);
+      mulligansLeft--;
+    }
+    var note = document.getElementById('rollNote');
+    if (note) {
+      if (parts.length) { note.textContent = (isMulligan ? 'Mulligan \u2014 rolled 3d6: ' : 'Rolled 3d6: ') + parts.join(' \u00b7 '); note.style.display = ''; }
+      else { note.style.display = 'none'; }
+    }
+    updateRollBtn();
+    updateAttrs();
+  }
+  function updateRollBtn(){
+    var btn = document.getElementById('rollAttrBtn');
+    if (!btn) return;
+    var total = attrList.querySelectorAll('.attr-row').length;
+    var blank = attrList.querySelectorAll('.attr-row[data-rolled="0"]').length;
+    var statsBlank = statValue(voiceNum) === null || statValue(visionNum) === null || statValue(storyNum) === null;
+    btn.style.display = '';
+    if (isEdit && blank === 0 && !statsBlank) {
+      btn.style.display = 'none';
+    } else if (total === 0 && !statsBlank) {
+      btn.disabled = true;
+      btn.textContent = 'Roll attributes';
+    } else if (!hasRolled || blank > 0 || statsBlank) {
+      btn.disabled = false;
+      btn.textContent = 'Roll attributes';
+    } else if (mulligansLeft > 0) {
+      btn.disabled = false;
+      btn.textContent = 'Mulligan (' + mulligansLeft + ' left)';
+    } else {
+      btn.disabled = true;
+      btn.textContent = 'Mulligans used up';
+    }
+  }
+  // ATTRIBUTES PANEL (2026-12-08): the preview shows the six
+  // attributes (plus any custom ones) as rows — name, a bar out of
+  // 1000, and the value. Health and MP sit between Traits and the
+  // Attributes panel, derived from Vitality (x10) and Intelligence,
+  // and still show in the Party stats on the home page too. The bar
+  // fill width goes through CSSOM (el.style), never a style
+  // attribute in markup.
+  function updateAttrs(){
+    // PREVIEW STAYS EMPTY UNTIL FORGE (2026-12-09): in NEW
+    // mode the form rows still work; only the showing waits.
+    if (!isEdit) return;
+    var attrs = collectAttrs();
+    var el = document.getElementById('pvAttrs');
+    var group = document.getElementById('pvGroupAttrs');
+    if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    attrs.forEach(function(a){
+      var row = document.createElement('div');
+      row.className = 'pv-line pv-attr';
+      var nm = document.createElement('span');
+      nm.className = 'pv-attr-name';
+      nm.textContent = a.name;
+      var bar = document.createElement('span');
+      bar.className = 'pv-bar';
+      var fill = document.createElement('i');
+      fill.style.width = (a.value / 10) + '%';
+      bar.appendChild(fill);
+      var out = document.createElement('output');
+      out.textContent = a.value + ' / 1000';
+      row.appendChild(nm);
+      row.appendChild(bar);
+      row.appendChild(out);
+      el.appendChild(row);
+    });
+    // HEALTH & MP (2026-12-09): pools in Block 1 (Name, Job,
+    // Traits, Health, MP), above the separate Attributes block.
+    // Health starts at 200 HP, max 10,000 — not rolled, not from
+    // Vitality. An older character without a stored Health keeps the
+    // Health it had (Vitality x10). MP = Intelligence (tops out at
+    // 1000), shown as current/max (Health 200/10,000, MP 500/1000)
+    // — the same rule the Party stats use. First row wins if a name
+    // is ever doubled by a custom attribute.
+    var vit = null, intel = null;
+    attrs.forEach(function(a){
+      if (a.name === 'Vitality' && vit === null) vit = a.value;
+      if (a.name === 'Intelligence' && intel === null) intel = a.value;
+    });
+    var healthNow = (typeof edit !== 'undefined' && edit && edit.health != null) ? edit.health : (vit ? vit * 10 : 0);
+    var poolsEl = document.getElementById('pvPools');
+    var showPools = (healthNow > 0) || (intel !== null && intel > 0);
+    if (poolsEl) {
+      while (poolsEl.firstChild) poolsEl.removeChild(poolsEl.firstChild);
+      if (showPools) {
+        [['Health', healthNow, 10000, true], ['MP', intel ? intel : 0, 1000, false]].forEach(function(p){
+          var prow = document.createElement('div');
+          prow.className = 'pv-line pv-pool';
+          var lab = document.createElement('span');
+          lab.textContent = p[0];
+          var val = document.createElement('b');
+          var fmt = function(n){ return p[3] ? n.toLocaleString('en-US') : String(n); };
+          val.textContent = fmt(p[1]) + '/' + fmt(p[2]);
+          prow.appendChild(lab);
+          prow.appendChild(val);
+          poolsEl.appendChild(prow);
+        });
+      }
+    }
+    if (poolsEl) poolsEl.style.display = showPools ? '' : 'none';
+    if (group) group.hidden = attrs.length === 0;
+  }
+  document.getElementById('addAttrBtn').addEventListener('click', function(){
+    addAttrRow('', null);
+    updateRollBtn();
+    var rows = attrList.querySelectorAll('input[type="text"]');
+    if (rows.length) rows[rows.length - 1].focus();
+  });
+  var rollAttrBtn = document.getElementById('rollAttrBtn');
+  if (rollAttrBtn) rollAttrBtn.addEventListener('click', rollAttrs);
+
+  // HERO'S JOURNEY (2026-12-08): the origin story — the
+  // first five stages of Vogler's 12 stages, after Campbell.
+  // Defined up here (not in the JOURNEY section below) because the
+  // preview listener below reads journeyIds at run time — if it
+  // lived below, journeyIds would still be undefined and the script
+  // would die before the Appearance swatches are built.
+  var journeyIds = ['journeyOrdinary', 'journeyCall', 'journeyRefusal', 'journeyMentor', 'journeyThreshold'];
+  var journeyKeys = ['ordinary', 'call', 'refusal', 'mentor', 'threshold'];
+  // ORIGIN STORY (2026-12-08): five questions, one per stage
+  // of the journey's first act. Stages 6-12 are the adventure itself
+  // and are never asked up front. The short desc (tagline) is the
+  // Call first, else Ordinary, else the first answer filled in,
+  // else the trait.
+  function detailDesc(){
+    var s = collectJourney();
+    var order = ['call', 'ordinary', 'refusal', 'mentor', 'threshold'];
+    for (var i = 0; i < order.length; i++) {
+      if (s[order[i]]) return s[order[i]];
+    }
+    return traitEl.value.trim() || 'Yours to forge';
+  }
+
+  // Live preview — the exact structure (2026-12-08): Portrait,
+  // Name, Job, Traits, then the Attributes panel. Job and trait show
+  // when filled; the name always shows.
+  function update(){
+    // PREVIEW STAYS EMPTY UNTIL FORGE (2026-12-09).
+    if (!isEdit) return;
+    pvName.textContent = nameEl.value.trim() || 'New character';
+    var job = jobEl.value.trim();
+    var trait = traitEl.value.trim();
+    if (pvJob) { pvJob.textContent = job; pvJob.style.display = job ? '' : 'none'; }
+    if (pvTrait) { pvTrait.textContent = trait; pvTrait.style.display = trait ? '' : 'none'; }
+  }
+  [nameEl, jobEl, traitEl].concat(journeyIds.map(function (id) { return document.getElementById(id); })).forEach(function(el){ if (el) el.addEventListener('input', update); });
+
+  // Pre-fill in EDIT mode; defaults in NEW mode.
+  if (isEdit) {
+    document.getElementById('pageTitle').textContent = 'Edit ' + (edit.name || 'character');
+    document.getElementById('pageLede').textContent = 'Change them here, then forge — they go back to the Party with the changes.';
+    document.getElementById('forgeBtn').textContent = 'Save the changes';
+    document.getElementById('saveNote').textContent = 'Saving takes you back home, where the Party shows the changes.';
+    nameEl.value = edit.name || '';
+    jobEl.value = edit.job || '';
+    traitEl.value = edit.trait || '';
+    document.getElementById('charStanding').value = edit.classSociety || 'Working class';
+    document.getElementById('charSpecies').value = edit.species || '';
+    setStat(voiceNum, edit.voice != null ? edit.voice : null);
+    setStat(visionNum, edit.vision != null ? edit.vision : null);
+    setStat(storyNum, edit.story != null ? edit.story : null);
+    if (Array.isArray(edit.attributes)) {
+      // Rename: "Constitution" became "Endurance", now "Vitality"
+      // (2026-12-07). Rename any saved one so no one ends
+      // up with both.
+      edit.attributes.forEach(function(a){ if (a && a.name) { if (a.name === "Constitution" || a.name === "Endurance") a.name = "Vitality"; addAttrRow(a.name, a.value); } });
+    }
+    // EDIT FIX (2026-12-08): a character whose saved data
+    // has no attributes at all still gets the six 5E ability scores,
+    // the same as a new character — otherwise the maker opens empty
+    // and the preview shows no Health, MP, or Attributes.
+    if (!attrList.querySelector('.attr-row')) {
+      ['Strength', 'Dexterity', 'Vitality', 'Intelligence', 'Wisdom', 'Charisma'].forEach(function (n) {
+        addAttrRow(n, null);
+      });
+    }
+    updateAttrs();
+    if (edit.journey && typeof edit.journey === 'object') {
+      journeyIds.forEach(function (id, k) {
+        var el = document.getElementById(id);
+        if (el && edit.journey[journeyKeys[k]]) el.value = edit.journey[journeyKeys[k]];
+      });
+    }
+    // A character forged before the Hero's Journey change carries
+    // its old six-questions answers into the journey: who ->
+    // ordinary, why -> call, fears -> refusal. The never line is
+    // dropped — a line they won't cross belongs to play, not
+    // creation. A character from the brief detail window maps its
+    // fears the same way.
+    if (edit.six && typeof edit.six === 'object') {
+      var mig = { ordinary: edit.six.who, call: edit.six.why, refusal: edit.six.fears };
+      journeyIds.forEach(function (id, k) {
+        var el = document.getElementById(id);
+        if (el && !el.value && mig[journeyKeys[k]]) el.value = mig[journeyKeys[k]];
+      });
+    }
+    if (edit.detail && typeof edit.detail === 'object') {
+      var refEl = document.getElementById('journeyRefusal');
+      if (refEl && !refEl.value && edit.detail.fears) refEl.value = edit.detail.fears;
+    }
+    var match = null;
+    opts.forEach(function(o){ if ((o.getAttribute('data-img') || '') === (edit.img || '')) match = o; });
+    if (match) pick(match);
+    else if ((edit.img || '').indexOf('data:') === 0) pickCustom(edit.img);
+    else if (opts[0]) pick(opts[0]);
+    // ROLL (2026-12-09): the roll is a creation tool — an
+    // existing character already has their numbers.
+    updateRollBtn();
+    var rollNoteEl = document.getElementById('rollNote');
+    if (rollNoteEl) rollNoteEl.style.display = 'none';
+  } else {
+    // PREVIEW STAYS EMPTY UNTIL FORGE (2026-12-09): a new
+    // character shows nothing in the preview while being made — no
+    // preset portrait, no name, no pools, no attributes. The choices
+    // are still recorded; only the showing waits until forge.
+    var pvGroups = document.getElementById('pvGroups');
+    if (pvGroups) pvGroups.style.display = 'none';
+    if (pvSwatch) pvSwatch.style.display = '';
+    var pvEmptyHint = document.getElementById('pvEmptyHint');
+    if (pvEmptyHint) pvEmptyHint.style.display = '';
+    // 5E ATTRIBUTES (2026-12-07): a new character starts with
+    // the six D&D 5th Edition ability scores — but the numbers are
+    // not set by hand. Roll the dice (2026-12-09): 3d6 each,
+    // in order, and the rows stay blank until rolled.
+    ['Strength', 'Dexterity', 'Vitality', 'Intelligence', 'Wisdom', 'Charisma'].forEach(function (n) {
+      addAttrRow(n, null);
+    });
+    updateAttrs();
+    updateRollBtn();
+  }
+  update();
+
+  // HERO'S JOURNEY (2026-12-08): the five origin questions —
+  // Ordinary World, Call, Refusal, Mentor, Threshold. Every one is
+  // optional; the rest of the journey is for play.
+  function collectJourney(){
+    var out = {};
+    journeyIds.forEach(function (id, k) {
+      var el = document.getElementById(id);
+      out[journeyKeys[k]] = el ? el.value.trim() : '';
+    });
+    return out;
+  }
+
+  // APPEARANCE (2026-12-07): hair color, eye color, skin
+  // color (preset swatches + a custom colour picker), and hair length
+  // (one of eight, picked by tapping). Sight — how they look.
+  var HAIR_COLORS = ['#1a1a1a', '#4a2c1a', '#6b4226', '#8b3a1f', '#b03a2e', '#e6c87a', '#d4a017', '#9e9e9e', '#f5f5f5', '#f48fb1', '#5c6bc0', '#8e24aa'];
+  var EYE_COLORS = ['#5d4037', '#3e2723', '#8d6e63', '#43a047', '#1e88e5', '#78909c', '#ff8f00', '#7e57c2'];
+  var SKIN_COLORS = ['#ffe0bd', '#f5cfa8', '#e8b98a', '#d4a373', '#c68863', '#a9714b', '#8d5524', '#6b4226', '#4a2c1a'];
+  var HAIR_LENGTHS = ['Floor length', 'Buzz cut', 'Pixie', 'Bob', 'Shoulder length', 'Mid back', 'Under butt', 'Mid thigh'];
+  function buildSwatches(rowId, colors, picked) {
+    var row = document.getElementById(rowId);
+    if (!row) return { get: function(){ return picked; }, set: function(v){ picked = v; } };
+    row.innerHTML = '';
+    var state = { value: picked || '' };
+    colors.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch-btn';
+      b.style.background = c;
+      b.setAttribute('aria-label', c);
+      if (c === state.value) b.classList.add('is-picked');
+      b.addEventListener('click', function () {
+        state.value = c;
+        row.querySelectorAll('.swatch-btn').forEach(function (x) { x.classList.remove('is-picked'); });
+        b.classList.add('is-picked');
+      });
+      row.appendChild(b);
+    });
+    var custom = document.createElement('button');
+    custom.type = 'button';
+    custom.className = 'swatch-custom';
+    custom.textContent = '+ Pick your own';
+    custom.setAttribute('aria-label', 'Pick your own colour');
+    custom.addEventListener('click', function () { openColorPicker(state, row); });
+    row.appendChild(custom);
+    return { get: function(){ return state.value; }, set: function(v){ state.value = v || ''; row.querySelectorAll('.swatch-btn').forEach(function (x) { x.classList.toggle('is-picked', x.style.background === v); }); } };
+  }
+  var hairColor = buildSwatches('hairColorRow', HAIR_COLORS, '');
+  var eyeColor = buildSwatches('eyeColorRow', EYE_COLORS, '');
+  var skinColor = buildSwatches('skinColorRow', SKIN_COLORS, '');
+  var hairLength = { value: '' };
+  (function buildHairLen() {
+    var row = document.getElementById('hairLenRow');
+    if (!row) return;
+    HAIR_LENGTHS.forEach(function (len) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'len-btn';
+      b.textContent = len;
+      b.addEventListener('click', function () {
+        hairLength.value = len;
+        row.querySelectorAll('.len-btn').forEach(function (x) { x.classList.remove('is-picked'); });
+        b.classList.add('is-picked');
+      });
+      row.appendChild(b);
+    });
+  })();
+  var bustHeightEl = document.getElementById('bustHeight');
+  var bustHeightNum = document.getElementById('bustHeightNum');
+  // BUST HEIGHT (2026-12-09): a placement, not a length —
+  // how high the bust sits, low to high — so it reads as a percent,
+  // like Fat and Muscle content, not "50 / 100" with no unit.
+  function setBustHeight(v){ if (bustHeightEl) bustHeightEl.value = v; if (bustHeightNum) bustHeightNum.textContent = v + '%'; }
+  if (bustHeightEl) bustHeightEl.addEventListener('input', function () { setBustHeight(bustHeightEl.value); });
+  // BODY (2026-12-07): Height, Waist, Hips, and Build by BMI
+  // standards — BMI (14-40, with its standard category) plus Fat and
+  // Muscle content as percent sliders.
+  var heightFeetEl = document.getElementById('heightFeet');
+  var heightInchesEl = document.getElementById('heightInches');
+  var bodyHeightNum = document.getElementById('bodyHeightNum');
+  // HEIGHT (2026-12-08): two dropdowns — feet, then inches.
+  // Stored height stays total inches (48-84). The old 48-84 slider
+  // is gone; the dropdowns are the only way height is set now.
+  function heightTotal() {
+    var ft = heightFeetEl ? (parseInt(heightFeetEl.value, 10) || 0) : 0;
+    var inch = heightInchesEl ? (parseInt(heightInchesEl.value, 10) || 0) : 0;
+    return Math.max(48, Math.min(84, ft * 12 + inch));
+  }
+  function setHeightDropdowns(total) {
+    var t = Math.max(48, Math.min(84, total || 0));
+    if (heightFeetEl) heightFeetEl.value = String(Math.floor(t / 12));
+    if (heightInchesEl) heightInchesEl.value = String(t % 12);
+    if (typeof syncHeightButtons === 'function') syncHeightButtons();
+  }
+  var bodyWaistEl = document.getElementById('bodyWaist');
+  var bodyWaistNum = document.getElementById('bodyWaistNum');
+  var bodyHipsEl = document.getElementById('bodyHips');
+  var bodyHipsNum = document.getElementById('bodyHipsNum');
+  var bustSizeEl = document.getElementById('bustSize');
+  var bustSizeNum = document.getElementById('bustSizeNum');
+  var shoulderWidthEl = document.getElementById('shoulderWidth');
+  var shoulderWidthNum = document.getElementById('shoulderWidthNum');
+  var legLengthEl = document.getElementById('legLength');
+  var legLengthNum = document.getElementById('legLengthNum');
+  var sleeveLengthEl = document.getElementById('sleeveLength');
+  var sleeveLengthNum = document.getElementById('sleeveLengthNum');
+  var neckEl = document.getElementById('neck');
+  var neckNum = document.getElementById('neckNum');
+  var thighEl = document.getElementById('thigh');
+  var thighNum = document.getElementById('thighNum');
+  var bmiSliderEl = document.getElementById('bmiSlider');
+  var bmiSliderNum = document.getElementById('bmiSliderNum');
+  // SEX (2026-12-08): Male / Female / Custom pills in the
+  // Tailor Filter header. Custom is the option for non-binary.
+  // '' means neither picked yet.
+  var sex = { value: '' };
+  var bodyFatEl = document.getElementById('bodyFat');
+  var bodyFatNum = document.getElementById('bodyFatNum');
+  var bodyMuscleEl = document.getElementById('bodyMuscle');
+  var bodyMuscleNum = document.getElementById('bodyMuscleNum');
+  var bmiDerivedEl = document.getElementById('bmiDerived');
+  // BUILD LABEL (2026-12-07): Heroic, Average, etc. — not
+  // medical BMI words. A big muscular hero has a high BMI because
+  // muscle is dense, but they are heroic, not "obese". The label
+  // comes from % fat, % muscle, and height — a hero was tall by all
+  // artistic standards, so Heroic needs tallness too. Stout is the
+  // dwarf shape: short, round-looking, and muscular. Wiry is the
+  // elf shape: tall, lean, swimmer build, low fat and low muscle.
+  function buildLabel(fat, muscle, height) {
+    // Height is now inches (2026-12-07): Heroic and Wiry
+    // need 72 in (6 ft), Stout needs under 66 in (5 ft 6 in).
+    if (muscle >= 50 && fat <= 35 && height >= 72) return 'Heroic';
+    if (height < 66 && muscle >= 35 && fat >= 25) return 'Stout';
+    if (muscle >= 40 && fat >= 30) return 'Powerful';
+    if (fat >= 35) return 'Heavy';
+    if (muscle >= 30 && fat <= 20) return 'Athletic';
+    if (height >= 72 && fat <= 20 && muscle < 30) return 'Wiry';
+    if (fat <= 15) return 'Slim';
+    return 'Average';
+  }
+  // HEIGHT (2026-12-07): what the height means in artistic
+  // terms — the classical hero is drawn tall (8 heads, against 7.5
+  // for average).
+  // MEASUREMENTS (2026-12-07): body measurements are real
+  // inches (and cm), not 0-100. Height is feet and inches.
+  function inToCm(inches) { return Math.round(inches * 2.54); }
+  // UNITS (2026-12-07): the user picks inches or
+  // centimeters. Saved, so it sticks. The face and the home page
+  // both read it. Height reads "5 ft 9 inches" — ft short,
+  // inches spelled out. Compact marks (5'9") were tried and did
+  // not read clearly, so the words stay.
+  function getUnit() {
+    try { return localStorage.getItem('alice-measurement-unit') || 'in'; } catch (e) { return 'in'; }
+  }
+  function fmtMeasure(inches) {
+    if (getUnit() === 'cm') return inToCm(inches) + ' cm';
+    return inches + ' inches';
+  }
+  function fmtHeight(inches) {
+    if (getUnit() === 'cm') return inToCm(inches) + ' cm';
+    var ft = Math.floor(inches / 12);
+    var inch = inches % 12;
+    return ft + ' ft ' + inch + ' inches';
+  }
+  function syncUnitRow() {
+    var u = getUnit();
+    document.querySelectorAll('#unitRow .len-btn').forEach(function (b) {
+      b.classList.toggle('is-picked', b.getAttribute('data-unit') === u);
+    });
+  }
+  function syncMeasureDisplays() {
+    syncHeight();
+    [[bodyWaistEl, bodyWaistNum], [bodyHipsEl, bodyHipsNum], [bustSizeEl, bustSizeNum], [shoulderWidthEl, shoulderWidthNum], [legLengthEl, legLengthNum], [sleeveLengthEl, sleeveLengthNum], [neckEl, neckNum], [thighEl, thighNum]].forEach(function (pair) {
+      if (pair[0] && pair[1]) pair[1].textContent = fmtMeasure(parseInt(pair[0].value, 10) || 0);
+    });
+  }
+  function setUnit(u) {
+    try { localStorage.setItem('alice-measurement-unit', u); } catch (e) {}
+    syncUnitRow();
+    syncMeasureDisplays();
+  }
+  function heightLabel(h) {
+    if (h < 64) return 'Short';
+    if (h < 70) return 'Average';
+    if (h < 76) return 'Tall';
+    return 'Towering';
+  }
+  function syncHeight() {
+    if (!bodyHeightNum) return;
+    var v = heightTotal();
+    bodyHeightNum.textContent = fmtHeight(v) + ' \u00b7 ' + heightLabel(v);
+  }
+  // BMI BEHIND THE SCENES (2026-12-07): % fat and % muscle
+  // are the description; BMI is worked out from them, not dragged.
+  // Fat 20 / muscle 30 -> ~23 Normal; fat 35 / muscle 20 -> ~29
+  // Overweight; fat 12 / muscle 40 -> ~21 Normal.
+  function deriveBmi() {
+    var fat = bodyFatEl ? (parseInt(bodyFatEl.value, 10) || 0) : 0;
+    var muscle = bodyMuscleEl ? (parseInt(bodyMuscleEl.value, 10) || 0) : 0;
+    return Math.round((13 + 0.4 * fat + 0.08 * muscle) * 10) / 10;
+  }
+  function syncBmi() {
+    if (!bmiDerivedEl) return;
+    var v = deriveBmi();
+    var fat = bodyFatEl ? (parseInt(bodyFatEl.value, 10) || 0) : 0;
+    var muscle = bodyMuscleEl ? (parseInt(bodyMuscleEl.value, 10) || 0) : 0;
+    var h = heightTotal();
+    if (bmiSliderEl) bmiSliderEl.value = v;
+    if (bmiSliderNum) bmiSliderNum.textContent = v;
+    bmiDerivedEl.textContent = 'BMI ' + v + ' \u00b7 ' + buildLabel(fat, muscle, h);
+  }
+  function syncPct(el, num) {
+    if (!el) return;
+    num.textContent = (parseInt(el.value, 10) || 0) + '%';
+  }
+  // HEIGHT FLASH (2026-12-08): a brief gold glow on the changed dropdown and the height readout, so the new height lights up once and settles.
+  var heightBtns = {};
+  function flashHeight(el) {
+    var btn = (el && heightBtns[el.id]) ? heightBtns[el.id].btn : el;
+    [btn, bodyHeightNum].forEach(function (n) {
+      if (!n) return;
+      n.classList.remove('height-flash');
+      void n.offsetWidth;
+      n.classList.add('height-flash');
+    });
+  }
+  [heightFeetEl, heightInchesEl].forEach(function (el) {
+    if (el) el.addEventListener('change', function () { syncHeight(); syncBmi(); flashHeight(el); });
+  });
+
+  // HEIGHT DROPDOWN LISTS (2026-12-08): the native popup is a tall opaque block that breaks the page's continuity, so the open list is a themed panel instead — same dark green, border and radius as the closed control, capped to about four rows with a scroll so the page below stays in view. The native select stays the source of truth for the stored value; the button is only its face. If this builder ever fails, the native select is left alone and still works.
+  function buildHeightDropdown(sel) {
+    if (!sel || !sel.parentNode || sel.parentNode.classList.contains('height-dd')) return;
+    var dd = document.createElement('span');
+    dd.className = 'height-dd';
+    sel.parentNode.insertBefore(dd, sel);
+    dd.appendChild(sel);
+    sel.tabIndex = -1;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'height-select-btn';
+    btn.id = sel.id + 'Btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    var val = document.createElement('span');
+    val.className = 'height-select-val';
+    var chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chev.setAttribute('class', 'chev');
+    chev.setAttribute('width', '12');
+    chev.setAttribute('height', '8');
+    chev.setAttribute('viewBox', '0 0 12 8');
+    chev.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M1 1l5 5 5-5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    chev.appendChild(path);
+    btn.appendChild(val);
+    btn.appendChild(chev);
+    dd.appendChild(btn);
+    var list = document.createElement('ul');
+    list.className = 'height-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', sel.getAttribute('aria-label') || '');
+    dd.appendChild(list);
+    var items = [];
+    Array.prototype.forEach.call(sel.options, function (opt) {
+      var li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.setAttribute('data-value', opt.value);
+      li.textContent = opt.textContent;
+      list.appendChild(li);
+      items.push(li);
+    });
+    var hi = -1;
+    function syncBtn() {
+      var cur = sel.options[sel.selectedIndex];
+      val.textContent = cur ? cur.textContent : '';
+      items.forEach(function (li) {
+        li.classList.toggle('is-picked', li.getAttribute('data-value') === sel.value);
+      });
+    }
+    function setHi(i) {
+      if (hi >= 0 && items[hi]) items[hi].classList.remove('is-highlight');
+      hi = i;
+      if (hi >= 0 && items[hi]) { items[hi].classList.add('is-highlight'); items[hi].scrollIntoView({ block: 'nearest' }); }
+    }
+    function openList() {
+      var r = btn.getBoundingClientRect();
+      dd.classList.toggle('drop-up', r.bottom + 196 > window.innerHeight);
+      dd.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function closeList() { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); setHi(-1); }
+    function currentIndex() {
+      for (var i = 0; i < items.length; i++) if (items[i].getAttribute('data-value') === sel.value) return i;
+      return 0;
+    }
+    function pick(li) {
+      if (!li) return;
+      sel.value = li.getAttribute('data-value');
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      syncBtn();
+      closeList();
+    }
+    btn.addEventListener('click', function () {
+      if (dd.classList.contains('open')) { closeList(); } else { openList(); setHi(currentIndex()); }
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!dd.classList.contains('open')) { openList(); setHi(currentIndex()); }
+        else setHi(e.key === 'ArrowDown' ? Math.min(items.length - 1, hi + 1) : Math.max(0, hi - 1));
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (dd.classList.contains('open')) { pick(items[hi >= 0 ? hi : currentIndex()]); }
+        else { openList(); setHi(currentIndex()); }
+      } else if (e.key === 'Escape') { closeList(); }
+    });
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest ? e.target.closest('li') : null;
+      if (li) pick(li);
+    });
+    list.addEventListener('mousemove', function (e) {
+      var li = e.target.closest ? e.target.closest('li') : null;
+      if (li) setHi(items.indexOf(li));
+    });
+    document.addEventListener('click', function (e) { if (!dd.contains(e.target)) closeList(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });
+    heightBtns[sel.id] = { dd: dd, btn: btn, sync: syncBtn };
+    syncBtn();
+  }
+  function syncHeightButtons() {
+    Object.keys(heightBtns).forEach(function (id) { heightBtns[id].sync(); });
+  }
+  buildHeightDropdown(heightFeetEl);
+  buildHeightDropdown(heightInchesEl);
+  [[bodyWaistEl, bodyWaistNum], [bodyHipsEl, bodyHipsNum], [bustSizeEl, bustSizeNum], [shoulderWidthEl, shoulderWidthNum], [legLengthEl, legLengthNum], [sleeveLengthEl, sleeveLengthNum], [neckEl, neckNum], [thighEl, thighNum]].forEach(function (pair) {
+    if (pair[0]) pair[0].addEventListener('input', function () { pair[1].textContent = fmtMeasure(parseInt(pair[0].value, 10) || 0); });
+  });
+  if (bodyFatEl) bodyFatEl.addEventListener('input', function () { syncPct(bodyFatEl, bodyFatNum); syncBmi(); });
+  if (bodyMuscleEl) bodyMuscleEl.addEventListener('input', function () { syncPct(bodyMuscleEl, bodyMuscleNum); syncBmi(); });
+  function collectAppearance() {
+    return {
+      hairColor: hairColor.get(),
+      eyeColor: eyeColor.get(),
+      skinColor: skinColor.get(),
+      hairLength: hairLength.value,
+      bustHeight: bustHeightEl ? (parseInt(bustHeightEl.value, 10) || 0) : 0,
+      bustSize: bustSizeEl ? (parseInt(bustSizeEl.value, 10) || 0) : 0,
+      height: heightTotal(),
+      shoulderWidth: shoulderWidthEl ? (parseInt(shoulderWidthEl.value, 10) || 0) : 0,
+      waist: bodyWaistEl ? (parseInt(bodyWaistEl.value, 10) || 0) : 0,
+      hips: bodyHipsEl ? (parseInt(bodyHipsEl.value, 10) || 0) : 0,
+      legLength: legLengthEl ? (parseInt(legLengthEl.value, 10) || 0) : 0,
+      sleeveLength: sleeveLengthEl ? (parseInt(sleeveLengthEl.value, 10) || 0) : 0,
+      neck: neckEl ? (parseInt(neckEl.value, 10) || 0) : 0,
+      thigh: thighEl ? (parseInt(thighEl.value, 10) || 0) : 0,
+      sex: sex.value,
+      bmi: deriveBmi(),
+      fatContent: bodyFatEl ? (parseInt(bodyFatEl.value, 10) || 0) : 0,
+      muscleContent: bodyMuscleEl ? (parseInt(bodyMuscleEl.value, 10) || 0) : 0,
+      units: 'in'
+    };
+  }
+  // Edit mode: pre-fill appearance AFTER the swatches exist. The
+  // isEdit block above runs before buildSwatches, so hairColor etc.
+  // are still undefined there — this lives here instead.
+  if (isEdit && edit.appearance && typeof edit.appearance === 'object') {
+    if (edit.appearance.bustHeight != null && bustHeightEl) setBustHeight(edit.appearance.bustHeight);
+    if (edit.appearance.bustSize != null && bustSizeEl) { bustSizeEl.value = edit.appearance.bustSize; bustSizeNum.textContent = fmtMeasure(edit.appearance.bustSize); }
+    if (edit.appearance.height != null) { setHeightDropdowns(edit.appearance.height); syncHeight(); }
+    if (edit.appearance.shoulderWidth != null && shoulderWidthEl) { shoulderWidthEl.value = edit.appearance.shoulderWidth; shoulderWidthNum.textContent = fmtMeasure(edit.appearance.shoulderWidth); }
+    if (edit.appearance.waist != null && bodyWaistEl) { bodyWaistEl.value = edit.appearance.waist; bodyWaistNum.textContent = fmtMeasure(edit.appearance.waist); }
+    if (edit.appearance.hips != null && bodyHipsEl) { bodyHipsEl.value = edit.appearance.hips; bodyHipsNum.textContent = fmtMeasure(edit.appearance.hips); }
+    if (edit.appearance.legLength != null && legLengthEl) { legLengthEl.value = edit.appearance.legLength; legLengthNum.textContent = fmtMeasure(edit.appearance.legLength); }
+    if (edit.appearance.sleeveLength != null && sleeveLengthEl) { sleeveLengthEl.value = edit.appearance.sleeveLength; sleeveLengthNum.textContent = fmtMeasure(edit.appearance.sleeveLength); }
+    if (edit.appearance.neck != null && neckEl) { neckEl.value = edit.appearance.neck; neckNum.textContent = fmtMeasure(edit.appearance.neck); }
+    if (edit.appearance.thigh != null && thighEl) { thighEl.value = edit.appearance.thigh; thighNum.textContent = fmtMeasure(edit.appearance.thigh); }
+    if (edit.appearance.sex) {
+      sex.value = edit.appearance.sex;
+      document.querySelectorAll('#sexRow .len-btn').forEach(function (b) {
+        b.classList.toggle('is-picked', b.getAttribute('data-sex') === edit.appearance.sex);
+      });
+    }
+    if (edit.appearance.fatContent != null && bodyFatEl) { bodyFatEl.value = edit.appearance.fatContent; syncPct(bodyFatEl, bodyFatNum); }
+    if (edit.appearance.muscleContent != null && bodyMuscleEl) { bodyMuscleEl.value = edit.appearance.muscleContent; syncPct(bodyMuscleEl, bodyMuscleNum); }
+    syncBmi();
+    if (edit.appearance.hairColor) hairColor.set(edit.appearance.hairColor);
+    if (edit.appearance.eyeColor) eyeColor.set(edit.appearance.eyeColor);
+    if (edit.appearance.skinColor) skinColor.set(edit.appearance.skinColor);
+    if (edit.appearance.hairLength) {
+      hairLength.value = edit.appearance.hairLength;
+      document.querySelectorAll('#hairLenRow .len-btn').forEach(function (b) {
+        b.classList.toggle('is-picked', b.textContent === edit.appearance.hairLength);
+      });
+    }
+  }
+  // Unit picker: tap Inches or Centimeters, every measurement
+  // re-reads in that unit, and the choice sticks.
+  document.querySelectorAll('#unitRow .len-btn').forEach(function (b) {
+    b.addEventListener('click', function () { setUnit(b.getAttribute('data-unit')); });
+  });
+  // SEX (2026-12-08): Male / Female / Custom pills in the
+  // Tailor Filter header. One picked at a time; tap the picked one
+  // again to clear it back to neither.
+  document.querySelectorAll('#sexRow .len-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-sex');
+      sex.value = (sex.value === v) ? '' : v;
+      document.querySelectorAll('#sexRow .len-btn').forEach(function (x) {
+        x.classList.toggle('is-picked', x.getAttribute('data-sex') === sex.value);
+      });
+    });
+  });
+  syncUnitRow();
+  syncMeasureDisplays();
+
+  syncHeight();
+  syncBmi();
+
+  // COLOUR PICKER (2026-12-07): a wheel + three mixers
+  // (hue, saturation, opacity) + a hex field. Opens when she taps
+  // the dashed circle on a colour row. The hex field is the "allow
+  // for" — type a colour in by its code, or copy the code out.
+  var colorPop = document.getElementById('colorPop');
+  var colorWheel = document.getElementById('colorWheel');
+  var colorPreview = document.getElementById('colorPreview');
+  var mixHue = document.getElementById('mixHue');
+  var mixSat = document.getElementById('mixSat');
+  var mixOp = document.getElementById('mixOp');
+  var mixHueNum = document.getElementById('mixHueNum');
+  var mixSatNum = document.getElementById('mixSatNum');
+  var mixOpNum = document.getElementById('mixOpNum');
+  var colorHex = document.getElementById('colorHex');
+  var pickerState = null; // { state, row } for the colour row being edited
+  var pickerHS = { h: 30, s: 50, l: 50 }; // lightness fixed at 50 for the wheel
+  var pickerOp = 100;
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; };
+    var a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
+    var to = function (x) { return Math.round(x * 255).toString(16).padStart(2, '0'); };
+    return '#' + to(f(0)) + to(f(8)) + to(f(4));
+  }
+  function hexToHsl(hex) {
+    hex = (hex || '').replace('#', '');
+    if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join('');
+    if (hex.length < 6) return null;
+    var r = parseInt(hex.slice(0, 2), 16) / 255, g = parseInt(hex.slice(2, 4), 16) / 255, b = parseInt(hex.slice(4, 6), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, s = 0;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+  function pickerColor() {
+    var hex = hslToHex(pickerHS.h, pickerHS.s, pickerHS.l);
+    if (pickerOp >= 100) return hex;
+    var a = Math.round(pickerOp / 100 * 255).toString(16).padStart(2, '0');
+    return hex + a;
+  }
+  function drawWheel() {
+    var ctx = colorWheel.getContext('2d');
+    if (!ctx || !ctx.createImageData) return;
+    var size = colorWheel.width, cx = size / 2, cy = size / 2, R = size / 2;
+    var img = ctx.createImageData(size, size);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var dx = x - cx, dy = y - cy;
+        var r = Math.sqrt(dx * dx + dy * dy);
+        var i = (y * size + x) * 4;
+        if (r > R) { img.data[i + 3] = 0; continue; }
+        var hue = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+        var sat = Math.min(100, r / R * 100);
+        var hex = hslToHex(hue, sat, 50);
+        img.data[i] = parseInt(hex.slice(1, 3), 16);
+        img.data[i + 1] = parseInt(hex.slice(3, 5), 16);
+        img.data[i + 2] = parseInt(hex.slice(5, 7), 16);
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    // Marker at the current hue/saturation.
+    var ang = pickerHS.h * Math.PI / 180;
+    var rr = pickerHS.s / 100 * R;
+    var mx = cx + Math.cos(ang) * rr, my = cy + Math.sin(ang) * rr;
+    ctx.beginPath();
+    ctx.arc(mx, my, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(mx, my, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(0,0,0,.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  function syncPickerUI() {
+    mixHue.value = pickerHS.h; mixHueNum.textContent = pickerHS.h;
+    mixSat.value = pickerHS.s; mixSatNum.textContent = pickerHS.s + '%';
+    mixOp.value = pickerOp; mixOpNum.textContent = pickerOp + '%';
+    colorHex.value = pickerColor();
+    var hex = hslToHex(pickerHS.h, pickerHS.s, pickerHS.l);
+    colorPreview.style.background = hex;
+    colorPreview.style.opacity = pickerOp / 100;
+    drawWheel();
+  }
+  function wheelPick(e) {
+    var rect = colorWheel.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width * colorWheel.width;
+    var y = (e.clientY - rect.top) / rect.height * colorWheel.height;
+    var cx = colorWheel.width / 2, cy = colorWheel.height / 2;
+    var dx = x - cx, dy = y - cy;
+    var r = Math.sqrt(dx * dx + dy * dy);
+    var R = colorWheel.width / 2;
+    if (r > R) { dx = dx / r * R; dy = dy / r * R; r = R; }
+    pickerHS.h = Math.round((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360);
+    pickerHS.s = Math.round(Math.min(100, r / R * 100));
+    syncPickerUI();
+  }
+  var wheelDown = false;
+  colorWheel.addEventListener('pointerdown', function (e) { wheelDown = true; colorWheel.setPointerCapture(e.pointerId); wheelPick(e); });
+  colorWheel.addEventListener('pointermove', function (e) { if (wheelDown) wheelPick(e); });
+  colorWheel.addEventListener('pointerup', function () { wheelDown = false; });
+  mixHue.addEventListener('input', function () { pickerHS.h = parseInt(mixHue.value, 10) || 0; syncPickerUI(); });
+  mixSat.addEventListener('input', function () { pickerHS.s = parseInt(mixSat.value, 10) || 0; syncPickerUI(); });
+  mixOp.addEventListener('input', function () { pickerOp = parseInt(mixOp.value, 10) || 0; syncPickerUI(); });
+  colorHex.addEventListener('change', function () {
+    var hsl = hexToHsl(colorHex.value.trim());
+    if (!hsl) { syncPickerUI(); return; }
+    pickerHS.h = hsl.h; pickerHS.s = hsl.s; pickerHS.l = hsl.l;
+    var hex = colorHex.value.trim().replace('#', '');
+    if (hex.length === 8) pickerOp = Math.round(parseInt(hex.slice(6, 8), 16) / 255 * 100);
+    syncPickerUI();
+  });
+  function openColorPicker(state, row) {
+    pickerState = { state: state, row: row };
+    var cur = state.value || '#6b4226';
+    var hsl = hexToHsl(cur);
+    if (hsl) { pickerHS.h = hsl.h; pickerHS.s = hsl.s; pickerHS.l = hsl.l; }
+    var hex = cur.replace('#', '');
+    pickerOp = hex.length === 8 ? Math.round(parseInt(hex.slice(6, 8), 16) / 255 * 100) : 100;
+    syncPickerUI();
+    colorPop.classList.add('open');
+  }
+  document.getElementById('colorUse').addEventListener('click', function () {
+    if (!pickerState) return;
+    var col = pickerColor();
+    pickerState.state.value = col;
+    pickerState.row.querySelectorAll('.swatch-btn').forEach(function (x) { x.classList.remove('is-picked'); });
+    colorPop.classList.remove('open');
+    pickerState = null;
+  });
+  document.getElementById('colorCancel').addEventListener('click', function () {
+    colorPop.classList.remove('open');
+    pickerState = null;
+  });
+  colorPop.addEventListener('click', function (e) {
+    if (e.target === colorPop) { colorPop.classList.remove('open'); pickerState = null; }
+  });
+
+  // Forge: save one record for the home page to apply, then go home.
+  document.getElementById('forgeBtn').addEventListener('click', function(){
+    var name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); nameEl.style.outline = '2px solid #c9a24d'; return; }
+    // ROLL (2026-12-09): no forging before the dice — a row
+    // left blank has no number yet.
+    if (attrList.querySelectorAll('.attr-row[data-rolled="0"]').length ||
+        statValue(voiceNum) === null || statValue(visionNum) === null || statValue(storyNum) === null) {
+      var saveNoteEl = document.getElementById('saveNote');
+      if (saveNoteEl) saveNoteEl.textContent = 'Roll your attributes first — the dice decide the starting numbers.';
+      if (rollAttrBtn) rollAttrBtn.focus();
+      return;
+    }
+    // HEALTH (2026-12-09): starts at 200 HP, max 10,000.
+    // An older character keeps the Health it had.
+    var forgeHealth = 200;
+    if (isEdit) {
+      if (edit && edit.health != null) forgeHealth = edit.health;
+      else { var _vit = null; collectAttrs().forEach(function(a){ if (a.name === 'Vitality' && _vit === null) _vit = a.value; }); forgeHealth = _vit != null ? _vit * 10 : 200; }
+    }
+    var forgeAppearance = collectAppearance();
+    var rec = {
+      mode: isEdit ? 'edit' : 'new',
+      index: editIndex,
+      name: name,
+      job: jobEl.value.trim() || 'Wayfarer',
+      trait: traitEl.value.trim() || '',
+      desc: detailDesc(),
+      voice: statValue(voiceNum) || 0,
+      vision: statValue(visionNum) || 0,
+      story: statValue(storyNum) || 0,
+      attributes: collectAttrs(),
+      health: forgeHealth,
+      journey: collectJourney(),
+      appearance: forgeAppearance,
+      /* Figure structure (2026-12-18): the proportions the
+         live figure morphs from, saved on forge, restored on edit. */
+      figure: { height: forgeAppearance.height, bustSize: forgeAppearance.bustSize, bustHeight: forgeAppearance.bustHeight,
+        shoulderWidth: forgeAppearance.shoulderWidth, sleeveLength: forgeAppearance.sleeveLength, neck: forgeAppearance.neck,
+        waist: forgeAppearance.waist, hips: forgeAppearance.hips, legLength: forgeAppearance.legLength, thigh: forgeAppearance.thigh,
+        fatContent: forgeAppearance.fatContent, muscleContent: forgeAppearance.muscleContent, sex: forgeAppearance.sex },
+      img: pickedImg,
+      classSociety: document.getElementById('charStanding').value.trim() || 'Working class',
+      species: (window.__aliceIdentityExtras ? window.__aliceIdentityExtras.snapshot().species : document.getElementById('charSpecies').value.trim()),
+      alignment: (window.__aliceIdentityExtras ? window.__aliceIdentityExtras.snapshot().alignment : ''),
+      subclasses: (window.__aliceIdentityExtras ? window.__aliceIdentityExtras.snapshot().subclasses : []),
+      level: (isEdit && edit.level) || 1,
+      characterRole: (isEdit && edit.characterRole) || 'npc',
+      id: (isEdit && edit.id) || ('c-' + Date.now().toString(36)),
+      jobMix: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().jobMix : ((isEdit && edit.jobMix) || [])),
+      jobMixText: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().jobMixText : ((isEdit && edit.jobMixText) || '')),
+      jobMixMode: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().mode : ((isEdit && edit.jobMixMode) || 'single')),
+      jobMixDoOvers: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().doOversLeft : ((isEdit && typeof edit.jobMixDoOvers==='number') ? edit.jobMixDoOvers : 3)),
+      jobMixRolled: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().hasRolled : !!(isEdit && edit.jobMixRolled)),
+      jobMixCap: 25,
+      jobMixOverallCap: 100,
+      jobMixGrowthPerLevel: 4,
+      bornInto: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().bornInto : !(isEdit && edit.bornInto===false)),
+      leavingRoute: (window.__aliceClassMixer ? window.__aliceClassMixer.snapshot().leavingRoute : ((isEdit && edit.leavingRoute) || null)),
+      wealthByClass: document.getElementById('charStanding').value.trim() || 'Working class',
+      pocketStarter: (isEdit && edit.pocketStarter) || undefined,
+      pocket: (isEdit && edit.pocket) || undefined,
+      state: (isEdit && edit.state) || undefined,
+      made: Date.now()
+    };
+    try {
+      localStorage.setItem('alice-character-save', JSON.stringify(rec));
+      localStorage.removeItem('alice-character-edit');
+    } catch(e) { /* storage unavailable: still go home */ }
+    window.location.href = '/desktop/';
+  });
+})();
+</script>
+  <!-- Module: Class pills mixer (2026-12-18: pills are the mixer, screen unchanged, result lands in Class/Job boxes) -->
+  <script>
+  (function () {
+    var STATUSES = ["Low class","Working class","Lords & Ladies","Royalty"]; // standing only; clergy is a job
+    var JOBS = ["Fighter / Knight","Cleric / Clergy","Wizard / Scholar","Rogue","Bard","Ranger","Paladin","Druid","Guild artisan","Farmer","Merchant","Servant / Squire"]; // jobs only
+    var JOB_ALIASES = {"Cleric":"Cleric / Clergy","Farmer / Commoner":"Farmer"}; function jobLabel(v){ return JOB_ALIASES[String(v||"").trim()] || String(v||"").trim(); }
+    var ROUTES = ["Church school","Town migration","Guild apprenticeship","War","Marriage"];
+    var classInput = document.getElementById('charStanding');
+    var jobInput = document.getElementById('charJob');
+    if (!classInput || !jobInput) return;
+    var MAX_MIX = 4;
+    var MAX_POINTS = 25;
+    var OVERALL_CAP = 100;
+    var GROWTH_PER_LEVEL = 4;
+    var state = { mode: 'single', mix: [{label:'Guild artisan',points:null,dice:null},{label:'Rogue',points:null,dice:null}], customJob: '', doOvers: 3, hasRolled: false, born: true, route: null };
+    
+    function paint(btn,on){btn.classList.toggle('is-on',!!on);btn.setAttribute('aria-pressed',on?'true':'false');}
+    function makePill(label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className='id-pill';
+      var sp=document.createElement('span');sp.textContent=label;
+      b.appendChild(sp); paint(b, false); return b;
+    }
+    function fire(input){ input.dispatchEvent(new Event('input',{bubbles:true})); input.dispatchEvent(new Event('change',{bubbles:true})); }
+    var bornLine = document.getElementById('class-born-line');
+    function updateBornLine() {
+      var cls = classInput.value.trim(), job = jobInput.value.trim();
+      bornLine.textContent = state.born
+        ? ('Born into it — ' + (cls||'their class') + ', ' + (job||'their job') + ', inherited together.')
+        : ('Left the born path' + (state.route ? ' by way of ' + state.route.toLowerCase() : '') + ' — a story event, now ' + (job||'their job') + '.');
+    }
+    // Status pills: single pick fills Class box; typing own text unlights pills, never overwritten.
+    var statusBox = document.getElementById('class-status-pills');
+    var statusBtns = STATUSES.map(function(label){
+      var b = makePill(label);
+      b.addEventListener('click', function(){ classInput.value = label; fire(classInput); syncStatus(); updateBornLine(); });
+      statusBox.appendChild(b); return {label:label, btn:b};
+    });
+    function syncStatus(){ statusBtns.forEach(function(x){ paint(x.btn, classInput.value.trim() === x.label); }); }
+    classInput.addEventListener('input', function(){ syncStatus(); updateBornLine(); });
+    // Job pills: single fills Job box; mix up to 4 jobs. Each class
+    // rolls 3d6 starting points (3-18), cap 25 each, overall cap 100,
+    // growth 4 points per level. The user sees only their word (e.g.
+    // Technomancer); the mix lives behind the scenes in save fields.
+    var jobBox = document.getElementById('class-job-pills');
+    var mixRows = document.getElementById('class-mix-rows');
+    function mixEntry(m){
+      return {label:m.label, points:(typeof m.points==='number'?m.points:null), dice:(Array.isArray(m.dice)?m.dice.slice():null), cap:MAX_POINTS, growthPerLevel:GROWTH_PER_LEVEL};
+    }
+    function mixText(){
+      return state.mix.map(function(m){
+        return m.label + ' ' + (typeof m.points==='number' ? m.points : 'Null') + ' points';
+      }).join(', ');
+    }
+    function locked(){ return state.hasRolled && state.doOvers <= 0; }
+    function clearPoints(){
+      state.mix.forEach(function(m){ m.points = null; m.dice = null; });
+    }
+    function roll3d6(){
+      var dice = [0,0,0].map(function(){ return 1 + Math.floor(Math.random()*6); });
+      return {dice:dice, points:Math.min(MAX_POINTS - 1, dice[0] + dice[1] + dice[2])};
+    }
+    function isMixText(v){
+      var t = String(v || '').trim();
+      return /^\d+%\s/.test(t) || /(?:^|,\s*)[^,]+\s+(?:\d+|Null)\s+points?\b/i.test(t);
+    }
+    function parseMixText(v){
+      var out = [];
+      String(v || '').split(',').forEach(function(part){
+        var t = part.trim();
+        var old = t.match(/^(\d+)%\s+(.+)$/);
+        var cur = t.match(/^(.+?)\s+(\d+|Null)\s+points?$/i);
+        if (cur && JOBS.indexOf(jobLabel(cur[1])) >= 0) {
+          var pts = /^null$/i.test(cur[2]) ? null : Math.max(0, Math.min(MAX_POINTS, parseInt(cur[2],10)));
+          out.push({label:jobLabel(cur[1]), points:pts, dice:null});
+        } else if (old && JOBS.indexOf(jobLabel(old[2])) >= 0) {
+          // Old percent saves migrate as Null points until rolled.
+          out.push({label:jobLabel(old[2]), points:null, dice:null});
+        }
+      });
+      return out.slice(0, MAX_MIX);
+    }
+    function publishMix(){
+      if (state.mode === 'mix') {
+        jobInput.dataset.jobMix = JSON.stringify(state.mix.map(mixEntry));
+        jobInput.dataset.jobMixText = mixText();
+        jobInput.dataset.jobMixCap = String(MAX_POINTS);
+        jobInput.dataset.jobMixOverallCap = String(OVERALL_CAP);
+        jobInput.dataset.jobMixGrowthPerLevel = String(GROWTH_PER_LEVEL);
+      } else {
+        delete jobInput.dataset.jobMix;
+        delete jobInput.dataset.jobMixText;
+        delete jobInput.dataset.jobMixCap;
+        delete jobInput.dataset.jobMixOverallCap;
+        delete jobInput.dataset.jobMixGrowthPerLevel;
+      }
+    }
+    function snapshot(){
+      var inMix = state.mode === 'mix';
+      return {
+        mode: state.mode,
+        job: jobInput.value.trim(),
+        jobMix: inMix ? state.mix.map(mixEntry) : [],
+        jobMixText: inMix ? mixText() : '',
+        doOversLeft: state.doOvers,
+        hasRolled: state.hasRolled,
+        cap: MAX_POINTS,
+        overallCap: OVERALL_CAP,
+        growthPerLevel: GROWTH_PER_LEVEL,
+        bornInto: state.born,
+        leavingRoute: state.born ? null : state.route
+      };
+    }
+    function writeMix(){
+      var word = (state.customJob || '').trim();
+      if (!word || isMixText(word)) word = 'Custom mix';
+      state.customJob = word;
+      state.writing = true;
+      jobInput.value = word;
+      fire(jobInput);
+      state.writing = false;
+      publishMix(); syncJobs(); renderMixRows(); updateRollBtn(); updateBornLine();
+    }
+    // Roll 3d6 per selected class: starting points 3-18, always below
+    // the 25-point cap. First roll, three re-rolls, then locked.
+    var rollBtn = document.getElementById('class-roll-mix');
+    var mixNote = document.getElementById('class-mix-note');
+    function updateRollBtn(){
+      if (mixNote) mixNote.hidden = state.mode !== 'mix';
+      if (!rollBtn) return;
+      rollBtn.hidden = state.mode !== 'mix';
+      rollBtn.disabled = locked();
+      var label = locked()
+        ? 'Locked — what you rolled is what you have'
+        : (!state.hasRolled ? 'Roll points · ' + state.doOvers + ' re-rolls left'
+                            : 'Re-roll points · ' + state.doOvers + ' re-roll' + (state.doOvers===1?'':'s') + ' left');
+      rollBtn.innerHTML = '';
+      var sp = document.createElement('span'); sp.textContent = label;
+      rollBtn.appendChild(sp);
+      paint(rollBtn, !rollBtn.disabled);
+    }
+    function rollMix(){
+      if (state.mode !== 'mix' || locked()) return;
+      if (state.hasRolled) state.doOvers--;
+      state.hasRolled = true;
+      state.mix.forEach(function(m){
+        var r = roll3d6();
+        m.dice = r.dice;
+        m.points = r.points;
+      });
+      updateRollBtn();
+      writeMix();
+    }
+    if (rollBtn) rollBtn.addEventListener('click', rollMix);
+    function renderMixRows() {
+      mixRows.innerHTML = '';
+      if (state.mode !== 'mix') { mixRows.hidden = true; if (mixNote) mixNote.hidden = true; return; }
+      mixRows.hidden = false;
+      if (mixNote) mixNote.hidden = false;
+      var letters = ['A','B','C','D'];
+      letters.forEach(function(letter, i){
+        var m = state.mix[i] || null;
+        var cell = document.createElement('div');
+        cell.className='mix-cell'+(m?'':' empty');
+        var name = document.createElement('span');
+        
+        name.textContent = m ? m.label : ('Class ' + letter);
+        var value = document.createElement('span');
+        value.className='mix-val';
+        value.textContent = '= ' + (m && typeof m.points === 'number' ? m.points : 'Null');
+        var detail = document.createElement('span');
+        detail.className='mix-detail';
+        detail.textContent = m && typeof m.points === 'number'
+          ? ('points · cap 25' + (Array.isArray(m.dice) ? ' · 3d6 ' + m.dice.join('+') : ''))
+          : 'points on roll · cap 25';
+        cell.appendChild(name);
+        cell.appendChild(value);
+        cell.appendChild(detail);
+        mixRows.appendChild(cell);
+      });
+      var rolled = state.mix.length && state.mix.every(function(m){ return typeof m.points === 'number'; });
+      var total = state.mix.reduce(function(a,m){ return a + (typeof m.points === 'number' ? m.points : 0); }, 0);
+      var footer = document.createElement('div');
+      footer.className='mix-total';
+      footer.style.gridColumn = '1 / -1';
+      footer.textContent = 'Total starting points: ' + (rolled ? total : 'Null') + ' · overall cap 100 · growth 4 points per level';
+      mixRows.appendChild(footer);
+    }
+    var jobBtns = JOBS.map(function(label){
+      var b = makePill(label);
+      b.addEventListener('click', function(){
+        if (state.mode === 'single') { state.customJob = label; jobInput.value = label; publishMix(); fire(jobInput); syncJobs(); updateBornLine(); return; }
+        if (locked()) return;
+        var at = -1; state.mix.forEach(function(m,i){ if (m.label===label) at=i; });
+        if (at >= 0) { if (state.mix.length > 1) state.mix.splice(at,1); else return; }
+        else if (state.mix.length < MAX_MIX) state.mix.push({label:label, points:null, dice:null});
+        else return;
+        clearPoints();
+        writeMix();
+      });
+      jobBox.appendChild(b); return {label:label, btn:b};
+    });
+    function syncJobs(){
+      jobBtns.forEach(function(x){
+        var on = state.mode==='mix'
+          ? state.mix.some(function(m){ return m.label===x.label; })
+          : jobInput.value.trim() === x.label;
+        paint(x.btn, on);
+        x.btn.disabled = state.mode==='mix' && (locked() || (!on && state.mix.length>=MAX_MIX));
+      });
+    }
+    jobInput.addEventListener('input', function(){
+      if (!state.writing) state.customJob = jobInput.value.trim();
+      if (state.mode==='single') syncJobs();
+      publishMix(); updateBornLine();
+    });
+    var modeSingle = document.getElementById('class-mode-single');
+    var modeMix = document.getElementById('class-mode-mix');
+    function setMode(mode){
+      if (mode === 'mix') {
+        var cur = jobInput.value.trim();
+        if (isMixText(cur)) {
+          var parsed = parseMixText(cur);
+          if (parsed.length) state.mix = parsed;
+          state.customJob = 'Custom mix';
+        } else if (cur) state.customJob = cur;
+      }
+      state.mode = mode; paint(modeSingle, mode==='single'); paint(modeMix, mode==='mix');
+      updateRollBtn();
+      if (mode==='mix') writeMix();
+      else {
+        if (jobInput.value.trim() === 'Custom mix' && state.mix.length) {
+          var biggest = state.mix.slice().sort(function(a,b){ return (b.points||0)-(a.points||0); })[0];
+          state.customJob = biggest.label; jobInput.value = biggest.label; fire(jobInput);
+        }
+        publishMix(); renderMixRows(); syncJobs(); updateBornLine();
+      }
+    }
+    modeSingle.addEventListener('click', function(){ setMode('single'); });
+    modeMix.addEventListener('click', function(){ setMode('mix'); });
+    // Born-into + leaving routes, small line only.
+    var bornBtn = document.getElementById('class-born-toggle');
+    var routeBox = document.getElementById('class-route-pills');
+    var routeBtns = ROUTES.map(function(label){
+      var b = makePill(label);
+      b.addEventListener('click', function(){ state.route = label; routeBtns.forEach(function(x){ paint(x.btn, x.label===label); }); updateBornLine(); });
+      routeBox.appendChild(b); return {label:label, btn:b};
+    });
+    bornBtn.addEventListener('click', function(){
+      state.born = !state.born; paint(bornBtn, state.born);
+      routeBox.hidden = state.born; if (state.born) state.route = null;
+      updateBornLine();
+    });
+    function migrateStanding(rec){
+      var standing = String((rec && rec.classSociety) || classInput.value || '').trim();
+      if (/^(clergy\s*&\s*monks|clergy|monks)$/i.test(standing)) {
+        classInput.dataset.legacyStanding = standing;
+        classInput.value = 'Working class'; fire(classInput);
+        var job = jobLabel((rec && rec.job) || jobInput.value);
+        if (!job || job === 'Wayfarer') { jobInput.value = 'Cleric / Clergy'; state.customJob = 'Cleric / Clergy'; fire(jobInput); }
+      }
+    }
+    function restore(rec){
+      if (!rec) return;
+      if (rec.classSociety) classInput.value=rec.classSociety;
+      migrateStanding(rec); syncStatus();
+      var saved = Array.isArray(rec.jobMix) ? rec.jobMix.filter(function(m){
+        return m && JOBS.indexOf(jobLabel(m.label)) >= 0;
+      }).slice(0, MAX_MIX) : [];
+      if (!saved.length && isMixText(rec.job)) saved = parseMixText(rec.job);
+      var migratedOldMix = false;
+      if (saved.length) {
+        state.mix = saved.map(function(m){
+          var hasPoints = typeof m.points === 'number' && isFinite(m.points);
+          if (!hasPoints && (typeof m.share === 'number' || typeof m.die === 'number')) migratedOldMix = true;
+          var dice = Array.isArray(m.dice) && m.dice.length === 3 && m.dice.every(function(d){ return d>=1 && d<=6; }) ? m.dice.slice() : null;
+          return {
+            label:jobLabel(m.label),
+            points:hasPoints ? Math.max(0, Math.min(MAX_POINTS, Math.round(m.points))) : null,
+            dice:dice
+          };
+        });
+        state.mode = (rec.jobMixMode === 'mix' || saved.length > 1) ? 'mix' : 'single';
+      }
+      state.customJob = isMixText(rec.job) ? 'Custom mix' : String(rec.job || '').trim();
+      if (state.customJob) jobInput.value = state.customJob;
+      state.doOvers = (typeof rec.jobMixDoOvers === 'number') ? Math.max(0, Math.min(3, rec.jobMixDoOvers)) : 3;
+      state.hasRolled = !!rec.jobMixRolled || state.doOvers < 3;
+      if (migratedOldMix && !state.mix.some(function(m){ return typeof m.points === 'number'; })) {
+        // Percent-era saves have no points to lock; give the new roll.
+        state.doOvers = 3;
+        state.hasRolled = false;
+      }
+      state.born = rec.bornInto !== false;
+      state.route = state.born ? null : (rec.leavingRoute || null);
+      paint(modeSingle, state.mode==='single'); paint(modeMix, state.mode==='mix');
+      paint(bornBtn, state.born);
+      routeBox.hidden = state.born;
+      routeBtns.forEach(function(x){ paint(x.btn, x.label===state.route); });
+      updateRollBtn(); publishMix(); renderMixRows(); syncJobs();
+    }
+    function resetMixer(){
+      state.mode = 'single';
+      state.mix = [{label:'Guild artisan',points:null,dice:null},{label:'Rogue',points:null,dice:null}];
+      state.customJob = ''; state.doOvers = 3; state.hasRolled = false; state.born = true; state.route = null;
+      paint(modeSingle, true); paint(modeMix, false); paint(bornBtn, true);
+      routeBox.hidden = true;
+      routeBtns.forEach(function(x){ paint(x.btn, false); });
+      updateRollBtn(); publishMix(); renderMixRows(); syncJobs(); updateBornLine();
+    }
+    migrateStanding(null);
+    try { var _e=JSON.parse(localStorage.getItem('alice-character-edit')||'null'); if(_e) restore(_e); } catch (e) {}
+    updateRollBtn(); syncStatus(); syncJobs(); updateBornLine();
+    window.__aliceClassMixer = { state: state, clearPoints: clearPoints, roll3d6: roll3d6, locked: locked, mixText: mixText, snapshot: snapshot, restore: restore, rollMix: rollMix, MAX_MIX: MAX_MIX, MAX_POINTS: MAX_POINTS, OVERALL_CAP: OVERALL_CAP, GROWTH_PER_LEVEL: GROWTH_PER_LEVEL };
+  })();
+  </script>
+
+
+<script>
+(function(){
+ var ALIGN=['Lawful Good','Neutral Good','Chaotic Good','Lawful Neutral','True Neutral','Chaotic Neutral','Lawful Evil','Neutral Evil','Chaotic Evil'];
+ var SUBS=['Battle Master','Arcane Trickster','Life Domain','Oath of Devotion','Circle of the Moon','College of Lore','Way of the Open Hand','Hunter','Assassin','Evocation','Draconic Bloodline','Fiend Pact','Berserker','Swashbuckler','War Domain'];
+ var SPECIES=['Human','Elf','Dwarf','Halfling','Gnome','Tiefling','Dragonborn','Half-orc','Aasimar'];
+ var state={species:'',alignment:'',subclasses:[],characterRole:'npc'};
+ 
+ function paint(b,on){b.classList.toggle('is-on',!!on);b.setAttribute('aria-pressed',on?'true':'false');}
+ function pill(label){var b=document.createElement('button');b.type='button';b.className='id-pill';var sp=document.createElement('span');sp.textContent=label;b.appendChild(sp);paint(b,false);return b;}
+ var abox=document.getElementById('char-alignment-pills'),sbox=document.getElementById('char-subclass-pills'),count=document.getElementById('char-subclass-count'),spbox=document.getElementById('char-species-pills'),spinput=document.getElementById('charSpecies'),rolebox=document.getElementById('char-role-pills'),rolenote=document.getElementById('char-role-note');
+ if(!abox||!sbox||!spbox||!spinput)return;
+ var rolebtns=[];
+ var spbtns=SPECIES.map(function(l){var b=pill(l);b.addEventListener('click',function(){state.species=(state.species===l?'':l);spinput.value=state.species;sync();});spbox.appendChild(b);return{label:l,btn:b};});
+ spinput.addEventListener('input',function(){state.species=spinput.value.trim();sync();});
+ var abtns=ALIGN.map(function(l){var b=pill(l);b.addEventListener('click',function(){state.alignment=(state.alignment===l?'':l);sync();});abox.appendChild(b);return{label:l,btn:b};});
+ var sbtns=SUBS.map(function(l){var b=pill(l);b.addEventListener('click',function(){var i=state.subclasses.indexOf(l);if(i>=0)state.subclasses.splice(i,1);else if(state.subclasses.length<3)state.subclasses.push(l);sync();});sbox.appendChild(b);return{label:l,btn:b};});
+ function sync(){spbtns.forEach(function(x){paint(x.btn,state.species===x.label)});abtns.forEach(function(x){paint(x.btn,state.alignment===x.label)});sbtns.forEach(function(x){var on=state.subclasses.indexOf(x.label)>=0;paint(x.btn,on);x.btn.disabled=!on&&state.subclasses.length>=3;x.btn.style.opacity=x.btn.disabled?'0.45':'';});if(count)count.textContent=state.subclasses.length+' / 3 selected';}
+ function restore(rec){if(!rec)return;state.characterRole=rec.characterRole==='main'?'main':(rec.characterRole==='love-interest'?'love-interest':'npc');state.species=rec.species||'';spinput.value=state.species;state.alignment=rec.alignment||'';state.subclasses=Array.isArray(rec.subclasses)?rec.subclasses.slice(0,3):[];sync();}
+ window.__aliceIdentityExtras={snapshot:function(){return{species:state.species,alignment:state.alignment,subclasses:state.subclasses.slice(),characterRole:state.characterRole,level:1};},restore:restore,state:state};
+ try{var _e2=JSON.parse(localStorage.getItem('alice-character-edit')||'null');if(_e2)restore(_e2);}catch(e){}
+ sync();
+})();
+</script>
+<script src="alice-save-sync.js"></script>
+
+<script>
+/* LIVE FIGURE (2026-12-18): the generic full-body figure
+   follows the Tailor Filter sliders as they move — height, build
+   (fat/muscle), bust, waist, hips, shoulders, sleeve, neck, inseam
+   and thigh morph the silhouette. Attributes stay roll-only; this
+   script never touches them. */
+(function () {
+  var host = document.getElementById('pvSwatch') || document.getElementById('char-preview-icon');
+  if (!host) return;
+  var img = document.getElementById('pvImg') || document.getElementById('char-preview-img');
+  var status = document.getElementById('pvGenStatus') || document.getElementById('char-preview-status');
+  var hint = document.getElementById('pvEmptyHint') || document.getElementById('char-preview-text');
+  function el(ids) { for (var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if (e) return e; } return null; }
+  function val(ids, dflt) { var e = el(ids); var v = e ? parseFloat(e.value) : NaN; return isFinite(v) ? v : dflt; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function norm(v, lo, hi) { return clamp((v - lo) / (hi - lo), 0, 1); }
+  function n(v) { return Math.round(v * 10) / 10; }
+
+  function render() {
+    var heightIn = clamp(val(['heightFeet', 'height-ft'], 5) * 12 + val(['heightInches', 'height-in'], 7), 48, 84);
+    var bust = val(['bustSize', 'm-bust'], 36);
+    var bustH = norm(val(['bustHeight'], 50), 0, 100);
+    var shoulder = val(['shoulderWidth', 'm-shoulder'], 17);
+    var sleeve = val(['sleeveLength', 'm-sleeve'], 32);
+    var neck = val(['neck'], 15);
+    var waist = val(['bodyWaist', 'm-waist'], 28);
+    var hips = val(['bodyHips', 'm-hips'], 38);
+    var inseam = val(['legLength'], heightIn * 0.46);
+    var thigh = val(['thigh'], 22);
+    var fatN = norm(val(['bodyFat', 'm-fat'], 20), 5, 50);
+    var musN = norm(val(['bodyMuscle', 'm-muscle'], 30), 10, 60);
+    var soft = fatN * 7, mus = musN * 5;
+
+    var cx = 100, feet = 406;
+    var H = 272 + norm(heightIn, 48, 84) * 118;           /* 272..390 tall in frame */
+    var top = feet - H;
+    var headR = clamp(H / 14.5, 17, 25);
+    var headCy = top + headR;
+    var neckY = headCy + headR * 0.92;
+    var shoulderY = top + H * 0.175;
+    var bustY = shoulderY + H * (0.105 - bustH * 0.045);  /* bust height slider lifts it */
+    var legLen = H * clamp(inseam / heightIn, 0.36, 0.56);
+    var crotchY = feet - legLen;
+    var hipY = crotchY - H * 0.055;
+    var waistY = hipY - H * 0.105;
+    var kneeY = crotchY + legLen * 0.52;
+    var ankleY = feet - 7;
+
+    var neckHalf = 4.5 + norm(neck, 12, 20) * 5 + mus * 0.35 + soft * 0.25;
+    var shoulderHalf = 23 + norm(shoulder, 12, 24) * 25 + mus * 0.9 + soft * 0.55;
+    var bustHalf = clamp(9 + bust * 0.5 + soft * 0.8 + mus * 0.35, 18, 56);
+    var waistHalf = clamp(7 + waist * 0.43 + soft * 1.05 + mus * 0.25, 14, 54);
+    var hipHalf = clamp(9 + hips * 0.46 + soft * 0.85 + mus * 0.3, 18, 58);
+    var thighHalf = clamp(6 + thigh * 0.42 + soft * 0.55 + mus * 0.65, 9, 27);
+    var calfHalf = thighHalf * (0.52 + fatN * 0.14);
+    var ankleHalf = 4.5 + fatN * 2.5 + musN * 1.2;
+    var legCx = Math.max(hipHalf * 0.52, thighHalf + 2.5);
+    var armW = 9 + fatN * 7 + musN * 8;
+    var wristY = shoulderY + H * (0.27 + norm(sleeve, 20, 40) * 0.21);
+    var elbowY = shoulderY + (wristY - shoulderY) * 0.52;
+    var elbowX = shoulderHalf + 9 + fatN * 4 + musN * 3;
+    var wristX = shoulderHalf + 13 + fatN * 5;
+
+    /* ---- Finished figure (2026-12-18): a finished-drawing
+       adult mannequin — refined anatomy, painterly shading derived
+       from the picked skin/hair colours, cross-hatching, detailed
+       face, hair, hands and feet. Every coordinate still derives
+       from the Tailor sliders above, so proportions morph live.
+       Muscle definition follows the muscle slider, softness follows
+       the fat slider. Anatomical reference, smooth mannequin. ---- */
+    function pickedBg(rowId, group) {
+      var e = null;
+      var row = document.getElementById(rowId);
+      if (row) e = row.querySelector('.is-picked');
+      if (!e) {
+        var all = document.querySelectorAll('[data-swatch-group="' + group + '"]');
+        for (var i = 0; i < all.length; i++) {
+          if (/border-muted-gold/.test(all[i].className) && !/border-forest/.test(all[i].className)) { e = all[i]; break; }
+        }
+      }
+      if (!e) return '';
+      return e.style.backgroundColor || e.style.background || '';
+    }
+    function hairLenText() {
+      var row = document.getElementById('hairLenRow');
+      var e = row ? row.querySelector('.is-picked') : null;
+      if (!e) e = document.querySelector('.hair-pill.bg-forest-active');
+      return e ? (e.textContent || '').trim() : 'Shoulder length';
+    }
+    /* colour helpers: shading is mixed from the picked colours */
+    function parseC(c, dflt) {
+      if (!c) return dflt;
+      c = String(c).trim();
+      var m = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      if (m) {
+        var h = m[1];
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      m = c.match(/rgba?\(([^)]+)\)/);
+      if (m) { var p = m[1].split(','); return [+p[0], +p[1], +p[2]]; }
+      return dflt;
+    }
+    function rgb(a) { return 'rgb(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ')'; }
+    function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+    function rgba(a, al) { return 'rgba(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ',' + al + ')'; }
+
+    var skinA = parseC(pickedBg('skinColorRow', 'skin'), [232, 185, 138]);
+    var hairA = parseC(pickedBg('hairColorRow', 'hair'), [74, 44, 26]);
+    var eyeA = parseC(pickedBg('eyeColorRow', 'eye'), [93, 64, 55]);
+    var hairLen = hairLenText();
+    var skin = rgb(skinA);
+    var skinLight = rgb(mix(skinA, [255, 240, 218], 0.42));
+    var skinHi = rgb(mix(skinA, [255, 248, 232], 0.68));
+    var skinDark = rgb(mix(skinA, [96, 52, 30], 0.38));
+    var skinDeep = rgb(mix(skinA, [64, 34, 20], 0.58));
+    var inkA = mix(skinA, [42, 26, 18], 0.78);
+    var ink = rgba(inkA, 0.72), inkSoft = rgba(inkA, 0.42), inkFaint = rgba(inkA, 0.24);
+    var shade = rgba(mix(skinA, [96, 52, 30], 0.55), 0.30);
+    var shadeDeep = rgba(mix(skinA, [70, 38, 22], 0.65), 0.42);
+    var hi = rgba(mix(skinA, [255, 248, 232], 0.8), 0.5);
+    var blush = rgba(mix(skinA, [205, 105, 95], 0.55), 0.34);
+    var lipA = mix(skinA, [168, 74, 74], 0.62);
+    var hairC = rgb(hairA);
+    var hairDark = rgb(mix(hairA, [18, 12, 10], 0.45));
+    var hairLight = rgb(mix(hairA, [255, 232, 195], 0.34));
+    var hairHi = rgba(mix(hairA, [255, 240, 210], 0.62), 0.55);
+    var eyeC = rgb(eyeA);
+
+    var headRx = headR * 0.82, chinY = headCy + headR * 1.12;
+    var hairBottom = { 'Buzz cut': headCy - headR * 0.1, 'Pixie': chinY + 4, 'Bob': shoulderY + 12,
+      'Shoulder length': bustY + 8, 'Mid back': waistY + 8, 'Under butt': hipY + H * 0.09,
+      'Mid thigh': kneeY - H * 0.04, 'Floor length': feet - 3 }[hairLen];
+    if (hairBottom === undefined) hairBottom = bustY + 8;
+    var hairHalf = headRx + 5 + fatN * 3;
+    var bustN = norm(bust, 24, 54);
+    var musO = 0.08 + musN * 0.5;          /* muscle line opacity */
+    var softO = 0.14 + fatN * 0.5;          /* softness fold opacity */
+
+    function path(d, fill, stroke, w, extra) {
+      return '<path d="' + d + '" fill="' + (fill || 'none') + '"' +
+        (stroke ? ' stroke="' + stroke + '" stroke-width="' + (w || 1) + '" stroke-linecap="round" stroke-linejoin="round"' : '') +
+        (extra || '') + '/>';
+    }
+    /* cross-hatching along a contour segment */
+    function hatch(x1, y1, x2, y2, count, len, dx, dy, op) {
+      var s = '';
+      for (var i = 0; i < count; i++) {
+        var t = count === 1 ? 0 : i / (count - 1);
+        var x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+        var l = len * (0.65 + 0.35 * Math.sin(t * Math.PI));
+        s += 'M' + n(x) + ' ' + n(y) + ' l' + n(dx * l) + ' ' + n(dy * l) + ' ';
+      }
+      return path(s, 'none', rgba(inkA, op), 0.75);
+    }
+
+    /* ---------- arms & hands ---------- */
+    function armDetailed(side) {
+      var sx = cx + side * (shoulderHalf - 3), sy = shoulderY + 5;
+      var ex = cx + side * elbowX, wx = cx + side * wristX;
+      var uw = armW * 0.58, fw = armW * 0.44;
+      var upper = 'M' + n(sx - side * uw * 0.35) + ' ' + n(sy - 7) +
+        ' C' + n(sx + side * uw * 1.05) + ' ' + n(sy - 2) + ' ' + n(ex + side * uw * 0.95) + ' ' + n(elbowY - 16) + ' ' + n(ex + side * uw * 0.72) + ' ' + n(elbowY) +
+        ' C' + n(ex + side * uw * 0.4) + ' ' + n(elbowY + 6) + ' ' + n(ex - side * uw * 0.55) + ' ' + n(elbowY + 6) + ' ' + n(ex - side * uw * 0.8) + ' ' + n(elbowY - 5) +
+        ' C' + n(sx - side * uw * 0.95) + ' ' + n(sy + 18) + ' ' + n(sx - side * uw * 0.85) + ' ' + n(sy + 1) + ' ' + n(sx - side * uw * 0.35) + ' ' + n(sy - 7) + ' Z';
+      var fore = 'M' + n(ex - side * fw * 0.95) + ' ' + n(elbowY - 3) +
+        ' C' + n(ex + side * fw * 1.25) + ' ' + n(elbowY + 4) + ' ' + n(wx + side * fw * 0.95) + ' ' + n(wristY - 14) + ' ' + n(wx + side * fw * 0.72) + ' ' + n(wristY) +
+        ' L' + n(wx - side * fw * 0.72) + ' ' + n(wristY) +
+        ' C' + n(wx - side * fw * 0.95) + ' ' + n(wristY - 16) + ' ' + n(ex - side * fw * 1.1) + ' ' + n(elbowY + 9) + ' ' + n(ex - side * fw * 0.95) + ' ' + n(elbowY - 3) + ' Z';
+      var palmY = wristY + 9, palmW = fw * 0.94;
+      var s = '';
+      s += path(upper, 'url(#aliceArmGrad)', ink, 1.35);
+      s += path(fore, 'url(#aliceArmGrad)', ink, 1.35);
+      /* deltoid cap + striations */
+      s += '<ellipse cx="' + n(sx + side * uw * 0.12) + '" cy="' + n(sy + 5) + '" rx="' + n(uw * 0.92) + '" ry="' + n(uw * 1.22) + '" fill="' + skin + '" fill-opacity=".55" stroke="' + inkFaint + '" stroke-width="0.9"/>';
+      for (var ds = 0; ds < 3; ds++) {
+        s += path('M' + n(sx + side * uw * (0.15 + ds * 0.3)) + ' ' + n(sy - 4) +
+          ' Q' + n(sx + side * uw * (0.35 + ds * 0.3)) + ' ' + n(sy + uw * 0.8) + ' ' + n(sx + side * uw * (0.2 + ds * 0.26)) + ' ' + n(sy + uw * 1.7),
+          'none', rgba(inkA, musO * 0.55), 0.85);
+      }
+      /* bicep / tricep separation, soft under-arm shading */
+      s += path('M' + n(sx + side * uw * 0.5) + ' ' + n(sy + uw * 1.5) +
+        ' Q' + n((sx + ex) / 2 + side * uw * 0.62) + ' ' + n((sy + elbowY) / 2) + ' ' + n(ex + side * uw * 0.42) + ' ' + n(elbowY - 5),
+        'none', shadeDeep, uw * 0.62);
+      s += path('M' + n(sx - side * uw * 0.45) + ' ' + n(sy + 10) +
+        ' Q' + n((sx + ex) / 2 - side * uw * 0.5) + ' ' + n((sy + elbowY) / 2) + ' ' + n(ex - side * uw * 0.4) + ' ' + n(elbowY - 6),
+        'none', hi, uw * 0.42);
+      s += hatch(ex + side * uw * 0.55, elbowY - 22, ex + side * uw * 0.42, elbowY - 4, 5, 5, -side * 0.8, 0.55, 0.2);
+      /* elbow: joint, crease, point */
+      s += '<ellipse cx="' + n(ex) + '" cy="' + n(elbowY) + '" rx="' + n(uw * 0.48) + '" ry="' + n(uw * 0.52) + '" fill="' + skin + '" fill-opacity=".5" stroke="' + inkFaint + '" stroke-width="0.9"/>';
+      s += path('M' + n(ex - uw * 0.42) + ' ' + n(elbowY + 1) + ' Q' + n(ex) + ' ' + n(elbowY + uw * 0.5) + ' ' + n(ex + uw * 0.42) + ' ' + n(elbowY + 1), 'none', inkSoft, 1);
+      s += path('M' + n(ex - uw * 0.3) + ' ' + n(elbowY - 3) + ' Q' + n(ex) + ' ' + n(elbowY + 1) + ' ' + n(ex + uw * 0.3) + ' ' + n(elbowY - 3), 'none', inkFaint, 0.9);
+      /* forearm muscle belly + wrist tendons */
+      s += path('M' + n(ex + side * fw * 0.45) + ' ' + n(elbowY + 6) +
+        ' Q' + n((ex + wx) / 2 + side * fw * 0.62) + ' ' + n((elbowY + wristY) / 2) + ' ' + n(wx + side * fw * 0.4) + ' ' + n(wristY - 4),
+        'none', shade, fw * 0.78);
+      s += path('M' + n(ex - side * fw * 0.3) + ' ' + n(elbowY + 8) +
+        ' Q' + n((ex + wx) / 2 - side * fw * 0.34) + ' ' + n((elbowY + wristY) / 2) + ' ' + n(wx - side * fw * 0.3) + ' ' + n(wristY - 3),
+        'none', hi, fw * 0.4);
+      for (var td = -1; td <= 1; td++) {
+        s += path('M' + n(wx + td * fw * 0.34) + ' ' + n(wristY - 9) + ' L' + n(wx + td * fw * 0.3) + ' ' + n(wristY + 1), 'none', inkFaint, 0.85);
+      }
+      /* hand: palm, tapered fingers with nails + knuckles, thumb */
+      var hand = 'M' + n(wx - palmW) + ' ' + n(wristY - 1) + ' L' + n(wx + palmW) + ' ' + n(wristY - 1) +
+        ' C' + n(wx + palmW * 1.08) + ' ' + n(palmY + 3) + ' ' + n(wx + palmW * 0.82) + ' ' + n(palmY + 8) + ' ' + n(wx) + ' ' + n(palmY + 8.5) +
+        ' C' + n(wx - palmW * 0.82) + ' ' + n(palmY + 8) + ' ' + n(wx - palmW * 1.08) + ' ' + n(palmY + 3) + ' ' + n(wx - palmW) + ' ' + n(wristY - 1) + ' Z';
+      s += path(hand, 'url(#aliceSkinRad)', ink, 1.25);
+      s += path('M' + n(wx - palmW * 0.55) + ' ' + n(palmY + 1) + ' Q' + n(wx) + ' ' + n(palmY + 4.5) + ' ' + n(wx + palmW * 0.55) + ' ' + n(palmY + 1), 'none', inkFaint, 0.9);
+      s += path('M' + n(wx - side * palmW * 0.6) + ' ' + n(wristY + 3) + ' Q' + n(wx - side * palmW * 0.25) + ' ' + n(palmY + 4) + ' ' + n(wx - side * palmW * 0.1) + ' ' + n(palmY + 7.5), 'none', inkFaint, 0.9);
+      var fingerLens = [8.5, 10, 9.2, 7];
+      for (var f = 0; f < 4; f++) {
+        var fx = wx + (f - 1.5) * palmW * 0.54;
+        var fl = fingerLens[f], fw2 = palmW * 0.27;
+        var tipX = fx + side * (f - 1.5) * 0.85, tipY = palmY + 7 + fl;
+        s += path('M' + n(fx - fw2) + ' ' + n(palmY + 6) +
+          ' C' + n(fx - fw2) + ' ' + n(palmY + 7 + fl * 0.55) + ' ' + n(tipX - fw2 * 0.85) + ' ' + n(tipY - 2.5) + ' ' + n(tipX) + ' ' + n(tipY) +
+          ' C' + n(tipX + fw2 * 0.85) + ' ' + n(tipY - 2.5) + ' ' + n(fx + fw2) + ' ' + n(palmY + 7 + fl * 0.55) + ' ' + n(fx + fw2) + ' ' + n(palmY + 6) + ' Z',
+          skin, inkSoft, 1);
+        s += path('M' + n(fx - fw2 * 0.8) + ' ' + n(palmY + 7 + fl * 0.42) + ' Q' + n(fx + side * (f - 1.5) * 0.4) + ' ' + n(palmY + 8 + fl * 0.42) + ' ' + n(fx + fw2 * 0.8) + ' ' + n(palmY + 7 + fl * 0.42), 'none', inkFaint, 0.8);
+        s += '<ellipse cx="' + n(tipX) + '" cy="' + n(tipY - 2.6) + '" rx="' + n(fw2 * 0.62) + '" ry="1.9" fill="' + rgba(mix(skinA, [255, 235, 228], 0.72), 0.9) + '" stroke="' + inkFaint + '" stroke-width="0.6"/>';
+      }
+      var thX = wx - side * palmW * 1.55, thY = palmY + 11;
+      s += path('M' + n(wx - side * palmW * 0.82) + ' ' + n(palmY - 2) +
+        ' C' + n(wx - side * palmW * 1.5) + ' ' + n(palmY + 1) + ' ' + n(thX - side * palmW * 0.2) + ' ' + n(thY - 4) + ' ' + n(thX) + ' ' + n(thY) +
+        ' C' + n(thX + side * palmW * 0.34) + ' ' + n(thY - 1) + ' ' + n(wx - side * palmW * 0.95) + ' ' + n(palmY + 5) + ' ' + n(wx - side * palmW * 0.55) + ' ' + n(palmY + 3) + ' Z',
+        skin, inkSoft, 1.05);
+      s += '<ellipse cx="' + n(thX + side * 0.6) + '" cy="' + n(thY - 2.4) + '" rx="' + n(palmW * 0.16) + '" ry="2" fill="' + rgba(mix(skinA, [255, 235, 228], 0.72), 0.9) + '" stroke="' + inkFaint + '" stroke-width="0.6"/>';
+      return s;
+    }
+
+    /* ---------- torso + legs silhouette ---------- */
+    var L = -1, R = 1;
+    function pt(side, half, y) { return n(cx + side * half) + ' ' + n(y); }
+    var lxL = cx - legCx, lxR = cx + legCx;
+    var d = 'M' + pt(L, neckHalf, neckY) +
+      ' C' + pt(L, shoulderHalf * 0.7, shoulderY - 5) + ' ' + pt(L, shoulderHalf, shoulderY + 1) + ' ' + pt(L, shoulderHalf, shoulderY + H * 0.045) +
+      ' C' + pt(L, Math.max(bustHalf, shoulderHalf * 0.88), bustY - H * 0.03) + ' ' + pt(L, bustHalf, bustY) + ' ' + pt(L, bustHalf * 0.95, bustY + H * 0.038) +
+      ' C' + pt(L, waistHalf * 1.14, waistY - H * 0.036) + ' ' + pt(L, waistHalf, waistY) + ' ' + pt(L, waistHalf * 1.1, waistY + H * 0.04) +
+      ' C' + pt(L, hipHalf, hipY - H * 0.03) + ' ' + pt(L, hipHalf, hipY + H * 0.02) + ' ' + pt(L, legCx + thighHalf, crotchY + H * 0.02) +
+      ' C' + n(lxL - thighHalf) + ' ' + n(kneeY - H * 0.05) + ' ' + n(lxL - calfHalf) + ' ' + n(kneeY + H * 0.032) + ' ' + n(lxL - ankleHalf) + ' ' + n(ankleY) +
+      ' C' + n(lxL - ankleHalf - 5) + ' ' + n(ankleY + 2) + ' ' + n(lxL - ankleHalf - 7.5) + ' ' + n(feet - 2.5) + ' ' + n(lxL - ankleHalf - 6.5) + ' ' + n(feet) +
+      ' L' + n(lxL + ankleHalf + 3.5) + ' ' + n(feet) +
+      ' C' + n(lxL + ankleHalf + 1) + ' ' + n(feet - 3) + ' ' + n(lxL + calfHalf * 0.82) + ' ' + n(kneeY + H * 0.06) + ' ' + n(lxL + thighHalf * 0.84) + ' ' + n(kneeY - H * 0.04) +
+      ' C' + n(lxL + thighHalf * 0.8) + ' ' + n(crotchY + H * 0.05) + ' ' + n(lxL + thighHalf * 0.76) + ' ' + n(crotchY + H * 0.025) + ' ' + n(cx - legCx + thighHalf * 0.76) + ' ' + n(crotchY + H * 0.022) +
+      ' Q' + n(cx) + ' ' + n(crotchY - H * 0.014) + ' ' + n(cx + legCx - thighHalf * 0.76) + ' ' + n(crotchY + H * 0.022) +
+      ' C' + n(lxR - thighHalf * 0.76) + ' ' + n(crotchY + H * 0.025) + ' ' + n(lxR - thighHalf * 0.8) + ' ' + n(crotchY + H * 0.05) + ' ' + n(lxR - thighHalf * 0.84) + ' ' + n(kneeY - H * 0.04) +
+      ' C' + n(lxR - calfHalf * 0.82) + ' ' + n(kneeY + H * 0.06) + ' ' + n(lxR - ankleHalf - 1) + ' ' + n(feet - 3) + ' ' + n(lxR - ankleHalf - 3.5) + ' ' + n(feet) +
+      ' L' + n(lxR + ankleHalf + 6.5) + ' ' + n(feet) +
+      ' C' + n(lxR + ankleHalf + 7.5) + ' ' + n(feet - 2.5) + ' ' + n(lxR + ankleHalf + 5) + ' ' + n(ankleY + 2) + ' ' + n(lxR + ankleHalf) + ' ' + n(ankleY) +
+      ' C' + n(lxR + calfHalf) + ' ' + n(kneeY + H * 0.032) + ' ' + n(lxR + thighHalf) + ' ' + n(kneeY - H * 0.05) + ' ' + pt(R, legCx + thighHalf, crotchY + H * 0.02) +
+      ' C' + pt(R, hipHalf, hipY + H * 0.02) + ' ' + pt(R, hipHalf, hipY - H * 0.03) + ' ' + pt(R, waistHalf * 1.1, waistY + H * 0.04) +
+      ' C' + pt(R, waistHalf, waistY) + ' ' + pt(R, waistHalf * 1.14, waistY - H * 0.036) + ' ' + pt(R, bustHalf * 0.95, bustY + H * 0.038) +
+      ' C' + pt(R, bustHalf, bustY) + ' ' + pt(R, Math.max(bustHalf, shoulderHalf * 0.88), bustY - H * 0.03) + ' ' + pt(R, shoulderHalf, shoulderY + H * 0.045) +
+      ' C' + pt(R, shoulderHalf, shoulderY + 1) + ' ' + pt(R, shoulderHalf * 0.7, shoulderY - 5) + ' ' + pt(R, neckHalf, neckY) +
+      ' Q' + n(cx) + ' ' + n(neckY + 7) + ' ' + pt(L, neckHalf, neckY) + ' Z';
+
+    /* ---------- interior shading, clipped to the body ---------- */
+    function bodyShading() {
+      var s = '<g clip-path="url(#aliceBodyClip)">';
+      /* broad soft form shadows + centre light */
+      s += '<ellipse cx="' + n(cx - bustHalf * 0.92) + '" cy="' + n((bustY + hipY) / 2) + '" rx="' + n(bustHalf * 0.5) + '" ry="' + n(H * 0.17) + '" fill="' + shade + '" filter="url(#aliceSoft)"/>';
+      s += '<ellipse cx="' + n(cx + bustHalf * 0.92) + '" cy="' + n((bustY + hipY) / 2) + '" rx="' + n(bustHalf * 0.5) + '" ry="' + n(H * 0.17) + '" fill="' + shade + '" filter="url(#aliceSoft)"/>';
+      s += '<ellipse cx="' + cx + '" cy="' + n(bustY + H * 0.02) + '" rx="' + n(bustHalf * 0.62) + '" ry="' + n(H * 0.085) + '" fill="' + hi + '" filter="url(#aliceSoft)"/>';
+      s += '<ellipse cx="' + cx + '" cy="' + n(waistY + H * 0.035) + '" rx="' + n(waistHalf * 0.58) + '" ry="' + n(H * 0.07) + '" fill="' + rgba(mix(skinA, [255, 248, 232], 0.8), 0.32) + '" filter="url(#aliceSoft)"/>';
+      /* under-bust + belly softness, scaled by fat */
+      s += '<ellipse cx="' + cx + '" cy="' + n(bustY + H * 0.055) + '" rx="' + n(bustHalf * 0.72) + '" ry="' + n(4 + fatN * 7) + '" fill="' + shadeDeep + '" filter="url(#aliceSoft)"/>';
+      s += '<ellipse cx="' + cx + '" cy="' + n(waistY + H * 0.075) + '" rx="' + n(waistHalf * (0.55 + fatN * 0.3)) + '" ry="' + n(H * (0.03 + fatN * 0.035)) + '" fill="' + shade + '" filter="url(#aliceSoft)"/>';
+      /* inner-thigh shadow */
+      s += '<ellipse cx="' + cx + '" cy="' + n((crotchY + kneeY) / 2) + '" rx="' + n(Math.max(4, legCx - thighHalf * 0.55)) + '" ry="' + n((kneeY - crotchY) * 0.52) + '" fill="' + shadeDeep + '" filter="url(#aliceSoft)"/>';
+      /* hatching along torso contours */
+      s += hatch(cx - waistHalf * 0.98, waistY - H * 0.05, cx - hipHalf * 0.94, hipY + H * 0.03, 9, 6.5, 0.85, 0.5, 0.20);
+      s += hatch(cx + waistHalf * 0.98, waistY - H * 0.05, cx + hipHalf * 0.94, hipY + H * 0.03, 9, 6.5, -0.85, 0.5, 0.20);
+      s += hatch(cx - bustHalf * 0.95, bustY - H * 0.02, cx - waistHalf * 1.02, waistY - H * 0.04, 7, 6, 0.85, 0.5, 0.16);
+      s += hatch(cx + bustHalf * 0.95, bustY - H * 0.02, cx + waistHalf * 1.02, waistY - H * 0.04, 7, 6, -0.85, 0.5, 0.16);
+      s += '</g>';
+      return s;
+    }
+
+    function sideDetail(side) {
+      var s = '';
+      var lx = cx + side * legCx;
+      /* trapezius + collarbone (double line) + shoulder point */
+      s += path('M' + n(cx + side * neckHalf * 0.72) + ' ' + n(neckY + 2) + ' Q' + n(cx + side * shoulderHalf * 0.55) + ' ' + n(shoulderY - 4) + ' ' + n(cx + side * shoulderHalf * 0.94) + ' ' + n(shoulderY + 3), 'none', inkSoft, 1.25);
+      s += path('M' + n(cx + side * 3.5) + ' ' + n(shoulderY + 8) + ' Q' + n(cx + side * shoulderHalf * 0.42) + ' ' + n(shoulderY + 3.5) + ' ' + n(cx + side * shoulderHalf * 0.74) + ' ' + n(shoulderY + 9.5), 'none', inkSoft, 1.15);
+      s += path('M' + n(cx + side * 4) + ' ' + n(shoulderY + 11.5) + ' Q' + n(cx + side * shoulderHalf * 0.4) + ' ' + n(shoulderY + 7.5) + ' ' + n(cx + side * shoulderHalf * 0.68) + ' ' + n(shoulderY + 12.5), 'none', inkFaint, 0.9);
+      /* bust mound: radial form, under-curve, highlight, cleavage shade */
+      var bw = bustHalf * 0.6, bd = 5 + bustN * 10, bcx = cx + side * bustHalf * 0.42;
+      s += '<ellipse cx="' + n(bcx) + '" cy="' + n(bustY + bd * 0.3) + '" rx="' + n(bw * 0.68) + '" ry="' + n(bd * 0.88 + 4) + '" fill="' + skinLight + '" fill-opacity=".38"/>';
+      s += path('M' + n(cx + side * 1.5) + ' ' + n(bustY + bd * 0.42) + ' Q' + n(bcx) + ' ' + n(bustY + bd + 5) + ' ' + n(cx + side * bw * 1.28) + ' ' + n(bustY - 2), 'none', inkSoft, 1.35);
+      s += path('M' + n(bcx - side * bw * 0.34) + ' ' + n(bustY - bd * 0.34) + ' Q' + n(bcx) + ' ' + n(bustY - bd * 0.62) + ' ' + n(bcx + side * bw * 0.36) + ' ' + n(bustY - bd * 0.3), 'none', hi, 3.2);
+      s += path('M' + n(cx + side * 2.2) + ' ' + n(bustY - bd * 0.5) + ' Q' + n(cx + side * 3.4) + ' ' + n(bustY + bd * 0.3) + ' ' + n(cx + side * 2) + ' ' + n(bustY + bd * 0.72), 'none', shadeDeep, 2.6);
+      /* serratus + rib arcs + oblique line (muscle) */
+      for (var rib = 0; rib < 3; rib++) {
+        var ry = bustY + H * (0.062 + rib * 0.026);
+        s += path('M' + n(cx + side * waistHalf * 0.3) + ' ' + n(ry) + ' Q' + n(cx + side * waistHalf * 0.82) + ' ' + n(ry - 3) + ' ' + n(cx + side * waistHalf * 0.99) + ' ' + n(ry + 3.5),
+          'none', rgba(inkA, musO * 0.5), 0.95);
+      }
+      s += path('M' + n(cx + side * waistHalf * 0.72) + ' ' + n(waistY - H * 0.01) + ' Q' + n(cx + side * waistHalf * 0.86) + ' ' + n(waistY + H * 0.045) + ' ' + n(cx + side * hipHalf * 0.62) + ' ' + n(hipY + H * 0.035),
+        'none', rgba(inkA, musO * 0.65), 1.15);
+      /* hip crease + inguinal line */
+      s += path('M' + n(cx + side * hipHalf * 0.2) + ' ' + n(crotchY - 1) + ' Q' + n(cx + side * hipHalf * 0.7) + ' ' + n(hipY + H * 0.038) + ' ' + n(cx + side * hipHalf * 0.95) + ' ' + n(hipY + H * 0.008), 'none', inkSoft, 1.2);
+      s += path('M' + n(cx + side * hipHalf * 0.3) + ' ' + n(crotchY + 3) + ' Q' + n(cx + side * hipHalf * 0.68) + ' ' + n(hipY + H * 0.05) + ' ' + n(cx + side * hipHalf * 0.9) + ' ' + n(hipY + H * 0.028), 'none', inkFaint, 0.9);
+      /* thigh: outer shade, quad separation, vastus teardrop, sartorius */
+      s += path('M' + n(lx + side * thighHalf * 0.58) + ' ' + n(crotchY + 9) + ' Q' + n(lx + side * thighHalf * 0.66) + ' ' + n((crotchY + kneeY) / 2) + ' ' + n(lx + side * thighHalf * 0.46) + ' ' + n(kneeY - 11), 'none', shade, thighHalf * 0.58);
+      s += path('M' + n(lx - side * thighHalf * 0.32) + ' ' + n(crotchY + 13) + ' Q' + n(lx - side * thighHalf * 0.26) + ' ' + n((crotchY + kneeY) / 2) + ' ' + n(lx - side * thighHalf * 0.32) + ' ' + n(kneeY - 13), 'none', hi, thighHalf * 0.42);
+      s += path('M' + n(lx + side * thighHalf * 0.14) + ' ' + n(crotchY + 12) + ' Q' + n(lx + side * thighHalf * 0.2) + ' ' + n((crotchY + kneeY) / 2) + ' ' + n(lx + side * thighHalf * 0.1) + ' ' + n(kneeY - 14), 'none', rgba(inkA, musO * 0.55), 1.05);
+      s += '<ellipse cx="' + n(lx - side * thighHalf * 0.4) + '" cy="' + n(kneeY - 15) + '" rx="' + n(thighHalf * 0.27) + '" ry="' + n(7 + musN * 3) + '" fill="' + skinLight + '" fill-opacity=".35" stroke="' + rgba(inkA, musO * 0.4) + '" stroke-width="0.85"/>';
+      s += path('M' + n(cx + side * hipHalf * 0.78) + ' ' + n(hipY + H * 0.03) + ' Q' + n(lx + side * thighHalf * 0.1) + ' ' + n((crotchY + kneeY) / 2) + ' ' + n(lx - side * thighHalf * 0.52) + ' ' + n(kneeY - 6), 'none', rgba(inkA, musO * 0.4), 0.95);
+      s += hatch(lx + side * thighHalf * 0.72, crotchY + 16, lx + side * thighHalf * 0.58, kneeY - 18, 8, 5.5, -side * 0.85, 0.5, 0.18);
+      /* knee: patella, highlight, side ligaments, crease below */
+      s += '<ellipse cx="' + n(lx) + '" cy="' + n(kneeY) + '" rx="' + n(thighHalf * 0.46) + '" ry="' + n(6.2 + musN * 1.6) + '" fill="' + skin + '" fill-opacity=".55" stroke="' + inkFaint + '" stroke-width="0.95"/>';
+      s += '<ellipse cx="' + n(lx - thighHalf * 0.14) + '" cy="' + n(kneeY - 2.4) + '" rx="' + n(thighHalf * 0.2) + '" ry="2.6" fill="' + hi + '"/>';
+      s += path('M' + n(lx - thighHalf * 0.36) + ' ' + n(kneeY + 2) + ' Q' + n(lx) + ' ' + n(kneeY + 7) + ' ' + n(lx + thighHalf * 0.36) + ' ' + n(kneeY + 2), 'none', inkSoft, 1);
+      s += path('M' + n(lx - side * thighHalf * 0.62) + ' ' + n(kneeY - 5) + ' Q' + n(lx - side * thighHalf * 0.7) + ' ' + n(kneeY + 2) + ' ' + n(lx - side * thighHalf * 0.58) + ' ' + n(kneeY + 9), 'none', inkFaint, 0.95);
+      s += path('M' + n(lx + side * thighHalf * 0.62) + ' ' + n(kneeY - 5) + ' Q' + n(lx + side * thighHalf * 0.7) + ' ' + n(kneeY + 2) + ' ' + n(lx + side * thighHalf * 0.58) + ' ' + n(kneeY + 9), 'none', inkFaint, 0.95);
+      /* calf: two heads, centre groove, Achilles, shin crest */
+      s += path('M' + n(lx + side * calfHalf * 0.52) + ' ' + n(kneeY + 10) + ' Q' + n(lx + side * calfHalf * 0.74) + ' ' + n((kneeY + ankleY) / 2) + ' ' + n(lx + side * ankleHalf * 0.58) + ' ' + n(ankleY - 4), 'none', shadeDeep, calfHalf * 0.62);
+      s += path('M' + n(lx - side * calfHalf * 0.42) + ' ' + n(kneeY + 11) + ' Q' + n(lx - side * calfHalf * 0.52) + ' ' + n((kneeY + ankleY) / 2 - 6) + ' ' + n(lx - side * ankleHalf * 0.5) + ' ' + n(ankleY - 6), 'none', shade, calfHalf * 0.5);
+      s += path('M' + n(lx + side * calfHalf * 0.06) + ' ' + n(kneeY + 13) + ' Q' + n(lx + side * calfHalf * 0.1) + ' ' + n((kneeY + ankleY) / 2) + ' ' + n(lx) + ' ' + n(ankleY - 7), 'none', rgba(inkA, musO * 0.55), 1.05);
+      s += path('M' + n(lx - side * calfHalf * 0.12) + ' ' + n(kneeY + 12) + ' L' + n(lx - side * ankleHalf * 0.14) + ' ' + n(ankleY - 6), 'none', hi, 3);
+      s += hatch(lx + side * calfHalf * 0.66, kneeY + 16, lx + side * ankleHalf * 0.8, ankleY - 12, 7, 5, -side * 0.85, 0.5, 0.17);
+      /* ankle bones + tendons */
+      s += '<ellipse cx="' + n(lx + side * ankleHalf * 0.82) + '" cy="' + n(ankleY - 1.5) + '" rx="2.7" ry="3.3" fill="url(#aliceSkinRad)" stroke="' + inkFaint + '" stroke-width="0.85"/>';
+      s += '<ellipse cx="' + n(lx - side * ankleHalf * 0.82) + '" cy="' + n(ankleY - 3.5) + '" rx="2.4" ry="3" fill="url(#aliceSkinRad)" stroke="' + inkFaint + '" stroke-width="0.85"/>';
+      for (var at = -1; at <= 1; at++) {
+        s += path('M' + n(lx + at * ankleHalf * 0.42) + ' ' + n(ankleY - 5) + ' Q' + n(lx + at * ankleHalf * 0.55) + ' ' + n(feet - 4) + ' ' + n(lx + at * ankleHalf * 0.72) + ' ' + n(feet - 2.2), 'none', inkFaint, 0.85);
+      }
+      /* toes across the front of the foot, big toe innermost, with nails */
+      var toeW = [3.4, 2.9, 2.6, 2.3, 1.9], toeL = [6.4, 5.7, 5.1, 4.5, 3.8];
+      for (var t = 0; t < 5; t++) {
+        var tx = lx - side * (ankleHalf + 1.2) + side * t * (ankleHalf * 0.52 + 1.55);
+        s += '<ellipse cx="' + n(tx) + '" cy="' + n(feet - toeL[t] / 2 + 0.6) + '" rx="' + n(toeW[t]) + '" ry="' + n(toeL[t] / 2) + '" fill="url(#aliceSkinRad)" stroke="' + inkSoft + '" stroke-width="0.85"/>';
+        s += '<ellipse cx="' + n(tx) + '" cy="' + n(feet - toeL[t] + 1.7) + '" rx="' + n(toeW[t] * 0.55) + '" ry="1.25" fill="' + rgba(mix(skinA, [255, 235, 228], 0.72), 0.9) + '" stroke="' + inkFaint + '" stroke-width="0.55"/>';
+      }
+      return s;
+    }
+
+    /* ---------- hair ---------- */
+    function wavyBottom(x1, x2, y, amp, waves) {
+      var s = '', step = (x2 - x1) / waves;
+      for (var i = 0; i < waves; i++) {
+        var xa = x1 + step * i, xb = xa + step;
+        s += ' Q' + n((xa + xb) / 2) + ' ' + n(y + amp * (i % 2 ? 0.35 : 1)) + ' ' + n(xb) + ' ' + n(y);
+      }
+      return s;
+    }
+    var backHair = '';
+    if (hairLen !== 'Buzz cut') {
+      var bh = 'M' + n(cx - hairHalf) + ' ' + n(headCy - headR * 0.5) +
+        ' C' + n(cx - hairHalf - 4) + ' ' + n((headCy + hairBottom) / 2) + ' ' + n(cx - hairHalf * 0.96) + ' ' + n(hairBottom - 16) + ' ' + n(cx - hairHalf * 0.82) + ' ' + n(hairBottom - 2) +
+        wavyBottom(cx - hairHalf * 0.82, cx + hairHalf * 0.82, hairBottom - 2, 7, 6) +
+        ' C' + n(cx + hairHalf * 0.96) + ' ' + n(hairBottom - 16) + ' ' + n(cx + hairHalf + 4) + ' ' + n((headCy + hairBottom) / 2) + ' ' + n(cx + hairHalf) + ' ' + n(headCy - headR * 0.5) +
+        ' C' + n(cx + hairHalf * 0.72) + ' ' + n(top - 6) + ' ' + n(cx - hairHalf * 0.72) + ' ' + n(top - 6) + ' ' + n(cx - hairHalf) + ' ' + n(headCy - headR * 0.5) + ' Z';
+      backHair = path(bh, 'url(#aliceHairGrad)', ink, 1.35);
+      /* long strand flow, dark and light, following the fall */
+      for (var hs = -6; hs <= 6; hs++) {
+        if (!hs) continue;
+        var hx = cx + hs * hairHalf * 0.14;
+        var sway = Math.sin(hs * 1.7) * 3.2;
+        backHair += path('M' + n(cx + hs * headRx * 0.13) + ' ' + n(top + 2) +
+          ' C' + n(hx + sway) + ' ' + n(headCy + headR) + ' ' + n(hx - sway) + ' ' + n((headCy + hairBottom) / 2) + ' ' + n(cx + hs * hairHalf * 0.125) + ' ' + n(hairBottom - 5),
+          'none', hs % 2 ? rgba(mix(hairA, [255, 240, 210], 0.5), 0.34) : rgba(mix(hairA, [10, 8, 8], 0.5), 0.4), hs % 2 ? 1.15 : 1.5);
+      }
+      backHair += path('M' + n(cx - hairHalf * 0.55) + ' ' + n(top + headR * 0.5) +
+        ' Q' + n(cx - hairHalf * 0.72) + ' ' + n((headCy + hairBottom) / 2) + ' ' + n(cx - hairHalf * 0.6) + ' ' + n(hairBottom - 14),
+        'none', hairHi, 4.5);
+    }
+    /* neck: throat shadow, SCM lines, notch */
+    var neckSvg = path('M' + n(cx - neckHalf) + ' ' + n(chinY - 9) + ' L' + n(cx - neckHalf * 0.94) + ' ' + n(neckY + 9) +
+      ' Q' + n(cx) + ' ' + n(neckY + 15) + ' ' + n(cx + neckHalf * 0.94) + ' ' + n(neckY + 9) + ' L' + n(cx + neckHalf) + ' ' + n(chinY - 9) +
+      ' Q' + n(cx) + ' ' + n(chinY - 2) + ' ' + n(cx - neckHalf) + ' ' + n(chinY - 9) + ' Z', 'url(#aliceSkinGrad)', inkSoft, 1.15) +
+      '<ellipse cx="' + cx + '" cy="' + n(chinY + 1) + '" rx="' + n(neckHalf * 0.85) + '" ry="' + n(headR * 0.3) + '" fill="' + shadeDeep + '" filter="url(#aliceSoft)"/>' +
+      path('M' + n(cx - neckHalf * 0.62) + ' ' + n(chinY - 4) + ' Q' + n(cx - neckHalf * 0.3) + ' ' + n(neckY + 2) + ' ' + n(cx - 3) + ' ' + n(shoulderY + 6), 'none', inkFaint, 1.05) +
+      path('M' + n(cx + neckHalf * 0.62) + ' ' + n(chinY - 4) + ' Q' + n(cx + neckHalf * 0.3) + ' ' + n(neckY + 2) + ' ' + n(cx + 3) + ' ' + n(shoulderY + 6), 'none', inkFaint, 1.05) +
+      '<ellipse cx="' + cx + '" cy="' + n(shoulderY + 6.5) + '" rx="2.6" ry="1.9" fill="' + shade + '"/>';
+
+    /* ---------- face ---------- */
+    var face = '';
+    [-1, 1].forEach(function (side) {
+      var exx = cx + side * (headRx + 0.8);
+      face += '<ellipse cx="' + n(exx) + '" cy="' + n(headCy + headR * 0.14) + '" rx="3.6" ry="5.6" fill="url(#aliceSkinRad)" stroke="' + inkSoft + '" stroke-width="1"/>';
+      face += path('M' + n(exx - side * 1.2) + ' ' + n(headCy - headR * 0.02) + ' Q' + n(exx + side * 1.8) + ' ' + n(headCy + headR * 0.14) + ' ' + n(exx - side * 0.8) + ' ' + n(headCy + headR * 0.3), 'none', inkSoft, 0.95);
+      face += path('M' + n(exx - side * 0.6) + ' ' + n(headCy + headR * 0.08) + ' Q' + n(exx + side * 0.9) + ' ' + n(headCy + headR * 0.16) + ' ' + n(exx - side * 0.4) + ' ' + n(headCy + headR * 0.24), 'none', inkFaint, 0.85);
+    });
+    face += path('M' + n(cx) + ' ' + n(top + 2) +
+      ' C' + n(cx + headRx) + ' ' + n(top + 3) + ' ' + n(cx + headRx * 1.03) + ' ' + n(headCy + headR * 0.22) + ' ' + n(cx + headRx * 0.9) + ' ' + n(headCy + headR * 0.6) +
+      ' C' + n(cx + headRx * 0.68) + ' ' + n(chinY - headR * 0.17) + ' ' + n(cx + headRx * 0.36) + ' ' + n(chinY) + ' ' + n(cx) + ' ' + n(chinY) +
+      ' C' + n(cx - headRx * 0.36) + ' ' + n(chinY) + ' ' + n(cx - headRx * 0.68) + ' ' + n(chinY - headR * 0.17) + ' ' + n(cx - headRx * 0.9) + ' ' + n(headCy + headR * 0.6) +
+      ' C' + n(cx - headRx * 1.03) + ' ' + n(headCy + headR * 0.22) + ' ' + n(cx - headRx) + ' ' + n(top + 3) + ' ' + n(cx) + ' ' + n(top + 2) + ' Z',
+      'url(#aliceSkinRad)', ink, 1.45);
+    /* temple + jaw shading, cheekbone light, blush */
+    [-1, 1].forEach(function (side) {
+      face += '<ellipse cx="' + n(cx + side * headRx * 0.78) + '" cy="' + n(headCy - headR * 0.28) + '" rx="' + n(headRx * 0.26) + '" ry="' + n(headR * 0.34) + '" fill="' + shade + '" filter="url(#aliceSoft)"/>';
+      face += '<ellipse cx="' + n(cx + side * headRx * 0.56) + '" cy="' + n(headCy + headR * 0.44) + '" rx="' + n(headRx * 0.34) + '" ry="' + n(headR * 0.22) + '" fill="' + blush + '" filter="url(#aliceSoft)"/>';
+      face += path('M' + n(cx + side * headRx * 0.3) + ' ' + n(headCy + headR * 0.3) + ' Q' + n(cx + side * headRx * 0.62) + ' ' + n(headCy + headR * 0.26) + ' ' + n(cx + side * headRx * 0.84) + ' ' + n(headCy + headR * 0.38), 'none', hi, 2.6);
+      face += path('M' + n(cx + side * headRx * 0.82) + ' ' + n(headCy + headR * 0.52) + ' Q' + n(cx + side * headRx * 0.6) + ' ' + n(chinY - headR * 0.14) + ' ' + n(cx + side * headRx * 0.3) + ' ' + n(chinY - headR * 0.05), 'none', inkFaint, 1);
+    });
+    face += '<ellipse cx="' + cx + '" cy="' + n(top + headR * 0.52) + '" rx="' + n(headRx * 0.52) + '" ry="' + n(headR * 0.3) + '" fill="' + rgba(mix(skinA, [255, 248, 232], 0.8), 0.36) + '" filter="url(#aliceSoft)"/>';
+    function eye(side) {
+      var ex = cx + side * headRx * 0.42, ey = headCy + headR * 0.04, ew = headRx * 0.3;
+      var s = '';
+      /* socket shadow + lid crease */
+      s += '<ellipse cx="' + n(ex) + '" cy="' + n(ey - ew * 0.28) + '" rx="' + n(ew * 1.12) + '" ry="' + n(ew * 0.72) + '" fill="' + shade + '" filter="url(#aliceSoft)"/>';
+      s += path('M' + n(ex - ew * 0.92) + ' ' + n(ey - ew * 0.52) + ' Q' + n(ex) + ' ' + n(ey - ew * 1.02) + ' ' + n(ex + ew * 0.92) + ' ' + n(ey - ew * 0.52), 'none', inkSoft, 1);
+      /* eye white, iris with radial detail, pupil, highlights */
+      s += path('M' + n(ex - ew) + ' ' + n(ey) + ' Q' + n(ex) + ' ' + n(ey - ew * 0.78) + ' ' + n(ex + ew) + ' ' + n(ey) +
+        ' Q' + n(ex) + ' ' + n(ey + ew * 0.58) + ' ' + n(ex - ew) + ' ' + n(ey) + ' Z', '#fff8ee', ink, 1.1);
+      s += '<circle cx="' + n(ex) + '" cy="' + n(ey) + '" r="' + n(ew * 0.47) + '" fill="url(#aliceEyeGrad)"/>';
+      for (var ir = 0; ir < 8; ir++) {
+        var ang = ir * Math.PI / 4;
+        s += path('M' + n(ex + Math.cos(ang) * ew * 0.2) + ' ' + n(ey + Math.sin(ang) * ew * 0.2) +
+          ' L' + n(ex + Math.cos(ang) * ew * 0.44) + ' ' + n(ey + Math.sin(ang) * ew * 0.44),
+          'none', rgba(mix(eyeA, [255, 240, 210], 0.55), 0.65), 0.7);
+      }
+      s += '<circle cx="' + n(ex) + '" cy="' + n(ey) + '" r="' + n(ew * 0.47) + '" fill="none" stroke="' + rgba(mix(eyeA, [10, 8, 8], 0.6), 0.8) + '" stroke-width="0.9"/>';
+      s += '<circle cx="' + n(ex) + '" cy="' + n(ey) + '" r="' + n(ew * 0.21) + '" fill="#17100c"/>';
+      s += '<circle cx="' + n(ex + ew * 0.17) + '" cy="' + n(ey - ew * 0.2) + '" r="' + n(ew * 0.12) + '" fill="#ffffff"/>';
+      s += '<circle cx="' + n(ex - ew * 0.14) + '" cy="' + n(ey + ew * 0.16) + '" r="' + n(ew * 0.06) + '" fill="rgba(255,255,255,.75)"/>';
+      /* upper lash line + lashes, lower lid */
+      s += path('M' + n(ex - ew * 1.02) + ' ' + n(ey + ew * 0.04) + ' Q' + n(ex) + ' ' + n(ey - ew * 0.92) + ' ' + n(ex + ew * 1.06) + ' ' + n(ey - ew * 0.06), 'none', ink, 1.9);
+      for (var la = 0; la < 4; la++) {
+        var lx2 = ex + side * ew * (0.35 + la * 0.22);
+        s += path('M' + n(lx2) + ' ' + n(ey - ew * (0.62 - la * 0.13)) + ' l' + n(side * ew * 0.16) + ' ' + n(-ew * 0.2), 'none', ink, 0.9);
+      }
+      s += path('M' + n(ex - ew * 0.82) + ' ' + n(ey + ew * 0.34) + ' Q' + n(ex) + ' ' + n(ey + ew * 0.66) + ' ' + n(ex + ew * 0.82) + ' ' + n(ey + ew * 0.34), 'none', inkFaint, 0.9);
+      /* tapered filled brow with hair strokes */
+      var by = ey - ew * 1.55;
+      s += path('M' + n(ex - ew * 1.08) + ' ' + n(by + ew * 0.22) +
+        ' Q' + n(ex - ew * 0.2) + ' ' + n(by - ew * 0.34) + ' ' + n(ex + ew * 1.12) + ' ' + n(by - ew * 0.02) +
+        ' Q' + n(ex + ew * 0.2) + ' ' + n(by + ew * 0.3) + ' ' + n(ex - ew * 1.08) + ' ' + n(by + ew * 0.22) + ' Z', hairDark);
+      for (var bs = 0; bs < 5; bs++) {
+        var bx = ex - ew * 0.85 + bs * ew * 0.42;
+        s += path('M' + n(bx) + ' ' + n(by + ew * 0.16) + ' l' + n(side * ew * 0.2) + ' ' + n(-ew * 0.3), 'none', rgba(mix(hairA, [255, 240, 210], 0.4), 0.5), 0.75);
+      }
+      return s;
+    }
+    var noseY = headCy + headR * 0.5, lipY = headCy + headR * 0.76;
+    var noseLips =
+      path('M' + n(cx - headRx * 0.1) + ' ' + n(headCy + headR * 0.12) + ' Q' + n(cx - headRx * 0.15) + ' ' + n(headCy + headR * 0.36) + ' ' + n(cx - headRx * 0.2) + ' ' + n(noseY - 1), 'none', inkFaint, 1.05) +
+      path('M' + n(cx + headRx * 0.13) + ' ' + n(headCy + headR * 0.14) + ' Q' + n(cx + headRx * 0.19) + ' ' + n(headCy + headR * 0.36) + ' ' + n(cx + headRx * 0.22) + ' ' + n(noseY - 1), 'none', inkSoft, 1.15) +
+      '<ellipse cx="' + n(cx + headRx * 0.03) + '" cy="' + n(noseY - headR * 0.05) + '" rx="' + n(headRx * 0.15) + '" ry="' + n(headR * 0.09) + '" fill="' + hi + '" filter="url(#aliceSoft)"/>' +
+      path('M' + n(cx - headRx * 0.24) + ' ' + n(noseY) + ' Q' + n(cx - headRx * 0.12) + ' ' + n(noseY + headR * 0.09) + ' ' + n(cx) + ' ' + n(noseY + headR * 0.07) +
+        ' Q' + n(cx + headRx * 0.12) + ' ' + n(noseY + headR * 0.09) + ' ' + n(cx + headRx * 0.24) + ' ' + n(noseY), 'none', inkSoft, 1.2) +
+      '<ellipse cx="' + n(cx - headRx * 0.13) + '" cy="' + n(noseY + headR * 0.015) + '" rx="' + n(headRx * 0.055) + '" ry="' + n(headR * 0.032) + '" fill="' + rgba(inkA, 0.55) + '"/>' +
+      '<ellipse cx="' + n(cx + headRx * 0.15) + '" cy="' + n(noseY + headR * 0.015) + '" rx="' + n(headRx * 0.055) + '" ry="' + n(headR * 0.032) + '" fill="' + rgba(inkA, 0.55) + '"/>' +
+      path('M' + n(cx - headRx * 0.05) + ' ' + n(noseY + headR * 0.1) + ' L' + n(cx - headRx * 0.06) + ' ' + n(lipY - headR * 0.09), 'none', inkFaint, 0.9) +
+      path('M' + n(cx + headRx * 0.06) + ' ' + n(noseY + headR * 0.1) + ' L' + n(cx + headRx * 0.07) + ' ' + n(lipY - headR * 0.09), 'none', inkFaint, 0.9) +
+      /* lips: upper + lower, centre line, highlight, chin shadow */
+      path('M' + n(cx - headRx * 0.32) + ' ' + n(lipY) + ' Q' + n(cx - headRx * 0.15) + ' ' + n(lipY - headR * 0.11) + ' ' + n(cx) + ' ' + n(lipY - headR * 0.045) +
+        ' Q' + n(cx + headRx * 0.15) + ' ' + n(lipY - headR * 0.11) + ' ' + n(cx + headRx * 0.32) + ' ' + n(lipY) +
+        ' Q' + n(cx) + ' ' + n(lipY + headR * 0.055) + ' ' + n(cx - headRx * 0.32) + ' ' + n(lipY) + ' Z', rgb(mix(lipA, [70, 30, 34], 0.18)), inkSoft, 0.8) +
+      path('M' + n(cx - headRx * 0.3) + ' ' + n(lipY + headR * 0.01) + ' Q' + n(cx) + ' ' + n(lipY + headR * 0.2) + ' ' + n(cx + headRx * 0.3) + ' ' + n(lipY + headR * 0.01) +
+        ' Q' + n(cx) + ' ' + n(lipY + headR * 0.07) + ' ' + n(cx - headRx * 0.3) + ' ' + n(lipY + headR * 0.01) + ' Z', 'url(#aliceLipGrad)', inkSoft, 0.8) +
+      '<ellipse cx="' + n(cx - headRx * 0.06) + '" cy="' + n(lipY + headR * 0.09) + '" rx="' + n(headRx * 0.13) + '" ry="' + n(headR * 0.035) + '" fill="rgba(255,235,228,.55)"/>' +
+      '<ellipse cx="' + cx + '" cy="' + n(lipY + headR * 0.24) + '" rx="' + n(headRx * 0.2) + '" ry="' + n(headR * 0.05) + '" fill="' + shade + '" filter="url(#aliceSoft)"/>';
+
+    /* front hair: cap, hairline, side locks, strands, sheen */
+    var lockBottom = Math.min(hairBottom, bustY + 16);
+    var frontHair = '';
+    if (hairLen === 'Buzz cut') {
+      frontHair = path('M' + n(cx - headRx * 1.02) + ' ' + n(headCy - headR * 0.16) +
+        ' C' + n(cx - headRx) + ' ' + n(top - 2.5) + ' ' + n(cx + headRx) + ' ' + n(top - 2.5) + ' ' + n(cx + headRx * 1.02) + ' ' + n(headCy - headR * 0.16) +
+        ' C' + n(cx + headRx * 0.55) + ' ' + n(headCy - headR * 0.54) + ' ' + n(cx - headRx * 0.55) + ' ' + n(headCy - headR * 0.54) + ' ' + n(cx - headRx * 1.02) + ' ' + n(headCy - headR * 0.16) + ' Z',
+        'url(#aliceHairGrad)', null, 0, ' opacity=".92"');
+      for (var bz = -4; bz <= 4; bz++) {
+        frontHair += path('M' + n(cx + bz * headRx * 0.2) + ' ' + n(top + headR * 0.16) + ' Q' + n(cx + bz * headRx * 0.24) + ' ' + n(top + headR * 0.4) + ' ' + n(cx + bz * headRx * 0.22) + ' ' + n(headCy - headR * 0.3),
+          'none', rgba(mix(hairA, [255, 240, 210], 0.45), 0.4), 1);
+      }
+    } else {
+      var fh = 'M' + n(cx - hairHalf) + ' ' + n(lockBottom - 2) +
+        ' C' + n(cx - hairHalf - 2.5) + ' ' + n(headCy) + ' ' + n(cx - headRx * 1.08) + ' ' + n(top - 4.5) + ' ' + n(cx) + ' ' + n(top - 5.5) +
+        ' C' + n(cx + headRx * 1.08) + ' ' + n(top - 4.5) + ' ' + n(cx + hairHalf + 2.5) + ' ' + n(headCy) + ' ' + n(cx + hairHalf) + ' ' + n(lockBottom - 2) +
+        ' Q' + n(cx + hairHalf * 0.9) + ' ' + n(lockBottom + 4) + ' ' + n(cx + hairHalf * 0.76) + ' ' + n(lockBottom - 7) +
+        ' C' + n(cx + headRx * 1.0) + ' ' + n(headCy + headR * 0.34) + ' ' + n(cx + headRx * 0.94) + ' ' + n(headCy - headR * 0.3) + ' ' + n(cx + headRx * 0.9) + ' ' + n(headCy - headR * 0.42) +
+        ' C' + n(cx + headRx * 0.48) + ' ' + n(top + headR * 0.36) + ' ' + n(cx - headRx * 0.48) + ' ' + n(top + headR * 0.36) + ' ' + n(cx - headRx * 0.9) + ' ' + n(headCy - headR * 0.42) +
+        ' C' + n(cx - headRx * 0.94) + ' ' + n(headCy - headR * 0.3) + ' ' + n(cx - headRx * 1.0) + ' ' + n(headCy + headR * 0.34) + ' ' + n(cx - hairHalf * 0.76) + ' ' + n(lockBottom - 7) +
+        ' Q' + n(cx - hairHalf * 0.9) + ' ' + n(lockBottom + 4) + ' ' + n(cx - hairHalf) + ' ' + n(lockBottom - 2) + ' Z';
+      frontHair = path(fh, 'url(#aliceHairGrad)', ink, 1.3);
+      /* forehead shadow cast by the hairline */
+      frontHair += '<ellipse cx="' + cx + '" cy="' + n(top + headR * 0.44) + '" rx="' + n(headRx * 0.74) + '" ry="' + n(headR * 0.12) + '" fill="' + rgba(mix(skinA, [96, 52, 30], 0.55), 0.18) + '" filter="url(#aliceSoft)"/>';
+      for (var st = -5; st <= 5; st++) {
+        if (!st) continue;
+        var sx2 = cx + st * headRx * 0.17;
+        var endY = Math.min(lockBottom - 8, top + headR * (0.58 + Math.abs(st) * 0.13));
+        frontHair += path('M' + n(cx + st * headRx * 0.1) + ' ' + n(top + 0.5) +
+          ' Q' + n(sx2 + Math.sin(st * 2.1) * 2.4) + ' ' + n(headCy - headR * 0.34) + ' ' + n(cx + st * headRx * 0.19) + ' ' + n(endY),
+          'none', st % 2 ? rgba(mix(hairA, [255, 240, 210], 0.52), 0.3) : rgba(mix(hairA, [10, 8, 8], 0.5), 0.3), st % 2 ? 0.95 : 1.25);
+      }
+      /* side-lock strands + sheen band + centre part */
+      [-1, 1].forEach(function (side) {
+        for (var lk = 0; lk < 3; lk++) {
+          frontHair += path('M' + n(cx + side * (hairHalf - 2 - lk * 3)) + ' ' + n(headCy - headR * 0.2) +
+            ' Q' + n(cx + side * (hairHalf - 1 - lk * 3.4) + Math.sin(lk * 2.4) * 2) + ' ' + n((headCy + lockBottom) / 2) + ' ' + n(cx + side * (hairHalf * 0.84 - lk * 2.6)) + ' ' + n(lockBottom - 6),
+            'none', lk % 2 ? hairHi : rgba(mix(hairA, [10, 8, 8], 0.45), 0.4), 1.15);
+        }
+      });
+      frontHair += path('M' + n(cx - headRx * 0.58) + ' ' + n(top + headR * 0.2) + ' Q' + n(cx) + ' ' + n(top - headR * 0.12) + ' ' + n(cx + headRx * 0.58) + ' ' + n(top + headR * 0.2),
+        'none', rgba(mix(hairA, [255, 240, 210], 0.62), 0.34), 2.6);
+      frontHair += path('M' + n(cx) + ' ' + n(top - 3.5) + ' Q' + n(cx + 1.6) + ' ' + n(top + headR * 0.3) + ' ' + n(cx) + ' ' + n(top + headR * 0.44), 'none', inkSoft, 1.15);
+    }
+
+    /* torso centre detail: sternum, abs, navel, soft folds */
+    var torsoDetail = path('M' + n(cx) + ' ' + n(shoulderY + 11) + ' L' + n(cx) + ' ' + n(bustY + 3), 'none', inkFaint, 1.1);
+    torsoDetail += path('M' + n(cx) + ' ' + n(bustY + H * 0.068) + ' L' + n(cx) + ' ' + n(waistY + H * 0.062), 'none', rgba(inkA, musO * 0.8), 1.1);
+    for (var ab = 0; ab < 3; ab++) {
+      var ay = bustY + H * (0.082 + ab * 0.034);
+      torsoDetail += path('M' + n(cx - waistHalf * 0.34) + ' ' + n(ay) + ' Q' + n(cx) + ' ' + n(ay + 3.4) + ' ' + n(cx + waistHalf * 0.34) + ' ' + n(ay), 'none', rgba(inkA, musO * 0.62), 1);
+      torsoDetail += '<ellipse cx="' + n(cx - waistHalf * 0.18) + '" cy="' + n(ay - H * 0.013) + '" rx="' + n(waistHalf * 0.15) + '" ry="' + n(H * 0.012) + '" fill="' + rgba(mix(skinA, [255, 248, 232], 0.8), musN * 0.34) + '" filter="url(#aliceSoft)"/>';
+      torsoDetail += '<ellipse cx="' + n(cx + waistHalf * 0.18) + '" cy="' + n(ay - H * 0.013) + '" rx="' + n(waistHalf * 0.15) + '" ry="' + n(H * 0.012) + '" fill="' + rgba(mix(skinA, [255, 248, 232], 0.8), musN * 0.34) + '" filter="url(#aliceSoft)"/>';
+    }
+    torsoDetail += '<ellipse cx="' + cx + '" cy="' + n(waistY + H * 0.03) + '" rx="1.7" ry="2.6" fill="' + shade + '" stroke="' + inkFaint + '" stroke-width="0.7"/>';
+    torsoDetail += path('M' + n(cx - waistHalf * 0.52) + ' ' + n(waistY + H * 0.058) + ' Q' + n(cx) + ' ' + n(waistY + H * 0.082) + ' ' + n(cx + waistHalf * 0.52) + ' ' + n(waistY + H * 0.058),
+      'none', rgba(inkA, softO * 0.55), 1.15);
+    torsoDetail += path('M' + n(cx - waistHalf * 0.44) + ' ' + n(waistY + H * 0.088) + ' Q' + n(cx) + ' ' + n(waistY + H * 0.108) + ' ' + n(cx + waistHalf * 0.44) + ' ' + n(waistY + H * 0.088),
+      'none', rgba(inkA, softO * 0.38), 1);
+
+    var defs = '<defs>' +
+      '<linearGradient id="aliceSkinGrad" x1="0" x2="1">' +
+      '<stop offset="0" stop-color="' + skinDark + '"/><stop offset=".22" stop-color="' + skin + '"/>' +
+      '<stop offset=".5" stop-color="' + skinLight + '"/><stop offset=".78" stop-color="' + skin + '"/>' +
+      '<stop offset="1" stop-color="' + skinDark + '"/></linearGradient>' +
+      '<radialGradient id="aliceSkinRad" cx=".42" cy=".38" r=".85">' +
+      '<stop offset="0" stop-color="' + skinHi + '"/><stop offset=".45" stop-color="' + skinLight + '"/>' +
+      '<stop offset=".8" stop-color="' + skin + '"/><stop offset="1" stop-color="' + skinDark + '"/></radialGradient>' +
+      '<linearGradient id="aliceArmGrad" x1="0" x2="1">' +
+      '<stop offset="0" stop-color="' + skinDark + '"/><stop offset=".35" stop-color="' + skinLight + '"/>' +
+      '<stop offset=".65" stop-color="' + skin + '"/><stop offset="1" stop-color="' + skinDeep + '"/></linearGradient>' +
+      '<linearGradient id="aliceHairGrad" x1="0" x2="1">' +
+      '<stop offset="0" stop-color="' + hairDark + '"/><stop offset=".3" stop-color="' + hairC + '"/>' +
+      '<stop offset=".52" stop-color="' + hairLight + '"/><stop offset=".74" stop-color="' + hairC + '"/>' +
+      '<stop offset="1" stop-color="' + hairDark + '"/></linearGradient>' +
+      '<radialGradient id="aliceEyeGrad" cx=".5" cy=".42" r=".62">' +
+      '<stop offset="0" stop-color="' + rgb(mix(eyeA, [255, 240, 210], 0.5)) + '"/>' +
+      '<stop offset=".55" stop-color="' + eyeC + '"/><stop offset="1" stop-color="' + rgb(mix(eyeA, [8, 6, 6], 0.62)) + '"/></radialGradient>' +
+      '<linearGradient id="aliceLipGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + rgb(mix(lipA, [255, 225, 215], 0.34)) + '"/>' +
+      '<stop offset="1" stop-color="' + rgb(mix(lipA, [80, 34, 38], 0.3)) + '"/></linearGradient>' +
+      '<radialGradient id="aliceGroundGrad" cx=".5" cy=".5" r=".5">' +
+      '<stop offset="0" stop-color="rgba(0,0,0,.42)"/><stop offset=".7" stop-color="rgba(0,0,0,.22)"/>' +
+      '<stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>' +
+      '<filter id="aliceSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
+      '<clipPath id="aliceBodyClip"><path d="' + d + '"/></clipPath>' +
+      '</defs>';
+
+    host.innerHTML =
+      '<svg viewBox="0 0 200 420" role="img" aria-label="Finished full body figure following the Tailor sliders" data-live-figure="3" style="height:100%;max-height:400px;width:auto;max-width:100%;display:block;margin:0 auto">' +
+      defs +
+      '<ellipse cx="' + cx + '" cy="' + n(feet + 5) + '" rx="' + n(hipHalf + 20) + '" ry="7.5" fill="url(#aliceGroundGrad)"/>' +
+      backHair +
+      armDetailed(L) + armDetailed(R) +
+      path(d, 'url(#aliceSkinGrad)') +
+      bodyShading() +
+      sideDetail(L) + sideDetail(R) + torsoDetail +
+      path(d, 'none', ink, 1.65) +
+      path(d, 'none', rgba(mix(skinA, [255, 248, 232], 0.7), 0.28), 0.7) +
+      neckSvg + face + eye(L) + eye(R) + noseLips + frontHair +
+      '</svg>';
+  }
+
+  function showFigure() {
+    /* Moving a tailor slider brings the live figure back into view
+       over any generated portrait, so the morph is always seen. */
+    if (img && !img.hidden && img.getAttribute('src')) {
+      img.hidden = true; img.style.display = 'none';
+      host.hidden = false; host.style.display = '';
+      if (status) status.textContent = 'Figure updated from the Tailor sliders — generate the portrait again when the shape is right.';
+    }
+    if (hint && /Empty figure/.test(hint.textContent || '')) {
+      hint.textContent = 'The figure follows the Tailor sliders — generate a full body portrait when the shape is right.';
+      hint.style.display = '';
+    }
+  }
+  var ids = ['bustSize', 'bustHeight', 'shoulderWidth', 'sleeveLength', 'neck', 'bodyWaist', 'bodyHips', 'legLength', 'thigh', 'bodyFat', 'bodyMuscle',
+             'm-bust', 'm-shoulder', 'm-sleeve', 'm-waist', 'm-hips', 'm-fat', 'm-muscle', 'heightFeet', 'heightInches', 'height-ft', 'height-in'];
+  ids.forEach(function (id) {
+    var e = document.getElementById(id);
+    if (e) { e.addEventListener('input', function () { showFigure(); render(); }); e.addEventListener('change', function () { showFigure(); render(); }); }
+  });
+  /* Preset / sex pills set slider values without input events. */
+  document.querySelectorAll('[data-preset], [data-sex]').forEach(function (b) {
+    b.addEventListener('click', function () { setTimeout(function () { showFigure(); render(); }, 0); });
+  });
+  /* Skin & Hair picks repaint the detailed figure. */
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('.swatch-btn, .len-btn, .hair-pill, [data-swatch-group]')) {
+      setTimeout(render, 0);
+    }
+  });
+  render();
+  window.__aliceLiveFigure = { render: render };
+})();
+</script>
+</body>
+</html>

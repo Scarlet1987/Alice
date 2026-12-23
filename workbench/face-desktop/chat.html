@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Alice — Adventure</title>
+<style>
+  :root{
+    --forest:#062e1d; --green:#00914f; --sage:#dce8dc; --gold:#c9a24d;
+    --dark-2:#0a3d27; --line:#1d5c3d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--forest);color:var(--sage);font-family:Georgia,serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:22px;color:var(--sage)}
+  header h1 em{color:var(--gold);font-style:normal}
+  #setup{font-size:14px;color:var(--sage);opacity:.85}
+  #setup b{color:var(--gold)}
+  main{flex:1;min-height:0;overflow-y:auto;padding:20px;max-width:760px;width:100%;margin:0 auto} header,footer,.mode-row,#stageBanner{flex:0 0 auto}
+  .msg{margin:0 0 16px;line-height:1.6;white-space:pre-wrap}
+  .msg.narrator{color:var(--sage)}
+  .msg.you{color:#e8d9a8;margin-left:1.5rem}
+  #status{color:var(--gold);font-style:italic}
+  footer{border-top:1px solid var(--line);padding:14px 20px;display:flex;gap:10px;max-width:760px;width:100%;margin:0 auto}
+  #input{flex:1;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:Georgia,serif;font-size:15px}
+  #input:focus{outline:2px solid var(--green)}
+  #send{background:var(--green);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-family:Georgia,serif;font-size:15px;cursor:pointer}
+  #send:disabled{opacity:.5;cursor:default}
+  #back{background:transparent;color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-family:Georgia,serif;font-size:15px;cursor:pointer}
+  #roll{background:transparent;color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-family:Georgia,serif;font-size:15px;cursor:pointer}
+  .msg.dice{color:var(--sage);opacity:.75;font-style:italic;font-size:14px}
+  #clear{background:transparent;color:var(--sage);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-family:Georgia,serif;font-size:15px;cursor:pointer}
+  footer{flex-wrap:wrap} #input{min-width:0}
+  #save{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;font-family:Georgia,serif;font-size:15px;cursor:pointer}
+  #saveNote{max-width:760px;width:100%;margin:0 auto;padding:0 20px 12px;color:var(--gold);font-style:italic;font-size:14px;text-align:center}
+  #saveNote:empty{display:none}
+  #stageBanner{max-width:760px;width:100%;margin:0 auto;padding:16px 20px 0}
+  #stageBanner img{width:100%;max-height:280px;object-fit:cover;display:block;border:1px solid var(--line);border-radius:12px}
+  #stageBanner figcaption{font-size:13px;color:var(--gold);margin-top:6px;text-align:center}
+  #stageBanner[hidden]{display:none}
+  a{color:var(--gold)}
+/* MOBILE PATCH APPLIED */
+@media (max-width: 640px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+  .mode-row{display:flex;gap:8px;max-width:760px;width:100%;margin:0 auto;padding:10px 20px 0}
+  .mode-row button{flex:1;min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;cursor:pointer;font:inherit}
+  .mode-row button[aria-pressed="true"]{background:#145A38;border-color:#c9a24d;color:#fff}
+  .pace-row{display:flex;gap:8px;max-width:760px;width:100%;margin:0 auto;padding:8px 20px 0;flex:0 0 auto}
+  .pace-row button{flex:1;min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;cursor:pointer;font:inherit}
+  .pace-row button[aria-pressed="true"]{background:#145A38;border-color:#c9a24d;color:#fff}
+
+  /* Readability clean-up (2026-12-23) */
+  .msg{font-size:17px;line-height:1.7}
+  footer button,.mode-row button,.pace-row button{min-height:44px;font-size:15px;white-space:nowrap;padding-left:6px;padding-right:6px}
+  .pace-row button{flex:1 1 0;min-width:0}
+  #input{font-size:16px;min-height:44px}
+  #setup{font-size:15px;line-height:1.5}
+</style>
+<!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
+</head>
+<body>
+<header>
+  <h1>Alice — <em id="storyTitle">Adventure</em></h1>
+  <span id="setup"></span>
+</header>
+<figure id="stageBanner" hidden><img id="stageBannerImg" src="" alt=""><figcaption id="stageBannerCap"></figcaption></figure>
+<main id="log"></main>
+<div class="mode-row" role="group" aria-label="How you take your turn">
+  <button type="button" data-mode="Speak" aria-pressed="true">Speak</button>
+  <button type="button" data-mode="Act" aria-pressed="false">Act</button>
+  <button type="button" data-mode="Narrate" aria-pressed="false">Narrate</button>
+</div>
+<div class="pace-row" role="group" aria-label="Reply length">
+  <button type="button" data-pace="Concise" aria-pressed="false">Concise 130</button>
+  <button type="button" data-pace="Gentle" aria-pressed="true">Gentle 300</button>
+  <button type="button" data-pace="Balanced" aria-pressed="false">Balanced 450</button>
+  <button type="button" data-pace="Literary" aria-pressed="false">Literary 700</button>
+</div>
+<footer>
+  <button type="button" id="back">&lt; Home</button>
+  <button type="button" id="roll" hidden aria-label="Roll for outcome">Roll</button>
+  <input id="input" type="text" placeholder="Write what you say or do…" autocomplete="off">
+  <button type="button" id="send">Send</button>
+  <button type="button" id="clear">Clear story</button>
+  <button type="button" id="save">Save story</button>
+</footer>
+<div id="saveNote"></div>
+<script>
+(function () {
+  // Read the adventure setup saved by Begin Adventure on the home page.
+  var setup = { model: "", stage: "", story: "", party: [] };
+  try {
+    var raw = localStorage.getItem("alice_adventure");
+    if (raw) setup = JSON.parse(raw);
+  } catch (e) {}
+  // THE INN SAVE POINT (2026-12-08): the checkpoint is the
+  // state of the current party after a rest. It holds the Pocket in
+  // Space Time, the party, where the party is, the recent quests,
+  // and the entire story. The model gets the rested state as a
+  // system entry at the start of the history it is sent, so it
+  // remembers the party's state after a rest. The entire story
+  // (the history) is kept whole — it is not summarised or trimmed
+  // further than the page already does (up to 20 entries).
+  function restedSummary(cp) {
+    var parts = ["Rested at the inn."];
+    var loc = (cp && cp.location) || {};
+    var stage = loc.stage || (cp && cp.setup && cp.setup.stage) || "";
+    var story = loc.story || (cp && cp.setup && cp.setup.story) || "";
+    if (stage || story) {
+      if (stage && story) parts.push("The party is at " + stage + ", in the story " + story + ".");
+      else if (stage) parts.push("The party is at " + stage + ".");
+      else parts.push("The party is in the story " + story + ".");
+    }
+    var members = (cp && cp.partyState && cp.partyState.members) || [];
+    if (members.length) {
+      var who = members.map(function (m) {
+        var s = m.name || "Someone";
+        if (m.job) s += ", " + m.job;
+        return s;
+      });
+      parts.push("The party is " + who.join("; ") + ".");
+      if (cp.partyState.main) parts.push("The main character is " + cp.partyState.main + ".");
+    } else if (cp && cp.setup && cp.setup.party && cp.setup.party.length) {
+      parts.push("The party is " + cp.setup.party.join(", ") + ".");
+    } else {
+      parts.push("The party is empty.");
+    }
+    var equipped = (cp && cp.pocket && cp.pocket.equipped) || [];
+    if (equipped.length) {
+      var wearing = equipped.map(function (e) {
+        var s = e.item || "";
+        if (e.length) s += " (" + e.length + ")";
+        return s;
+      }).filter(function (s) { return s; });
+      if (wearing.length) parts.push("They are wearing and carrying: " + wearing.join(", ") + ".");
+    }
+    // QUESTS (2026-12-08): the quest log only tells the
+    // model what quests are DONE and what quests NEED to be done.
+    // Two plain groups — done, then to do. Available quests are
+    // NOT here; they live on the message board in the tavern.
+    var quests = (cp && cp.quests) || [];
+    var done = [], todo = [];
+    quests.forEach(function (e) {
+      if (!e || typeof e.name !== "string") return;
+      var name = e.name.trim();
+      if (!name) return;
+      if (e.status === "done") done.push(name); else todo.push(name);
+    });
+    if (done.length) parts.push("Quests done: " + done.join(", ") + ".");
+    if (todo.length) parts.push("Quests to do: " + todo.join(", ") + ".");
+    if (!quests.length) parts.push("No quests yet.");
+    return parts.join(" ");
+  }
+  function buildRestedContext(cp) {
+    if (!cp) return [];
+    var text = restedSummary(cp);
+    if (!text) return [];
+    return [{ role: "system", content: text }];
+  }
+  // QUESTS FROM THE MODEL (2026-12-08): a quest is added
+  // in the story and generated by the model — never typed in by
+  // the user. The chat page tells the model, as a system entry
+  // sent with every message, that when the story gives the party
+  // a new quest it writes it on its own line exactly like this:
+  //   Quest: <the quest name>
+  // The reply is then read for lines in that form, and each new
+  // quest is added to the quest log ('alice-quests-v1') as to do.
+  // The quest line stays in the story text — it is part of the
+  // narration, and the home page shows it in the To do group.
+  var questInstruction = [{ role: "system", content: "When the story gives the party a new quest, write it on its own line exactly like this: Quest: <the quest name>. Put the quest on that one line only, and nowhere else in the reply." }];
+  function collectModelQuests(reply) {
+    if (!reply) return;
+    var found = [];
+    var re = /^quest:\s*(.+?)\s*$/gim;
+    var m;
+    while ((m = re.exec(reply)) !== null) {
+      var name = m[1].trim();
+      if (name) found.push(name);
+    }
+    if (!found.length) return;
+    var existing = [];
+    try {
+      var raw = localStorage.getItem("alice-quests-v1");
+      if (raw) {
+        var q = JSON.parse(raw);
+        if (q && Array.isArray(q.quests)) existing = q.quests;
+      }
+    } catch (e) {}
+    var known = {};
+    existing.forEach(function (e) {
+      if (e && typeof e.name === "string") known[e.name.trim().toLowerCase()] = true;
+    });
+    var added = false;
+    found.forEach(function (name) {
+      var key = name.toLowerCase();
+      if (known[key]) return;
+      known[key] = true;
+      existing.push({ name: name, status: "todo" });
+      added = true;
+    });
+    if (!added) return;
+    try { localStorage.setItem("alice-quests-v1", JSON.stringify({ version: 2, quests: existing })); } catch (e) {}
+  }
+  // A saved checkpoint is the conversation to continue: its history
+  // becomes the starting context and its setup replaces the fresh one,
+  // so the model picks up where the last save left off. A checkpoint
+  // counts even with an empty history — it still carries the rested
+  // state (pocket, party, location, quests) for the model.
+  var savedHistory = null;
+  var savedCheckpoint = null;
+  var restedContext = [];
+  try {
+    var cpRaw = localStorage.getItem("alice-checkpoint-v1");
+    if (cpRaw) {
+      var cp = JSON.parse(cpRaw);
+      if (cp && typeof cp === "object") {
+        savedCheckpoint = cp;
+        if (Array.isArray(cp.history) && cp.history.length) {
+          savedHistory = cp.history.slice(-20);
+        }
+        if (cp.setup) {
+          setup = {
+            model: cp.setup.model || "",
+            stage: cp.setup.stage || "",
+            story: cp.setup.story || "",
+            party: Array.isArray(cp.setup.party) ? cp.setup.party : []
+          };
+        }
+        restedContext = buildRestedContext(cp);
+      }
+    }
+  } catch (e) {}
+  // The stage the story is set on, and its Kardashev level — the
+  // power cap for this world. The level goes to the model with
+  // every chat call, so the story is told at the world's power and
+  // the stakes stay real at every scale. Type 0 is the default
+  // when the stage has no level yet.
+  var stageKardashev = "0";
+  try {
+    var stageList = JSON.parse(localStorage.getItem("alice-stages-v1") || "[]");
+    if (Array.isArray(stageList) && setup.stage) {
+      for (var i = 0; i < stageList.length; i++) {
+        if (stageList[i] && stageList[i].name === setup.stage && stageList[i].kardashev && stageList[i].kardashev.level) {
+          stageKardashev = String(stageList[i].kardashev.level);
+          break;
+        }
+      }
+    }
+  } catch (e) {}
+  var storyName = setup.story || "Adventure";
+  document.getElementById("storyTitle").textContent = storyName;
+  var bits = [];
+  if (setup.stage) bits.push("Stage: <b>" + setup.stage + "</b>");
+  if (setup.party && setup.party.length) bits.push("Party: <b>" + setup.party.join(", ") + "</b>");
+  if (setup.model) bits.push("Model: <b>" + setup.model + "</b>");
+  document.getElementById("setup").innerHTML = bits.join(" &middot; ");
+
+  // STAGE PICTURE, DRAWN ON THE GPU (2026-12-08): the stage
+  // the story is set on gets its picture drawn by the GPU — the text
+  // runs on the CPU so the GPU is free for the picture. The picture
+  // is drawn once per stage and kept. The story does not wait for it:
+  // the picture is asked for beside the opening chat call, and it
+  // appears in the banner when it arrives. If the picture maker is
+  // not there yet, the story goes on without a picture.
+  // The picture key carries the style and the Kardashev level, so
+  // a stage in a different style or at a different power is a
+  // different picture — the same name and idea at another scale
+  // does not reuse the old picture.
+  function stageImageKey(name, idea, style, level) {
+    var slug = String(name || "stage").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "stage";
+    var st = (style === "anime" || style === "realistic" || style === "fantasy") ? style : "fantasy";
+    var k = (level === "1" || level === "2" || level === "3" || level === "4") ? level : "0";
+    var h = 0;
+    var s = String(idea || "");
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    var hex = (h >>> 0).toString(16);
+    while (hex.length < 8) hex = "0" + hex;
+    return slug + "-" + st + "-k" + k + "-" + hex;
+  }
+  (function showStagePicture() {
+    var banner = document.getElementById("stageBanner");
+    var img = document.getElementById("stageBannerImg");
+    var cap = document.getElementById("stageBannerCap");
+    if (!banner || !img) return;
+    var stageName = setup.stage || "";
+    if (!stageName) return;
+    var stage = null;
+    try {
+      var list = JSON.parse(localStorage.getItem("alice-stages-v1") || "[]");
+      if (Array.isArray(list)) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].name === stageName) { stage = list[i]; break; }
+        }
+      }
+    } catch (e) {}
+    function show(url) {
+      if (!url) return;
+      img.src = url;
+      if (cap) cap.textContent = stageName;
+      banner.hidden = false;
+    }
+    img.addEventListener("error", function () { banner.hidden = true; });
+    // Show the stage picture if one is already drawn. Opening chat
+    // never renders (2026-12-23: image model only renders
+    // when images are in play).
+    if (stage && stage.img) show(stage.img);
+  })();
+
+  var log = document.getElementById("log");
+  var input = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var history = savedHistory || [];
+  // The main character is the one you play as (Set as Main on the home
+  // page). Fall back to the first party member, then Alice.
+  var character = "alice";
+  var characterName = "Alice";
+  var narratorName = "Alice";
+  if (savedCheckpoint && savedCheckpoint.character) {
+    character = savedCheckpoint.character;
+    characterName = savedCheckpoint.characterName || savedCheckpoint.narratorName || "Alice";
+    narratorName = savedCheckpoint.narratorName || characterName;
+  } else {
+    try {
+      var mainName = localStorage.getItem("alice-main-character");
+      if (mainName) {
+        characterName = mainName;
+        character = mainName.toLowerCase().replace(/[^a-z]/g, "") || "alice";
+      } else if (setup.party && setup.party.length) {
+        characterName = setup.party[0];
+        character = setup.party[0].toLowerCase().replace(/[^a-z]/g, "") || "alice";
+      }
+    } catch (e) {
+      if (setup.party && setup.party.length) {
+        characterName = setup.party[0];
+        character = setup.party[0].toLowerCase().replace(/[^a-z]/g, "") || "alice";
+      }
+    }
+    narratorName = characterName;
+  }
+
+
+  function stripSpeakerTags(text) {
+    // Tag-leak wall (screenshot 2026-12-20): speaker role
+    // tags are bridge metadata, never transcript prose.
+    var out = String(text == null ? '' : text);
+    out = out.replace(/['"`\u201c\u201d\u2018\u2019]*\s*SPEAKER\s+ROLE\s+TAGS?\s*[:\-\u2014\u2013]\s*(?:PLAYER|MODEL\/NARRATOR|NARRATOR|NPC|DICE(?:\/SYSTEM)?|SYSTEM|SCENE)\b[^`\n\]]*?(?:`|\])\s*/gi, '');
+    out = out.replace(/^[ \t]*['"`\u201c\u201d\u2018\u2019]*\s*SPEAKER\s+ROLE\s+TAGS?\s*[:\-\u2014\u2013]\s*(?:PLAYER|MODEL\/NARRATOR|NARRATOR|NPC|DICE(?:\/SYSTEM)?|SYSTEM|SCENE)\b[^\n:]{0,80}?:\s+/gim, '');
+    out = out.replace(/`+\s*\[(?:PLAYER|NPC(?::[^\]]*)?|MODEL\/NARRATOR[^\]]*|NARRATOR|DICE(?:\/SYSTEM)?|SYSTEM|SCENE|(?:Speak|Act|Narrate) turn)[^\]]*\]\s*`+\s*/gi, '');
+    out = out.replace(/\[(?:PLAYER|NPC(?::[^\]]*)?|MODEL\/NARRATOR[^\]]*|NARRATOR|DICE(?:\/SYSTEM)?|SYSTEM|SCENE|(?:Speak|Act|Narrate) turn)[^\]]*\]\s*/gi, '');
+    out = out.replace(/['"`\u201c\u201d\u2018\u2019]*\b(?:MODEL\/NARRATOR|PLAYER)\s*(?:\u2014|--|-|:)\s*(?:NPC(?:,\s*Companion)?\s*:\s*)?[^`\n\]]{0,60}?[`\]]\s*/gi, '');
+    out = out.replace(/\[\/?(?:SYSTEM_PROMPT|SYSTEM|INST|INSTRUCTION|PROMPT)\]/gi, '');
+    out = out.replace(/<<\/?SYS>>|<\|(?:system|user|assistant|im_start|im_end)\|>/gi, '');
+    out = out.replace(/<\/?(?:system_prompt|system|instruction)>/gi, '');
+
+        // Refusal strip (2026-12-20): stored refusal prose
+        // never renders; quoted character speech is story and stays.
+        out = out.split(/\n\s*\n/).map(function (para) {
+          var bare = para.replace(/"[^"]*"/g, ' ').replace(/\u201c[^\u201d]*\u201d/g, ' ');
+          var refusal = /\bi\s*(?:'m|am)\s+sorry\b[^.!?]*\b(?:cannot|can't|won't|unable)\b|\bi\s*(?:cannot|can't|can not|won't|will not|am unable to)\s+(?:help|assist|write|generate|create|continue|provide|produce|comply|engage|participate|depict|describe|roleplay|do that|do this)\b|\bas an ai\b|\b(?:content|usage|safety)\s+policy\b|\b(?:explicit|sexual|erotic|adult)\s+content\b[^.!?]*\b(?:cannot|can't|won't|not allowed|inappropriate|unable)\b|\blet'?s\s+(?:keep|steer|move)\b[^.!?]*\b(?:appropriate|tasteful|wholesome|family[- ]friendly|pg)\b/i;
+          if (!refusal.test(bare)) return para;
+          return para.split(/(?<=[.!?])\s+/).filter(function (sent) {
+            var b = sent.replace(/"[^"]*"/g, ' ').replace(/\u201c[^\u201d]*\u201d/g, ' ');
+            return sent.trim() && !refusal.test(b);
+          }).join(' ');
+        }).filter(function (para) { return para.trim(); }).join('\n\n');
+    return out.trim();
+  }
+  function addMsg(who, text, cls) {
+    text = stripSpeakerTags(text);
+    // Immersion prose only (2026-12-20): no name labels or
+    // tags in the transcript, parity with the mobile face.
+    var p = document.createElement("p");
+    p.className = "msg " + (cls || "narrator");
+    p.appendChild(document.createTextNode(text));
+    log.appendChild(p);
+    log.scrollTop = log.scrollHeight;
+    return p;
+  }
+
+  // Dice mechanics off by default (2026-12-20).
+  function diceOn() {
+    try { return localStorage.getItem("alice_dice_mechanics") === "1"; }
+    catch (e) { return false; }
+  }
+  var rollBtn = document.getElementById("roll");
+  if (rollBtn) {
+    rollBtn.hidden = !diceOn();
+    rollBtn.addEventListener("click", function () {
+      if (!diceOn()) return;
+      var roll = Math.floor(Math.random() * 20) + 1;
+      var text = "Rolled " + roll + " against the scene.";
+      addMsg("Dice", text, "dice");
+      history.push({ role: "assistant", author: "Dice", mode: "d20", content: text });
+      if (history.length > 20) history = history.slice(-20);
+    });
+  }
+  var turnMode = "Speak";
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      turnMode = b.getAttribute("data-mode");
+      document.querySelectorAll("[data-mode]").forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+  function partyPayload() {
+    var roster = [], idxs = [], hub = {};
+    try { roster = JSON.parse(localStorage.getItem("alice-roster-v1") || "[]");
+          idxs = JSON.parse(localStorage.getItem("alice-party-v1") || "[]");
+          hub = JSON.parse(localStorage.getItem("alice_hub_ui") || "{}"); } catch (e) {}
+    var members = (Array.isArray(idxs) ? idxs : []).map(function (ri) { return roster[ri]; })
+      .filter(Boolean).map(function (c) {
+        var out = {}; Object.keys(c).forEach(function (k) { if (k !== "img") out[k] = c[k]; });
+        if (!out.characterRole) out.characterRole = "npc"; return out; });
+    var mainId = ""; try { mainId = localStorage.getItem("alice-main-character-id") || ""; } catch (e) {}
+    var main = members.filter(function (c) { return c.characterRole === "main"; })[0] ||
+               members.filter(function (c) { return mainId && c.id === mainId; })[0] ||
+               members[0] || { name: characterName, characterRole: "main" };
+    var out = {}; Object.keys(main).forEach(function (k) { out[k] = main[k]; });
+    out.characterRole = "main"; out.party = members;
+    out.partyLocked = !!hub.partyFinalized || !!setup.partyLocked;
+    return out;
+  }
+  function send(message) {
+    sendBtn.disabled = true;
+    var status = addMsg("Alice", "Thinking…", "narrator");
+    status.id = "status";
+    return fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: message, character: partyPayload(), mode: turnMode, settings: (function(){ var st={}; try{st=JSON.parse(localStorage.getItem("alice_settings")||"{}");}catch(e){} return {perspective: st.perspective||"2nd Person (You)", pacing: (st.pills&&st.pills.pacing)||st.pacing||"Gentle"}; })(), history: restedContext.concat(questInstruction, history.filter(function (h) { return diceOn() || !(h.author === "Dice" || h.mode === "d20"); })), kardashev: stageKardashev, stream: true,
+        // Creativity slider + voice switch from home, wired 2026-12-18.
+        temperature: (function(){ try { var v = localStorage.getItem("alice_creativity"); return v === null ? undefined : 0.2 + (Number(v) / 100) * 1.1; } catch (e) { return undefined; } })() })
+    }).then(function (r) {
+      // Words as written: the reply grows in its bubble token by token.
+      // First line is the bridge's meta (who is speaking); the rest are
+      // the model's own lines. No reader (old browser) = whole reply.
+      if (!r.body || !r.body.getReader) {
+        return r.json().then(function (data) {
+          return { reply: data && data.reply, character: data && data.character, streamed: false };
+        });
+      }
+      var reader = r.body.getReader();
+      var decoder = new TextDecoder();
+      var buffer = "", reply = "", bubble = null, textNode = null;
+      function handleLine(line) {
+        if (!line.trim()) return;
+        var data;
+        try { data = JSON.parse(line); } catch (e) { return; }
+        if (data.alice_meta) {
+          if (data.alice_meta.character) narratorName = data.alice_meta.character;
+          return;
+        }
+        var tok = data.message && data.message.content;
+        if (!tok && data.reply) tok = data.reply;
+        if (tok) {
+          if (!bubble) {
+            status.remove();
+            bubble = addMsg(narratorName, "", "narrator");
+            textNode = bubble.childNodes[0];
+          }
+          reply += tok;
+          textNode.textContent = stripSpeakerTags(reply);
+          log.scrollTop = log.scrollHeight;
+        }
+      }
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) {
+            if (buffer) handleLine(buffer);
+            return { reply: reply, streamed: !!bubble };
+          }
+          buffer += decoder.decode(res.value, { stream: true });
+          var lines = buffer.split("\n");
+          buffer = lines.pop();
+          lines.forEach(handleLine);
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (data) {
+      status.remove();
+      var reply = (data && data.reply) ? data.reply : "The model did not answer.";
+      reply = stripSpeakerTags(reply);
+      collectModelQuests(reply);
+      try {
+        if (localStorage.getItem("alice_voice") === "1" && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply));
+        }
+      } catch (e) {}
+      if (data && data.character) narratorName = data.character;
+      if (!data || !data.streamed) addMsg(narratorName, reply, "narrator");
+      history.push({ role: "user", author: characterName, mode: turnMode, content: message });
+      history.push({ role: "assistant", author: narratorName, content: stripSpeakerTags(reply) });
+      if (history.length > 20) history = history.slice(-20);
+    }).catch(function (e) {
+      status.remove();
+      addMsg("Alice", "The model is not answering right now. Check that Ollama is running, then try again.", "narrator");
+    }).finally(function () {
+      sendBtn.disabled = false;
+      input.focus();
+    });
+  }
+
+  // Open the adventure: ask the model to set the scene and start the story.
+  var opening = "Begin the adventure. The stage is " + (setup.stage || "Wonderland") +
+    ". The story is " + (setup.story || "a new tale") +
+    ". The party is " + ((setup.party && setup.party.length) ? setup.party.join(", ") : "Alice") +
+    ". Set the scene in a few vivid sentences and start the story. Do not ask what to do — begin.";
+  if (savedHistory) {
+    var savedAt = "";
+    try { savedAt = new Date(savedCheckpoint.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch (e) {}
+    addMsg("Checkpoint", "The party rested at the inn — continued from your save" + (savedAt ? " — " + savedAt : "") + ".", "narrator");
+    var who = savedCheckpoint.narratorName || savedCheckpoint.characterName || "Alice";
+    narratorName = who;
+    history.forEach(function (h) {
+      if (!diceOn() && (h.author === "Dice" || h.mode === "d20")) return;
+      if (h.role === "user") addMsg("You", h.content, "you");
+      else if (h.author === "Dice" || h.mode === "d20") addMsg("Dice", h.content, "dice");
+      else addMsg(who, h.content, "narrator");
+    });
+    var resumeNote = document.getElementById("saveNote");
+    if (resumeNote) resumeNote.textContent = "Continued from your save — the party rested at the inn" + (savedAt ? " — " + savedAt : "") + ".";
+  } else {
+    send(opening);
+  }
+
+  function submit() {
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    addMsg("You", text, "you");
+    send(text);
+  }
+
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!window.confirm("Clear the chat transcript? Party, stage, journal and saves are kept.")) return;
+    history = [];
+    log.innerHTML = "";
+    try {
+      var cpRaw2 = localStorage.getItem("alice-checkpoint-v1");
+      if (cpRaw2) { var cp2 = JSON.parse(cpRaw2); cp2.history = [];
+        localStorage.setItem("alice-checkpoint-v1", JSON.stringify(cp2)); }
+      localStorage.removeItem("alice_story_messages");
+    } catch (e) {}
+    addMsg("Alice", "Chat cleared. Party, stage and journal are kept \u2014 write your next line to begin again.", "dice");
+    input.focus();
+  });
+  sendBtn.addEventListener("click", submit);
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+  document.getElementById("back").addEventListener("click", function () { window.location.href = "/"; });
+  // Save a checkpoint: one slot, overwritten every time. The next chat
+  // load resumes from it, so the model continues instead of starting
+  // cold. The save is the inn save point — the state of the party
+  // after a rest: the Pocket, the party, where they are, the recent
+  // quests, and the entire story.
+  var saveBtn = document.getElementById("save");
+  var saveNote = document.getElementById("saveNote");
+  // Read the live state for the save: the Pocket, the party, and the
+  // recent quests live on the home page in their own keys; the chat
+  // page reads them at save time and stores them in the checkpoint.
+  function readPocket() {
+    try {
+      var raw = localStorage.getItem("alice-pocket-v1");
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && Array.isArray(p.equipped)) return { version: 1, equipped: p.equipped };
+      }
+    } catch (e) {}
+    return { version: 1, equipped: [] };
+  }
+  function partyMemberState(c) {
+    // The state of one party member, without the portrait image — a
+    // data URL would bloat the checkpoint, and the roster keeps it.
+    var out = { name: c.name || "", job: c.job || "", trait: c.trait || "", desc: c.desc || "" };
+    if (typeof c.voice === "number") out.voice = c.voice;
+    if (typeof c.vision === "number") out.vision = c.vision;
+    if (typeof c.story === "number") out.story = c.story;
+    if (typeof c.health === "number") out.health = c.health;
+    if (Array.isArray(c.attributes)) out.attributes = c.attributes;
+    if (c.appearance && typeof c.appearance === "object") out.appearance = c.appearance;
+    if (c.journey && typeof c.journey === "object") out.journey = c.journey;
+    return out;
+  }
+  function readPartyState() {
+    var members = [];
+    var main = "";
+    try {
+      var roster = JSON.parse(localStorage.getItem("alice-roster-v1") || "[]");
+      var partyIdx = JSON.parse(localStorage.getItem("alice-party-v1") || "[]");
+      main = localStorage.getItem("alice-main-character") || "";
+      if (Array.isArray(roster) && Array.isArray(partyIdx)) {
+        partyIdx.forEach(function (ri) {
+          var c = roster[ri];
+          if (c) members.push(partyMemberState(c));
+        });
+      }
+    } catch (e) {}
+    if (!members.length && setup.party && setup.party.length) {
+      members = setup.party.map(function (n) { return { name: n }; });
+      if (!main && setup.party.length) main = setup.party[0];
+    }
+    return { members: members, main: main };
+  }
+  function readQuests() {
+    // The quest log holds quests with a status (to do / done).
+    // Old version 1 entries were freeform activity notes, not
+    // quests — they are left out.
+    try {
+      var raw = localStorage.getItem("alice-quests-v1");
+      if (raw) {
+        var q = JSON.parse(raw);
+        if (q && Array.isArray(q.quests)) {
+          return q.quests.filter(function (e) {
+            return e && typeof e.name === "string" && e.name.trim();
+          }).map(function (e) {
+            return { name: e.name.trim(), status: e.status === "done" ? "done" : "todo" };
+          }).slice(-20);
+        }
+      }
+    } catch (e) {}
+    return [];
+  }
+  saveBtn.addEventListener("click", function () {
+    var cp = {
+      version: 3,
+      savedAt: new Date().toISOString(),
+      character: character,
+      characterName: characterName,
+      narratorName: narratorName,
+      setup: { model: setup.model || "", stage: setup.stage || "", story: setup.story || "", party: setup.party || [] },
+      pocket: readPocket(),
+      partyState: readPartyState(),
+      location: { stage: setup.stage || "", story: setup.story || "" },
+      quests: readQuests(),
+      history: history.slice(-20)
+    };
+    try {
+      localStorage.setItem("alice-checkpoint-v1", JSON.stringify(cp));
+      var t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      saveNote.textContent = "Rested and saved — " + t;
+      restedContext = buildRestedContext(cp);
+    } catch (e) {
+      saveNote.textContent = "Could not save the checkpoint.";
+    }
+  });
+  input.focus();
+})();
+</script>
+<script src="alice-save-sync.js"></script>
+<script>
+(function () {
+  // Pacing buttons (2026-12-23): one tap per pace, shared
+  // alice_settings pills.pacing; bridge PACE_BUDGET honors it. Gentle default.
+  var NAMES = ["Concise", "Gentle", "Balanced", "Literary"];
+  function current() {
+    try {
+      var st = JSON.parse(localStorage.getItem("alice_settings") || "{}");
+      var v = String((st.pills && st.pills.pacing) || st.pacing || "Gentle").split(" ")[0];
+      return NAMES.indexOf(v) >= 0 ? v : "Gentle";
+    } catch (e) { return "Gentle"; }
+  }
+  function paint(name) {
+    document.querySelectorAll(".pace-row button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-pace") === name ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".pace-row button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var name = b.getAttribute("data-pace");
+      try {
+        var st = JSON.parse(localStorage.getItem("alice_settings") || "{}");
+        st.pills = st.pills || {}; st.pills.pacing = name; st.pacing = name;
+        localStorage.setItem("alice_settings", JSON.stringify(st));
+      } catch (e) {}
+      paint(name);
+    });
+  });
+  paint(current());
+})();
+</script>
+</body>
+</html>

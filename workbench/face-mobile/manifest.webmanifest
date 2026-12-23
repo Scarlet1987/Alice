@@ -1,0 +1,12 @@
+{
+  "name": "Alice",
+  "short_name": "Alice",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#071911",
+  "theme_color": "#071911",
+  "icons": [
+    { "src": "images/alice-pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
