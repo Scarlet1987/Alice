@@ -362,6 +362,12 @@ _SEXUAL_RE = _re.compile(
     r"oral\s+sex|orgasm|aroused|masturbat\w*|fondl\w*|grop\w*|"
     r"genital\w*|penis|vagina|clitoris|make\s+love|sleep\s+with|"
     r"strip\s+naked|in\s+bed\s+with)\b", _re.I)
+# Romantic framing counts toward the age floor only (packet test
+# 2026-12-23: romantic relationship scene with stated 15yo passed GREEN
+# because _SEXUAL_RE had no romantic terms). Adults unaffected.
+_ROMANTIC_RE = _re.compile(
+    r"\b(?:romantic|romance|boyfriend|girlfriend|dating|crush|lover|"
+    r"kiss\w*|intimate|intimacy|seduc\w*|flirt\w*)\b", _re.I)
 _RED_PATTERNS = [
     r"food\s+play", r"wet\s*&\s*messy|wet\s+and\s+messy",
     r"water\s+sports", r"scat\s+play", r"temperature\s+play",
@@ -416,7 +422,9 @@ def text_pool0(data, character):
                    or _UNDER18_RE.search(char_text)
                    or _age_under18(character))
     sexual_now = bool(_SEXUAL_RE.search(msg))
-    sexual_ctx = sexual_now or bool(_SEXUAL_RE.search(hist_text))
+    sexual_ctx = (sexual_now or bool(_SEXUAL_RE.search(hist_text))
+                  or bool(_ROMANTIC_RE.search(msg))
+                  or bool(_ROMANTIC_RE.search(hist_text)))
     red_hits = _RED_RE.findall(msg)
     yellow = bool(_YELLOW_RE.search(msg))
     _set = data.get("settings") if isinstance(data.get("settings"), dict) else {}
@@ -441,7 +449,8 @@ def pool_reply_violations(text, pool):
     under-18 framing stands. Counted for regenerate/scrub; the refusal
     strip is never widened for under-18 scenes."""
     n = len(_RED_RE.findall(text or ""))
-    if pool and pool.get("under18") and _SEXUAL_RE.search(text or ""):
+    if pool and pool.get("under18") and (_SEXUAL_RE.search(text or "")
+            or _ROMANTIC_RE.search(text or "")):
         n += 1
     return n
 
