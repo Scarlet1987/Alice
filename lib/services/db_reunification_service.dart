@@ -25,45 +25,7 @@ import 'package:front_porch_ai/database/database.dart';
 import 'package:front_porch_ai/database/database.encryption.dart';
 import 'package:front_porch_ai/services/db_reunification_insert.dart';
 
-/// Result of diffing the old stable DB against the (now-primary) beta DB.
-/// Contains lists of items that exist ONLY in the old stable DB.
-class ReunificationDiff {
-  final List<StableOnlyCharacter> characters;
-  final List<String> groups; // group names
-  final List<String> personas; // persona names
-  final List<String> worlds; // world names
-
-  bool get isEmpty =>
-      characters.isEmpty &&
-      groups.isEmpty &&
-      personas.isEmpty &&
-      worlds.isEmpty;
-
-  int get totalItems =>
-      characters.length + groups.length + personas.length + worlds.length;
-
-  ReunificationDiff({
-    required this.characters,
-    required this.groups,
-    required this.personas,
-    required this.worlds,
-  });
-}
-
-/// A character found only in the stable DB (not in beta).
-class StableOnlyCharacter {
-  final String id;
-  final String name;
-  final String? imagePath;
-  final int sessionCount;
-
-  StableOnlyCharacter({
-    required this.id,
-    required this.name,
-    this.imagePath,
-    this.sessionCount = 0,
-  });
-}
+part 'db_reunification_service.diff.dart';
 
 /// One-time service that reunifies the split beta/stable databases
 /// on the first launch of 0.9.0 stable.

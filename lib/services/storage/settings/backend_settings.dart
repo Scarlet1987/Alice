@@ -29,6 +29,8 @@ import 'remote_api_key_vault.dart';
 import '../secure_credential_store.dart';
 import 'worker_backend_settings.dart';
 
+part 'backend_settings.gpu.dart';
+
 /// Backend, remote API, reasoning, Kobold launch flags, model/kcpps paths,
 /// GPU/context etc.
 ///
@@ -44,7 +46,8 @@ class BackendSettings
         SettingsBase,
         WorkerBackendFields,
         KoboldLaunchFields,
-        ChatContextFields {
+        ChatContextFields,
+        BackendGpuFields {
   BackendSettings({SecureCredentialStore? secureStore})
     : _secureStore = secureStore ?? SecureCredentialStore.secure();
 
@@ -70,15 +73,6 @@ class BackendSettings
   String? _lastUsedModelPath;
   String? _activeKcppsPath;
   bool _kcppsHasModel = false;
-
-  bool? _useCublas;
-  bool? _useVulkan;
-  bool? _useRocm;
-  bool _flashAttentionEnabled = true;
-  bool _mlockEnabled = false; // was on everywhere; pins the model in RAM
-  int _blasBatchSize = 512;
-  int _gpuId = 0;
-  int _gpuLayers = 0;
 
   @override
   String get backendType => _backendType;
@@ -459,68 +453,6 @@ class BackendSettings
     } else {
       await prefs?.remove(k('active_kcpps_path'));
     }
-    notify();
-  }
-
-  Future<void> setUseCublas(bool? value) async {
-    _useCublas = value;
-    if (value != null) {
-      await prefs?.setBool(k('use_cublas'), value);
-    } else {
-      await prefs?.remove(k('use_cublas'));
-    }
-    notify();
-  }
-
-  Future<void> setUseVulkan(bool? value) async {
-    _useVulkan = value;
-    if (value != null) {
-      await prefs?.setBool(k('use_vulkan'), value);
-    } else {
-      await prefs?.remove(k('use_vulkan'));
-    }
-    notify();
-  }
-
-  Future<void> setUseRocm(bool? value) async {
-    _useRocm = value;
-    if (value != null) {
-      await prefs?.setBool(k('use_rocm'), value);
-    } else {
-      await prefs?.remove(k('use_rocm'));
-    }
-    notify();
-  }
-
-  Future<void> setFlashAttentionEnabled(bool value) async {
-    _flashAttentionEnabled = value;
-    await prefs?.setBool(k('flash_attention_enabled'), value);
-    // Switching it back on is asking ROCm to try it again.
-    if (value) await retryRocmFlashAttention();
-    notify();
-  }
-
-  Future<void> setMlockEnabled(bool value) async {
-    _mlockEnabled = value;
-    await prefs?.setBool(k('mlock_enabled'), value);
-    notify();
-  }
-
-  Future<void> setBlasBatchSize(int value) async {
-    _blasBatchSize = value;
-    await prefs?.setInt(k('blas_batch_size'), value);
-    notify();
-  }
-
-  Future<void> setGpuId(int value) async {
-    _gpuId = value;
-    await prefs?.setInt(k('gpu_id'), value);
-    notify();
-  }
-
-  Future<void> setGpuLayers(int value) async {
-    _gpuLayers = value;
-    await prefs?.setInt(k('gpu_layers'), value);
     notify();
   }
 

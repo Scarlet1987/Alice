@@ -52,6 +52,7 @@ part 'image_gen_service.nano_models.dart';
 part 'image_gen_service.payload.dart';
 part 'image_gen_service.native.dart';
 part 'image_gen_service.clients.dart';
+part 'image_gen_service.comfy_catalog.dart';
 
 /// Service for generating images via the remote API. Studio's host is
 /// [ImageGenSettings.imageRemoteApiUrl] (Nano / OpenRouter chips); keys
@@ -355,52 +356,6 @@ class ImageGenService extends ChangeNotifier {
       return [];
     }
   }
-
-  /// Native backend model discovery — lists model files from the configured
-  /// model directories. Replaces the old ComfyUI /object_info discovery.
-  /// [baseUrl] is ignored (kept for signature compatibility).
-  Future<List<String>> fetchComfyModels(String baseUrl) =>
-      _ensureNative.listModels();
-
-  /// Model catalog from the native backend's model directories.
-  /// [baseUrl] is ignored (kept for signature compatibility).
-  Future<ComfyFileCatalog> fetchComfyCatalog(String baseUrl) async {
-    final models = await _ensureNative.listModels();
-    return ComfyFileCatalog(checkpoints: models);
-  }
-
-  /// Workflow templates do not exist in the native backend.
-  /// Returns empty. [baseUrl] is ignored (kept for signature compatibility).
-  Future<List<dynamic>> fetchComfyCreateTemplates(String baseUrl) async => [];
-
-  /// LoRAs from the native backend's model directories.
-  /// [baseUrl] is ignored (kept for signature compatibility).
-  Future<List<LoraOption>> fetchComfyLoras(String baseUrl) async {
-    final models = await _ensureNative.listModels();
-    final loraFiles = models
-        .where((m) => m.toLowerCase().contains('lora'))
-        .toList();
-    return loraFiles.map((n) => ImageModelFamily.classifyLora(n)).toList();
-  }
-
-  /// Samplers supported by the native backend.
-  /// [baseUrl] is ignored (kept for signature compatibility).
-  Future<List<String>> fetchComfySamplers(String baseUrl) async => const [
-    'euler',
-    'euler_ancestral',
-    'dpmpp_2m',
-    'dpmpp_sde',
-    'ddim',
-  ];
-
-  /// Schedulers supported by the native backend.
-  /// [baseUrl] is ignored (kept for signature compatibility).
-  Future<List<String>> fetchComfySchedulers(String baseUrl) async => const [
-    'normal',
-    'karras',
-    'exponential',
-    'sgm_uniform',
-  ];
 
   /// Fetch LoRAs from an A1111 / Forge / SD.Next server, enriched with
   /// base-model family.
