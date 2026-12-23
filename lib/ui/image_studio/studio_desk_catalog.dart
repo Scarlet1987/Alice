@@ -70,10 +70,18 @@ extension on _StudioDeskState {
     final url = drawThings
         ? '${settings.drawThingsGrpcHost}:${settings.drawThingsGrpcPort}'
         : settings.localImageGenUrl;
-    if (!force && _catalogUrl == url) return;
+    if (!force &&
+        (_catalogUrl == url ||
+            _catalogUrl == 'up:$url' ||
+            _catalogUrl == 'down:$url')) {
+      return;
+    }
     final gen = _service();
     if (gen == null) return;
-    final up = force ? await gen.testLocalConnection(url) : true;
+    // Always probe: the stove's Connected status reads the up:/down:
+    // mark, and assuming up on the first listing left A1111 showing
+    // Not connected forever after the Check button was removed.
+    final up = await gen.testLocalConnection(url);
     final models = !up
         ? const <String>[]
         : drawThings
@@ -104,7 +112,7 @@ extension on _StudioDeskState {
       loras: drawThings ? listing.names : a1111Loras,
       samplers: samplers,
       schedulers: schedulers,
-      url: force ? (up ? 'up:$url' : 'down:$url') : url,
+      url: up ? 'up:$url' : 'down:$url',
     );
     if (drawThings) {
       _rememberLoraFacts(

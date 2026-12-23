@@ -316,6 +316,7 @@ class _StudioDeskState extends State<StudioDesk> {
     if (backend == 'comfyui') return report?.objectInfo != null;
     if (backend == 'drawthings') return _drawThingsListed;
     if (backend == 'remote') return _remoteListed;
+    if (backend == 'native') return true; // built-in: nothing to connect to
     return (_catalogUrl ?? '').startsWith('up:');
   }
 

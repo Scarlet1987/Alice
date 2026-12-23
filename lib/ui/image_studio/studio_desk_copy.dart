@@ -142,6 +142,8 @@ String studioBackendName(String backend) {
       return 'Automatic1111';
     case 'drawthings':
       return 'Draw Things';
+    case 'native':
+      return 'Built-in';
     default:
       return 'Remote';
   }
