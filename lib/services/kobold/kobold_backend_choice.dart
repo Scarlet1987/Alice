@@ -16,8 +16,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
-import 'dart:io';
-
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/gpu_backend_resolver.dart';
 import 'package:front_porch_ai/utils/utils.dart';
@@ -128,6 +126,16 @@ KoboldBackendChoice koboldBackendFor({
   int? presetGpuId,
 }) {
   final apple = unified ?? hardware?.hasMetal ?? false;
+  // Apple hardware is one pool of memory whatever the switches say: no
+  // CUDA/Vulkan/ROCm switch names a backend there. (Dormant since macOS
+  // support was dropped — hasMetal is always false on Windows/Linux — but
+  // the unified-memory model is kept, and this is its rule.)
+  if (apple && preset == null) {
+    return const KoboldBackendChoice(
+      backend: KoboldGpuBackend.none,
+      unified: true,
+    );
+  }
   if (preset != null) {
     return KoboldBackendChoice(
       backend: preset,
