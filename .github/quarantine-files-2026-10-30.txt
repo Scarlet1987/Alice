@@ -32,15 +32,11 @@ test/ui/settings/kobold_status_card_leave_test.dart
 test/ui/settings/kobold_status_card_speed_test_test.dart
 test/ui/image_studio/expression_prompt_rules_pack_journey_test.dart
 test/ui/image_studio/expression_workspace_test.dart
-test/ui/image_studio/studio_dialog_desk_test.dart
 test/ui/image_studio/workspace_description_guard_test.dart
 test/ui/image_studio/expression_workspace_review_test.dart
-test/ui/image_studio/studio_desk_a1111_refresh_test.dart
 test/ui/image_studio/studio_graph_filter_test.dart
 test/ui/image_studio/draw_things_desk_catalog_test.dart
 test/ui/image_studio/studio_model_sheet_test.dart
-test/ui/image_studio/studio_desk_settings_test.dart
-test/ui/image_studio/studio_desk_test.dart
 test/ui/alice_home_test.dart
 test/services/expression_prompt_rules_flight_test.dart
 test/services/web/image_desk_catalog_test.dart

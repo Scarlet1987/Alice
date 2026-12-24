@@ -100,7 +100,12 @@ void main() {
     expect(await service.refreshA1111Loras(url), isFalse);
   });
 
-  testWidgets('a re-check asks first, so a file downloaded since is listed', (
+  // The desk has no Check/re-check button any more (engine setup lives
+  // in Settings → Engine resources): it lists what the server has when
+  // it opens, stale LoRA list included, and never asks for a refresh.
+  // refreshA1111Loras itself is covered by the service tests above and
+  // still runs after a CivitAI download.
+  testWidgets('the desk lists on open, without asking for a re-check', (
     tester,
   ) async {
     final service = ImageGenService(storage);
@@ -119,26 +124,33 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Check'));
     for (var i = 0; i < 30; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump();
-      if (find.textContaining('2 LoRAs').evaluate().isNotEmpty) break;
+      if (a1111.asked.contains('GET /sdapi/v1/loras')) break;
     }
+    await tester.pumpAndSettle();
 
-    expect(a1111.asked, contains('POST /sdapi/v1/refresh-loras'));
+    expect(find.text('Check'), findsNothing);
+    expect(find.text('Automatic1111 · Connected'), findsOneWidget);
+    expect(a1111.asked, contains('GET /sdapi/v1/loras'));
     expect(
-      a1111.asked.indexOf('POST /sdapi/v1/refresh-loras'),
-      lessThan(a1111.asked.lastIndexOf('GET /sdapi/v1/loras')),
-      reason: 'asked before it was listed',
+      a1111.asked,
+      isNot(contains('POST /sdapi/v1/refresh-loras')),
+      reason: 'no re-check affordance on the desk',
     );
-    expect(find.textContaining('2 LoRAs'), findsOneWidget);
+
+    // The LoRA sheet shows the server's list as it stands: 'old' is
+    // there, the since-downloaded file is not, until a refresh runs.
+    await tester.ensureVisible(find.textContaining('Advanced'));
+    await tester.tap(find.textContaining('Advanced'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add style pack'));
+    await tester.tap(find.text('Add style pack'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('old'), findsWidgets);
+    expect(find.textContaining('downloaded'), findsNothing);
   });
 }

@@ -33,6 +33,9 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('studio-desk');
     addTearDown(() => dir.deleteSync(recursive: true));
     final storage = StorageService.sandbox(dir.path);
+    // Backend choice lives in Settings → Engine resources; the desk
+    // header only reports it, so the test sets it the way Settings does.
+    await storage.imageGenSettings.setImageGenBackend('a1111');
     final page = File(
       'lib/ui/image_studio/studio_view.dart',
     ).readAsStringSync();
@@ -55,12 +58,7 @@ void main() {
       find.widgetWithText(FilledButton, 'Generate'),
     );
     expect(generate().onPressed, isNull);
-
-    await tester.tap(find.text('Change…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Automatic1111'));
-    await tester.pumpAndSettle();
-    expect(storage.imageGenSettings.imageGenBackend, 'a1111');
+    expect(find.text('Change…'), findsNothing);
 
     await tester.tap(find.text('Change model'));
     await tester.pumpAndSettle();

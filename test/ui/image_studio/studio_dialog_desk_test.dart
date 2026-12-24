@@ -128,19 +128,16 @@ void main() {
     );
     expect(find.text('make a new portrait'), findsOneWidget);
     expect(find.text('change this portrait'), findsOneWidget);
-    expect(find.text('Connection'), findsOneWidget);
-    expect(find.text('Change…'), findsOneWidget);
-    expect(find.text('Change graph'), findsNothing);
-    expect(find.text('Change model'), findsOneWidget);
-    expect(find.text('Get a model from CivitAI'), findsOneWidget);
-    expect(find.text('Get a LoRA from CivitAI'), findsOneWidget);
-    expect(find.text('Add'), findsOneWidget);
-    expect(find.text('This graph also loads'), findsOneWidget);
-    expect(find.text(kStudioLoraFamilyNote), findsOneWidget);
+    // Engine status is read-only on the desk; choice lives in Settings.
+    expect(find.text('Image engine'), findsOneWidget);
     expect(
-      find.text('Workflow · Text to image · z_image_turbo'),
+      find.text('Change the image engine in Settings → Engine resources.'),
       findsOneWidget,
     );
+    expect(find.text('Change…'), findsNothing);
+    expect(find.text('Change graph'), findsNothing);
+    expect(find.text('Change model'), findsOneWidget);
+    expect(find.text('Find a new drawing AI'), findsOneWidget);
     expect(find.text('Model search'), findsNothing);
     expect(find.text('Graph search'), findsNothing);
     expect(find.text('Graph upload'), findsNothing);
@@ -159,6 +156,15 @@ void main() {
     expect(find.text('Sampler'), findsOneWidget);
     expect(find.text('Scheduler'), findsOneWidget);
     // Every setting a generate reads has a control here.
+    // No graph support rows any more: studioSupport is empty since the
+    // ComfyUI graph loader went away.
+    expect(find.text('Extra files this setup loads'), findsNothing);
+    expect(
+      find.text('Workflow · Text to image · z_image_turbo'),
+      findsOneWidget,
+    );
+    expect(find.text('Find a style pack'), findsOneWidget);
+    expect(find.text('Add style pack'), findsOneWidget);
     expect(find.text('Seed'), findsOneWidget);
     expect(find.text('Negative prompt'), findsOneWidget);
     expect(find.text('Review AI prompts before generating'), findsOneWidget);
@@ -198,12 +204,12 @@ void main() {
     await show(tester, find.text('Change model'));
     await tester.tap(find.text('Change model'));
     await tester.pump();
-    expect(find.text('Change model — Create'), findsOneWidget);
-    expect(find.text('Search families or files'), findsOneWidget);
+    expect(find.text('Choose a drawing AI'), findsOneWidget);
+    expect(find.text('Search by name'), findsOneWidget);
     await tester.tap(find.text('Close').last);
     await tester.pump();
-    await show(tester, find.text('Get a model from CivitAI'));
-    await tester.tap(find.text('Get a model from CivitAI'));
+    await show(tester, find.text('Find a new drawing AI'));
+    await tester.tap(find.text('Find a new drawing AI'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Get a model from CivitAI'), findsWidgets);
@@ -312,7 +318,7 @@ void main() {
         );
       },
     );
-    expect(find.text('This graph also loads'), findsNothing);
+    expect(find.text('Extra files this setup loads'), findsNothing);
     expect(find.text('Text encoder'), findsNothing);
     expect(find.text('VAE'), findsNothing);
     expect(find.text('Change graph'), findsNothing);

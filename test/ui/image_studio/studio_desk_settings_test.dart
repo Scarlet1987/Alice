@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // What the image settings surface has to do, asked of the desk: the backend
-// can be chosen and is saved, a local server's status and files are shown and
-// its LoRAs can be put in a slot (Automatic1111 included), the ComfyUI address
-// can be changed, the size is chosen and saved, and a remote host says whose
+// is reported read-only (chosen in Settings → Engine resources), a local
+// server's status is shown and its LoRAs can be put in a slot (Automatic1111
+// included), the size is chosen and saved, and a remote host says whose
 // account it bills (or that there is no key). The settings dialog is the desk.
 
 import 'dart:io';
@@ -91,25 +91,25 @@ void main() {
   }
 
   group('the backend', () {
-    testWidgets('is chosen from the desk and saved', (tester) async {
-      await storage.imageGenSettings.setImageGenBackend('comfyui');
-      await pump(tester, const StudioDesk());
+    // The desk header is read-only by design: backend choice lives in
+    // Settings → Engine resources, and the desk only reports it.
+    testWidgets('is reported read-only, with where to change it', (
+      tester,
+    ) async {
+      await storage.imageGenSettings.setImageGenBackend('a1111');
+      await pump(
+        tester,
+        const StudioDesk(),
+        service: _ReachableA1111(storage),
+      );
 
-      await tester.tap(find.text('Change…'));
-      await tester.pumpAndSettle();
-      expect(find.text('Remote'), findsOneWidget);
-      expect(find.text('ComfyUI'), findsWidgets);
-      expect(find.text('Automatic1111'), findsOneWidget);
-
-      await tester.tap(find.text('Automatic1111'));
-      await tester.pumpAndSettle();
-      expect(storage.imageGenSettings.imageGenBackend, 'a1111');
-
-      await tester.tap(find.text('Change…'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Remote'));
-      await tester.pumpAndSettle();
-      expect(storage.imageGenSettings.imageGenBackend, 'remote');
+      expect(find.text('Image engine'), findsOneWidget);
+      expect(find.text('Automatic1111 · Connected'), findsOneWidget);
+      expect(
+        find.text('Change the image engine in Settings → Engine resources.'),
+        findsOneWidget,
+      );
+      expect(find.text('Change…'), findsNothing);
     });
   });
 
@@ -118,17 +118,13 @@ void main() {
       await storage.imageGenSettings.setImageGenBackend('a1111');
     });
 
-    testWidgets('says what its server has when it is checked', (tester) async {
+    testWidgets('is checked on its own and shown Connected', (tester) async {
       final service = _ReachableA1111(storage);
       await pump(tester, const StudioDesk(), service: service);
 
-      await tester.tap(find.text('Check'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Reachable · 0 diffusion files · 2 LoRAs'),
-        findsOneWidget,
-      );
+      // No Check button: the desk probes the server when it opens.
+      expect(find.text('Check'), findsNothing);
+      expect(find.text('Automatic1111 · Connected'), findsOneWidget);
       expect(
         service.asked,
         contains(
@@ -169,30 +165,14 @@ void main() {
         const StudioDesk(),
         service: _ReachableA1111(storage, up: false),
       );
-      await tester.tap(find.text('Check'));
-      await tester.pumpAndSettle();
-      expect(find.text('Not running'), findsOneWidget);
-      expect(find.textContaining('Reachable'), findsNothing);
+      expect(find.text('Automatic1111 · Not connected'), findsOneWidget);
+      expect(find.text('Automatic1111 · Connected'), findsNothing);
     });
   });
 
-  group('ComfyUI', () {
-    testWidgets('shows its address, and the address can be changed', (
-      tester,
-    ) async {
-      await storage.imageGenSettings.setImageGenBackend('comfyui');
-      await pump(tester, const StudioDesk());
-
-      // The address is a visible field now, not a tap that opens a dialog.
-      final address = find.widgetWithText(TextField, 'ComfyUI address');
-      expect(find.text(storage.imageGenSettings.comfyUiUrl), findsOneWidget);
-      await tester.enterText(address, 'http://10.0.0.5:8188');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-
-      expect(storage.imageGenSettings.comfyUiUrl, 'http://10.0.0.5:8188');
-    });
-  });
+  // No ComfyUI address test: the server is gone, the native backend
+  // needs no address, and no address field exists on the desk or in
+  // Settings (see the retired studio_comfy_address_test).
 
   group('the size', () {
     testWidgets('is chosen from the chips and saved', (tester) async {
