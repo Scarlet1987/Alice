@@ -91,7 +91,10 @@ test.describe('signing in', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test('a wrong password says so; the right one opens the library', async ({ page, allowHttp }) => {
-    allowHttp((url, status) => status === 401 && /\/api\/(auth\/login|auth\/state|chat\/state)/.test(url));
+    // Before sign-in the shell still asks for auth/chat state and settings;
+    // unauthenticated, each is answered 401 until the right password lands.
+    // Those expected 401s are allowed for this journey only.
+    allowHttp((url, status) => status === 401 && /\/api\/(auth\/login|auth\/state|chat\/state|settings)/.test(url));
     await page.goto('/');
     await page.getByLabel('Username').fill(process.env.FPAI_USER!);
     await page.getByLabel('Password').fill('not-the-password');
