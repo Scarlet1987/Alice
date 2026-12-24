@@ -27,9 +27,10 @@ import 'package:front_porch_ai/services/security/verify_sha256.dart';
 /// Tailscale pipelines so every download→execute path fails closed the same
 /// way: a missing or mismatched checksum deletes the staged file and throws.
 ///
-/// A checksum is only ever trusted from a file published alongside the
-/// release it covers (a `SHA256SUMS` manifest or a per-asset `.sha256`).
-/// Hash values are never hardcoded here.
+/// A checksum is only ever trusted from the release it covers: a
+/// `SHA256SUMS` manifest or per-asset `.sha256` published with it, or the
+/// SHA-256 digest GitHub itself computes for the release asset and reports
+/// in the release API metadata. Hash values are never hardcoded here.
 final _sha256Hex = RegExp(r'^[0-9a-fA-F]{64}$');
 
 /// Parses one entry out of a `SHA256SUMS`-style manifest (`<hex>  <name>` or
@@ -76,6 +77,26 @@ String? findChecksumAssetUrl(List<dynamic> assets, String assetName) {
     if (name == 'SHA256SUMS') sumsUrl = url;
   }
   return sumsUrl;
+}
+
+/// The SHA-256 GitHub computed for [assetName] in a release asset list:
+/// the asset's `digest` field, `sha256:<64 hex>`, as the release API
+/// reports it. Returns the bare hex, or null when the asset is absent or
+/// its digest is missing or malformed — a fail-closed case for the caller,
+/// never a "proceed unverified" case. Upstream releases that publish no
+/// checksum file (KoboldCpp) still carry this digest on every asset.
+String? findGitHubAssetDigest(List<dynamic> assets, String assetName) {
+  for (final asset in assets) {
+    if (asset is! Map) continue;
+    if (asset['name'] != assetName) continue;
+    final digest = asset['digest'];
+    if (digest is! String) return null;
+    final hex = digest.trim().toLowerCase();
+    if (!hex.startsWith('sha256:')) return null;
+    final bare = hex.substring('sha256:'.length);
+    return _sha256Hex.hasMatch(bare) ? bare : null;
+  }
+  return null;
 }
 
 /// Fetches the expected SHA-256 for [assetName] from a published checksum

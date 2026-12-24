@@ -13,6 +13,7 @@
 
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:front_porch_ai/services/backend_manager.dart';
 import 'package:front_porch_ai/services/kobold_admin_swap.dart';
@@ -118,6 +119,11 @@ void main() {
         'http://127.0.0.1:${server.port}/koboldcpp',
       );
       addTearDown(manager.dispose);
+      // The version lookup failed (checkForUpdates above does nothing, so
+      // no version is known), but the download is still verified against
+      // the digest GitHub reports for the asset — seeded here as that
+      // lookup would have reported it for these bytes.
+      manager.seedRemoteAssetDigest(sha256.convert(body).toString());
 
       await manager.downloadBackend();
 

@@ -8,6 +8,7 @@
 // Settings page uses; what it writes is checked on disk.
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:front_porch_ai/services/backend_manager.dart';
@@ -87,7 +88,14 @@ void main() {
     }))!;
     addTearDown(manager.dispose);
     if (remote != null) {
-      manager.seedRemoteVersion(remote, assetSize: body.length);
+      // As the GitHub lookup would report it: version, asset size, and the
+      // SHA-256 digest GitHub computed for the asset — the download is
+      // verified against that digest before it installs.
+      manager.seedRemoteVersion(
+        remote,
+        assetSize: body.length,
+        assetDigest: sha256.convert(body).toString(),
+      );
     }
     final gate = await tester.runAsync(
       () => manager.updateGate(autoCheck: true),

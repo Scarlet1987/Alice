@@ -132,11 +132,26 @@ extension BackendManagerGate on BackendManager {
     );
   }
 
-  /// Stands in for the GitHub lookup in tests.
+  /// Stands in for the GitHub lookup in tests: the release version, the
+  /// engine asset's size, and the SHA-256 digest GitHub reports for it.
   @visibleForTesting
-  void seedRemoteVersion(String version, {int? assetSize}) {
+  void seedRemoteVersion(
+    String version, {
+    int? assetSize,
+    String? assetDigest,
+  }) {
     _remoteVersion = version;
     _remoteAssetSize = assetSize;
+    _remoteAssetDigest = assetDigest;
+    notifyListeners();
+  }
+
+  /// Stands in for just the asset digest from the GitHub lookup, for a
+  /// test whose version lookup failed but whose download is still the
+  /// verified one.
+  @visibleForTesting
+  void seedRemoteAssetDigest(String? assetDigest) {
+    _remoteAssetDigest = assetDigest;
     notifyListeners();
   }
 

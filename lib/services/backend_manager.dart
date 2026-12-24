@@ -28,6 +28,7 @@ import 'package:front_porch_ai/services/storage_service.dart';
 import 'package:front_porch_ai/services/hardware_service.dart';
 import 'package:front_porch_ai/services/update_service.dart';
 import 'package:front_porch_ai/services/security/release_checksums.dart';
+import 'package:front_porch_ai/services/security/verify_sha256.dart';
 import 'package:front_porch_ai/utils/utils.dart';
 
 part 'backend_manager.download.dart';
@@ -47,9 +48,14 @@ class BackendManager extends ChangeNotifier {
   int? _remoteAssetSize;
   // Download URL of the release's published checksum source (a SHA256SUMS
   // manifest or a per-asset .sha256 for the engine binary), captured in
-  // checkForUpdates. Null when the release publishes no hash — the engine
-  // download then fails closed instead of swapping an unverified binary.
+  // checkForUpdates.
   String? _remoteChecksumUrl;
+  // The SHA-256 GitHub computed for the engine asset itself, from the same
+  // release metadata. KoboldCpp publishes no checksum file, so this digest
+  // is the hash the download is verified against. Both null — no published
+  // hash at all — and the download fails closed instead of swapping an
+  // unverified binary.
+  String? _remoteAssetDigest;
   bool _isCheckingVersion = false;
   String? _versionError;
 
@@ -117,10 +123,8 @@ class BackendManager extends ChangeNotifier {
 
   /// [hardwareService] supplies CUDA/ROCm status in production (wired in
   /// main.providers.dart) so BackendManager doesn't spawn duplicate probes.
-  BackendManager(
-    this._storageService, {
-    HardwareService? hardwareService,
-  }) : _hardwareService = hardwareService {
+  BackendManager(this._storageService, {HardwareService? hardwareService})
+    : _hardwareService = hardwareService {
     // Don't _init() here: _storageService.backendSettings reads null until
     // StorageService finishes loading, so the first init saw useRocm=null
     // (logged false) and the storage-ready notify re-ran it (logged true) —
@@ -280,14 +284,15 @@ class BackendManager extends ChangeNotifier {
           final tag = (body['tag_name'] as String?) ?? '';
           _remoteVersion = tag.replaceFirst(RegExp(r'^[vV]'), '');
           final exeName = _getExecutableName();
-          // The only trusted hash source: a SHA256SUMS manifest or a
-          // per-asset .sha256 published with this LostRuins/koboldcpp
-          // release. v1.124.2 publishes neither, so this stays null and
-          // the download fails closed until upstream publishes one.
-          _remoteChecksumUrl = findChecksumAssetUrl(
-            (body['assets'] as List?) ?? [],
-            exeName,
-          );
+          // The trusted hash sources, both from this LostRuins/koboldcpp
+          // release's own metadata: a SHA256SUMS manifest or per-asset
+          // .sha256 if upstream ever publishes one, and the SHA-256 digest
+          // GitHub computes for the engine asset. KoboldCpp publishes no
+          // checksum file, so the digest is what the download verifies
+          // against; if neither is present it fails closed.
+          final assets = (body['assets'] as List?) ?? [];
+          _remoteChecksumUrl = findChecksumAssetUrl(assets, exeName);
+          _remoteAssetDigest = findGitHubAssetDigest(assets, exeName);
           for (final a in (body['assets'] as List?) ?? []) {
             if (a['name'] == exeName) {
               _remoteAssetSize = a['size'] as int?;
