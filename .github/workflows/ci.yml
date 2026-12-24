@@ -134,11 +134,23 @@ jobs:
         # Without this exclusion, the main job would still fail on the
         # quarantined files and the separate job would change nothing.
         # To un-quarantine a file, delete its line from that list.
+        #
+        # Serial kill tests (2026-12-23, maintainer direction): the two
+        # kobold real-process kill files are EXCLUDED here and run in the
+        # dedicated serial step right below. They spawn and kill real
+        # stand-in engine processes and assert on process-table state; under
+        # --concurrency=4 on CI runners they fail (run 51472395966: 5 fails,
+        # all in these two files) even after the poll-retry harness in
+        # a8a561c5. This is the "serialise that file" fix the note above
+        # prescribes — NOT quarantine: the serial step is in this same job
+        # and still blocks. Do not also list these files in the quarantine
+        # list, or they would run twice.
         run: |
           mapfile -t ALL_FILES < <(find test -name '*_test.dart' | sort)
           mapfile -t QUARANTINED < <(grep -v '^#' .github/quarantine-files-2026-10-30.txt | grep -v '^$' | sort)
-          mapfile -t MAIN_FILES < <(comm -23 <(printf '%s\n' "${ALL_FILES[@]}") <(printf '%s\n' "${QUARANTINED[@]}"))
-          echo "Main run: ${#MAIN_FILES[@]} files (quarantined: ${#QUARANTINED[@]})"
+          SERIAL_FILES=(test/services/kobold_owned_kill_test.dart test/services/kobold_orphan_sweep_log_test.dart)
+          mapfile -t MAIN_FILES < <(comm -23 <(printf '%s\n' "${ALL_FILES[@]}") <(printf '%s\n' "${QUARANTINED[@]}" "${SERIAL_FILES[@]}" | sort))
+          echo "Main run: ${#MAIN_FILES[@]} files (quarantined: ${#QUARANTINED[@]}, serial kill tests: ${#SERIAL_FILES[@]})"
           flutter test --concurrency=4 --reporter expanded --exclude-tags golden "${MAIN_FILES[@]}"
         # 30, not 20: the suite is 8,960 tests and ran 18 to 21 minutes on
         # every Rawhide push of 2026-10-07, so 20 was a coin flip (two runs
@@ -146,6 +158,20 @@ jobs:
         # licence: a suite that creeps toward 30 needs a slow test found and
         # fixed, as the note above says, not another raise.
         timeout-minutes: 30
+
+      # The two real-process kill files excluded from the concurrent run
+      # above, serialised (--concurrency=1) so no other test file is
+      # spawning/killing processes alongside them. Same job, still
+      # blocking — a failure here fails `test` exactly as before.
+      # `if: !cancelled()` so a main-run failure does not hide whether
+      # these passed; both results land in one run's log.
+      - name: Run real-process kill tests (serial)
+        if: ${{ !cancelled() }}
+        run: |
+          flutter test --concurrency=1 --reporter expanded \
+            test/services/kobold_owned_kill_test.dart \
+            test/services/kobold_orphan_sweep_log_test.dart
+        timeout-minutes: 10
 
   # Quarantine job (2026-10-30): runs ONLY the files listed in
   # .github/quarantine-files-2026-10-30.txt, from CI run 40744899304
