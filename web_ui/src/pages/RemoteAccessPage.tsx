@@ -6,6 +6,11 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api, ApiError } from '../api/client';
 import { StepUpFields } from '../components/StepUpFields';
 
+// Tailscale only: the host's TunnelManager.status() sends port +
+// tailscale + portForward. The ngrok provider was removed 2026-10-19;
+// this page kept reading a `ngrok` field the host no longer sends and
+// threw on `.running` every visit until the dead section was removed
+// (2026-12-23, RemoteAccessPage.test.tsx pins the host payload shape).
 interface TunnelState {
   installed: boolean;
   running: boolean;
@@ -16,14 +21,10 @@ interface TunnelState {
   magicDnsName?: string | null;
   enableHttpsUrl?: string;
   httpsState?: string | null;
-  // ngrok
-  authTokenUrl?: string;
-  hasAuthToken?: boolean;
 }
 interface RemoteStatus {
   port: number;
   tailscale: TunnelState;
-  ngrok: TunnelState;
   portForward: { port: number; hint: string };
 }
 
@@ -55,7 +56,6 @@ function TunnelResult({ url }: { url: string }) {
 
 export function RemoteAccessPage() {
   const [status, setStatus] = useState<RemoteStatus | null>(null);
-  const [ngrokToken, setNgrokToken] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [totpEnabled, setTotpEnabled] = useState(false);
@@ -112,7 +112,7 @@ export function RemoteAccessPage() {
     : 'Turning a tunnel on publishes this app beyond this computer — confirm your web login password.';
 
   if (!status) return <div className="centered"><div className="spinner" /></div>;
-  const { tailscale: ts, ngrok } = status;
+  const { tailscale: ts } = status;
 
   return (
     <div className="page">
@@ -125,9 +125,9 @@ export function RemoteAccessPage() {
         <div className="callout">
           You're on an insecure connection, so this can't be installed as an app
           (no offline / push / mic). For full mobile install, use
-          <strong> Tailscale</strong> (recommended) or <strong>ngrok</strong> below —
-          both give a real, warning-free HTTPS address. A plain home-network
-          address works in a browser tab only.
+          <strong> Tailscale</strong> below — it gives a real, warning-free
+          HTTPS address. A plain home-network address works in a browser
+          tab only.
         </div>
       )}
 
@@ -215,81 +215,6 @@ export function RemoteAccessPage() {
                 HTTPS not turning on? Enable certificates for your tailnet (one-time, free)
               </a>
             )}
-          </>
-        )}
-      </section>
-
-      {/* ── ngrok ──────────────────────────────────────────────── */}
-      <section className="card">
-        <div className="card-head">
-          <h3>ngrok</h3>
-          {ngrok.running && <span className="pill ok">running</span>}
-        </div>
-
-        {!ngrok.installed ? (
-          <>
-            <p className="muted">
-              ngrok exposes this machine over a temporary public HTTPS URL — handy
-              for quick sharing.
-            </p>
-            <ol className="steps">
-              <li>Install ngrok and create a free account.</li>
-              <li>Copy your authtoken, paste it here, then Start.</li>
-            </ol>
-            <a className="btn-link primary" href={ngrok.installUrl} target="_blank" rel="noreferrer">
-              Download ngrok
-            </a>
-          </>
-        ) : ngrok.url ? (
-          <>
-            <TunnelResult url={ngrok.url} />
-            <button
-              disabled={busy === 'ng'}
-              onClick={() => act('ng', () => api.post('/api/remote/ngrok', { enable: false }))}
-            >
-              Disable
-            </button>
-          </>
-        ) : (
-          <>
-            {ngrok.hasAuthToken ? (
-              <p className="muted">Authtoken saved.</p>
-            ) : (
-              <label>
-                Auth token
-                <input
-                  type="password"
-                  value={ngrokToken}
-                  onChange={(e) => setNgrokToken(e.target.value)}
-                  placeholder="paste your ngrok authtoken"
-                />
-                {ngrok.authTokenUrl && (
-                  <a className="help-link" href={ngrok.authTokenUrl} target="_blank" rel="noreferrer">
-                    Where do I find my authtoken?
-                  </a>
-                )}
-              </label>
-            )}
-            {stepUpFields(tunnelStepUpReason)}
-            <button
-              className="primary"
-              disabled={
-                busy === 'ng' ||
-                !password ||
-                (!ngrok.hasAuthToken && !ngrokToken)
-              }
-              onClick={() =>
-                act('ng', () =>
-                  api.post('/api/remote/ngrok', {
-                    enable: true,
-                    authToken: ngrokToken || undefined,
-                    ...stepUpBody(),
-                  }),
-                )
-              }
-            >
-              {busy === 'ng' ? 'Starting…' : 'Start ngrok tunnel'}
-            </button>
           </>
         )}
       </section>
