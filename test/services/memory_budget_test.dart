@@ -83,11 +83,15 @@ void main() {
       const EngineFootprint(ramMb: 65536),
     );
     final after = MemoryBudget.estimateNow();
-    expect(after.totalMb, before.totalMb + 65536);
+    // Tolerance, not equality: totalMb includes this process's live RSS,
+    // which drifts by a megabyte or so between estimateNow() calls (the
+    // CI flake this guards). 64 MB of slack still proves the 65536 MB
+    // engine is counted — and, below, that clearing removes it.
+    expect(after.totalMb, closeTo(before.totalMb + 65536, 64));
     expect(after.largestConsumer, MemoryBudget.textEngine);
 
     MemoryBudget.clearEngine(MemoryBudget.textEngine);
-    expect(MemoryBudget.estimateNow().totalMb, before.totalMb);
+    expect(MemoryBudget.estimateNow().totalMb, closeTo(before.totalMb, 64));
   });
 
   test('shortfallMessage names the biggest consumer in plain words', () {
