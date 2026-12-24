@@ -71,8 +71,9 @@ void main() {
       'tavily-desktop-secret',
     );
     expect(
-      (await SharedPreferences.getInstance()).getString(_key),
-      'tavily-desktop-secret',
+      (await SharedPreferences.getInstance()).containsKey(_key),
+      isFalse,
+      reason: 'the key lives only in the secure store, never in prefs',
     );
     expect(find.text('Tavily key saved securely.'), findsOneWidget);
 
