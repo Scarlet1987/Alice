@@ -37,7 +37,6 @@ test/ui/image_studio/expression_workspace_review_test.dart
 test/ui/image_studio/studio_graph_filter_test.dart
 test/ui/image_studio/draw_things_desk_catalog_test.dart
 test/ui/image_studio/studio_model_sheet_test.dart
-test/ui/alice_home_test.dart
 test/services/expression_prompt_rules_flight_test.dart
 test/services/web/image_desk_catalog_test.dart
 test/services/web/image_loader_support_routes_test.dart

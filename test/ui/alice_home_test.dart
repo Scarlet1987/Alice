@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Front Porch AI
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Alice Home ("On your porch") widget tests: the two states that matter
+// Alice Home ("YOUR PORCH") widget tests: the two states that matter
 // are the Verse-3 first run (no characters, no worlds — empty states
 // with create CTAs) and the populated porch (worlds as collapsible
 // tier panels, characters as a grid with Edit + Delete). Navigation
@@ -121,7 +121,7 @@ void main() {
     ) async {
       await pumpHome(tester);
 
-      expect(find.text('On your porch'), findsOneWidget);
+      expect(find.text('YOUR PORCH'), findsOneWidget);
       expect(find.text('No worlds yet'), findsOneWidget);
       expect(find.text('Build your first world'), findsOneWidget);
       expect(find.text('No characters yet'), findsOneWidget);
@@ -135,10 +135,12 @@ void main() {
     ) async {
       await pumpHome(tester);
 
+      await tester.ensureVisible(find.text('Build your first world'));
       await tester.tap(find.text('Build your first world'));
       await tester.pumpAndSettle();
       expect(appState.lastIndex, 3); // Worlds
 
+      await tester.ensureVisible(find.text('Create your first character'));
       await tester.tap(find.text('Create your first character'));
       await tester.pumpAndSettle();
       expect(appState.lastIndex, 2); // Creator
@@ -176,11 +178,13 @@ void main() {
     ) async {
       await pumpHome(tester, worlds: [stage, planet]);
 
-      // Root panel is labeled with tier + name.
+      // Root panel is labeled with tier + name. ('Stage' also heads
+      // the worlds band, so the tier label is not unique on screen.)
       expect(find.text('Aster Stage'), findsOneWidget);
-      expect(find.text('Stage'), findsOneWidget);
+      expect(find.text('Stage'), findsWidgets);
 
       // Drill down: expanding the Stage panel reveals the Planet child.
+      await tester.ensureVisible(find.text('Aster Stage'));
       await tester.tap(find.text('Aster Stage'));
       await tester.pumpAndSettle();
       expect(find.text('Pelion'), findsOneWidget);
@@ -214,6 +218,7 @@ void main() {
     ) async {
       await pumpHome(tester, characters: [mc, npc], settle: false);
 
+      await tester.ensureVisible(find.text('Delete').first);
       await tester.tap(find.text('Delete').first);
       await pumpFrames(tester);
 
