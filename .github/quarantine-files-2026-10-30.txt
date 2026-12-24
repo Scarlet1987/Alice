@@ -42,7 +42,6 @@ test/ui/image_studio/draw_things_desk_catalog_test.dart
 test/ui/image_studio/studio_model_sheet_test.dart
 test/ui/image_studio/studio_desk_settings_test.dart
 test/ui/image_studio/studio_desk_test.dart
-test/golden/emotion/emotion_labels_golden_test.dart
 test/ui/alice_home_test.dart
 test/services/expression_prompt_rules_flight_test.dart
 test/services/web/image_desk_catalog_test.dart
