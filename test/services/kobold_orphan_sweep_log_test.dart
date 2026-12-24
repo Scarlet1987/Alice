@@ -8,6 +8,7 @@
 // sweep matches is pinned against real processes in
 // `kobold_owned_kill_test.dart`; this is the other half of its answer.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -39,20 +40,32 @@ void main() {
     final theirs = Directory(p.join(root.path, 'my tools'))..createSync();
     // Someone's own engine, run from somewhere else: a link to a system
     // tool, because a script's command line begins with its interpreter.
+    // Perl, not a coreutils program: Ubuntu 26.04 (the CI runner since
+    // ubuntu-latest moved) ships uutils coreutils, a multicall binary
+    // that dispatches on the name it was invoked under, so a link named
+    // koboldcpp pointing at sleep exits at once as an unknown program.
     final exe = Link(p.join(theirs.path, 'koboldcpp'))
-      ..createSync('/bin/sleep');
+      ..createSync('/usr/bin/perl');
     // A sleep length unique to this test's temp root, so a stand-in from
     // a concurrently running test file is never mistaken for this one.
     final markerSeconds = '${30 + root.path.hashCode.abs() % 570}';
-    final other = await Process.start(exe.path, [markerSeconds]);
+    final other = await Process.start(exe.path, ['-e', 'sleep $markerSeconds']);
     started.add(other);
+    int? exit;
+    final err = StringBuffer();
+    other.stderr.transform(utf8.decoder).listen(err.write);
+    other.stdout.drain<void>().ignore();
+    other.exitCode.then((code) => exit = code).ignore();
     // Process.start returns at fork; under CI load the child may not have
     // exec'd yet, so pgrep/pkill would not see its real command line.
     // Wait until it is visible under its own path before sweeping, so the
-    // sweep is judged against the process it must leave alone.
+    // sweep is judged against the process it must leave alone. A stand-in
+    // that dies first fails at once, saying how.
     final deadline = DateTime.now().add(const Duration(seconds: 10));
     var seen = <int>{};
-    while (!seen.contains(other.pid) && DateTime.now().isBefore(deadline)) {
+    while (!seen.contains(other.pid) &&
+        exit == null &&
+        DateTime.now().isBefore(deadline)) {
       final out = await Process.run('pgrep', [
         '-f',
         '^${RegExp.escape(exe.path)}( |\$)',
@@ -69,7 +82,9 @@ void main() {
     expect(
       seen,
       contains(other.pid),
-      reason: 'stand-in engine never became visible to pgrep',
+      reason:
+          'stand-in engine never became visible to pgrep '
+          '(exit: $exit, stderr: $err)',
     );
     final log = <String>[];
 

@@ -7,6 +7,7 @@
 // matched every KoboldCpp on the machine. The group runs the real `pkill`
 // and its matcher (`pgrep -f`, same pattern rules) against real processes.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -118,25 +119,43 @@ void main() {
     /// A stand-in engine: a real process whose command line begins with the
     /// path it was started from, which is all the kill pattern looks at. A
     /// link to a system tool, because a script's command line begins with
-    /// its interpreter. Returns only once pgrep can see the process under
-    /// that path, so every assertion after it races nothing.
+    /// its interpreter. The tool is perl, not a coreutils program: Ubuntu
+    /// 26.04 (the CI runner since ubuntu-latest moved) ships uutils
+    /// coreutils, a multicall binary that dispatches on the name it was
+    /// invoked under, so a link named koboldcpp pointing at sleep or tail
+    /// exits at once as an unknown program and pgrep never sees it. Perl
+    /// does not dispatch on its invocation name. Extra [args] ride along in
+    /// the command line after the sleep. Returns only once pgrep can see
+    /// the process under that path, so every assertion after it races
+    /// nothing; a stand-in that dies first fails at once, saying how.
     Future<Process> fakeEngine(
       Directory dir, {
-      String tool = '/bin/sleep',
-      List<String>? args,
+      List<String> args = const [],
     }) async {
       dir.createSync(recursive: true);
-      final exe = Link(p.join(dir.path, 'koboldcpp'))..createSync(tool);
-      final proc = await Process.start(exe.path, args ?? [markerSeconds]);
+      final exe = Link(p.join(dir.path, 'koboldcpp'))
+        ..createSync('/usr/bin/perl');
+      final proc = await Process.start(exe.path, [
+        '-e',
+        'sleep $markerSeconds',
+        ...args,
+      ]);
       started.add(proc);
+      int? exit;
+      final err = StringBuffer();
+      proc.stderr.transform(utf8.decoder).listen(err.write);
+      proc.stdout.drain<void>().ignore();
+      proc.exitCode.then((code) => exit = code).ignore();
       final seen = await matchingWhen(
         '^${RegExp.escape(exe.path)}( |\$)',
-        (pids) => pids.contains(proc.pid),
+        (pids) => pids.contains(proc.pid) || exit != null,
       );
       expect(
         seen,
         contains(proc.pid),
-        reason: 'stand-in engine never became visible to pgrep',
+        reason:
+            'stand-in engine never became visible to pgrep '
+            '(exit: $exit, stderr: $err)',
       );
       return proc;
     }
@@ -175,7 +194,11 @@ void main() {
       // The stand-in engine IS a link to a shared system tool.
       final mine = await fakeEngine(owned);
       final exe = p.join(owned.path, 'koboldcpp');
-      final unrelated = await Process.start('/bin/sleep', const ['30']);
+      // Another copy of the very program the link points at.
+      final unrelated = await Process.start('/usr/bin/perl', const [
+        '-e',
+        'sleep 30',
+      ]);
       started.add(unrelated);
 
       final patterns = koboldOwnedPatterns(exe, isFolder: false);
@@ -185,7 +208,7 @@ void main() {
 
       expect(
         await matchingWhen(
-          r'^/bin/sleep 30$',
+          r'^/usr/bin/perl -e sleep 30$',
           (pids) => pids.contains(unrelated.pid),
         ),
         contains(unrelated.pid),
@@ -204,12 +227,13 @@ void main() {
       final sibling = await fakeEngine(
         Directory(p.join(root.path, 'koboldcpp_bin_old')),
       );
-      // Someone's own engine, loading a model stored in the app's folder.
+      // Someone's own engine, loading a model stored in the app's folder:
+      // the model path is in its command line, its own path is not the
+      // app's folder.
       final model = File(p.join(owned.path, 'model.gguf'))..createSync();
       final borrower = await fakeEngine(
         Directory(p.join(root.path, 'their engine')),
-        tool: '/usr/bin/tail',
-        args: ['-f', model.path],
+        args: [model.path],
       );
       // The old pattern, the bare name, catches every one of them.
       expect(
