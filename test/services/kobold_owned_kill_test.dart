@@ -81,21 +81,10 @@ void main() {
     late Directory owned;
     final started = <Process>[];
 
-    /// A stand-in engine: a real process whose command line begins with the
-    /// path it was started from, which is all the kill pattern looks at. A
-    /// link to a system tool, because a script's command line begins with
-    /// its interpreter.
-    Future<Process> fakeEngine(
-      Directory dir, {
-      String tool = '/bin/sleep',
-      List<String> args = const ['30'],
-    }) async {
-      dir.createSync(recursive: true);
-      final exe = Link(p.join(dir.path, 'koboldcpp'))..createSync(tool);
-      final proc = await Process.start(exe.path, args);
-      started.add(proc);
-      return proc;
-    }
+    // A sleep length unique to this test's temp root, so a stand-in engine
+    // from a concurrently running test file (CI runs --concurrency=4) is
+    // never mistaken for one of this test's in a bare-name match.
+    late String markerSeconds;
 
     Future<Set<int>> matching(String pattern) async {
       final out = await Process.run('pgrep', ['-f', pattern]);
@@ -106,12 +95,59 @@ void main() {
           .toSet();
     }
 
+    /// Polls [pattern] until [test] holds for the matched pids. Process
+    /// visibility is not instant: Process.start returns at fork, and under
+    /// CI load the child may not have exec'd — so not yet show its real
+    /// command line to pgrep — when the next line runs. That race made
+    /// these tests see none of their own engines in CI while passing
+    /// locally. Returns the last matched set either way, so a genuine
+    /// failure still fails on the caller's expect, with the set shown.
+    Future<Set<int>> matchingWhen(
+      String pattern,
+      bool Function(Set<int> pids) test,
+    ) async {
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      var pids = await matching(pattern);
+      while (!test(pids) && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        pids = await matching(pattern);
+      }
+      return pids;
+    }
+
+    /// A stand-in engine: a real process whose command line begins with the
+    /// path it was started from, which is all the kill pattern looks at. A
+    /// link to a system tool, because a script's command line begins with
+    /// its interpreter. Returns only once pgrep can see the process under
+    /// that path, so every assertion after it races nothing.
+    Future<Process> fakeEngine(
+      Directory dir, {
+      String tool = '/bin/sleep',
+      List<String>? args,
+    }) async {
+      dir.createSync(recursive: true);
+      final exe = Link(p.join(dir.path, 'koboldcpp'))..createSync(tool);
+      final proc = await Process.start(exe.path, args ?? [markerSeconds]);
+      started.add(proc);
+      final seen = await matchingWhen(
+        '^${RegExp.escape(exe.path)}( |\$)',
+        (pids) => pids.contains(proc.pid),
+      );
+      expect(
+        seen,
+        contains(proc.pid),
+        reason: 'stand-in engine never became visible to pgrep',
+      );
+      return proc;
+    }
+
     setUp(() async {
       // Resolved, so every spelling below is the one a process really shows
       // (a temp folder can sit behind a symlink).
       final temp = await Directory.systemTemp.createTemp('fpai kill (test)');
       root = Directory(temp.resolveSymbolicLinksSync());
       owned = Directory(p.join(root.path, 'koboldcpp_bin'));
+      markerSeconds = '${30 + root.path.hashCode.abs() % 570}';
     });
 
     tearDown(() async {
@@ -147,8 +183,17 @@ void main() {
 
       await terminateKoboldTree(mine, executablePath: exe, log: (_) {});
 
-      expect(await matching(r'^/bin/sleep 30$'), contains(unrelated.pid));
-      expect(await matching(patterns.first), isEmpty);
+      expect(
+        await matchingWhen(
+          r'^/bin/sleep 30$',
+          (pids) => pids.contains(unrelated.pid),
+        ),
+        contains(unrelated.pid),
+      );
+      expect(
+        await matchingWhen(patterns.first, (pids) => pids.isEmpty),
+        isEmpty,
+      );
     });
 
     test('cleaning up orphans stops the engine in the app\'s folder and '

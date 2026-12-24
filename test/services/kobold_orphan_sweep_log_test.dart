@@ -41,8 +41,36 @@ void main() {
     // tool, because a script's command line begins with its interpreter.
     final exe = Link(p.join(theirs.path, 'koboldcpp'))
       ..createSync('/bin/sleep');
-    final other = await Process.start(exe.path, const ['30']);
+    // A sleep length unique to this test's temp root, so a stand-in from
+    // a concurrently running test file is never mistaken for this one.
+    final markerSeconds = '${30 + root.path.hashCode.abs() % 570}';
+    final other = await Process.start(exe.path, [markerSeconds]);
     started.add(other);
+    // Process.start returns at fork; under CI load the child may not have
+    // exec'd yet, so pgrep/pkill would not see its real command line.
+    // Wait until it is visible under its own path before sweeping, so the
+    // sweep is judged against the process it must leave alone.
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    var seen = <int>{};
+    while (!seen.contains(other.pid) && DateTime.now().isBefore(deadline)) {
+      final out = await Process.run('pgrep', [
+        '-f',
+        '^${RegExp.escape(exe.path)}( |\$)',
+      ]);
+      seen = (out.stdout as String)
+          .split('\n')
+          .where((l) => l.trim().isNotEmpty)
+          .map(int.parse)
+          .toSet();
+      if (!seen.contains(other.pid)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+    expect(
+      seen,
+      contains(other.pid),
+      reason: 'stand-in engine never became visible to pgrep',
+    );
     final log = <String>[];
 
     await killOrphanedKoboldProcesses(log.add, binDir: owned.path);
