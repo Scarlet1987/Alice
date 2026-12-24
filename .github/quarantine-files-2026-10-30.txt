@@ -35,7 +35,6 @@ test/ui/image_studio/expression_workspace_test.dart
 test/ui/image_studio/studio_dialog_desk_test.dart
 test/ui/image_studio/workspace_description_guard_test.dart
 test/ui/image_studio/expression_workspace_review_test.dart
-test/ui/image_studio/studio_comfy_address_test.dart
 test/ui/image_studio/studio_desk_a1111_refresh_test.dart
 test/ui/image_studio/studio_graph_filter_test.dart
 test/ui/image_studio/draw_things_desk_catalog_test.dart
