@@ -30,7 +30,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/web/web_server_host.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 
 import '../support/e2e_local_model.dart';
 import '../support/e2e_sandbox.dart';
@@ -288,7 +288,7 @@ void main() {
     try {
       // ── Boot ────────────────────────────────────────────────────────────
       app.main(const []);
-      await pumpUntilFound(tester, find.byType(MainLayout));
+      await pumpUntilFound(tester, find.byType(AliceV9Shell));
       try {
         // Same placement as every other suite: an occluded window stops
         // drawing frames, and every pump then waits forever.
@@ -303,10 +303,10 @@ void main() {
 
       // The library is seeded by the suite itself, through the web API
       // (web_ui/e2e/support/globalSetup.ts), the way a phone user creates cards.
-      final ctx = tester.element(find.byType(MainLayout));
+      final ctx = tester.element(find.byType(AliceV9Shell));
 
       // ── Server + web login ──────────────────────────────────────────────
-      // ignore: use_build_context_synchronously — root MainLayout element.
+      // ignore: use_build_context_synchronously — root AliceV9Shell element.
       host = Provider.of<WebServerHost>(ctx, listen: false);
       await host!.start(0);
       await pumpUntilTrue(
@@ -328,7 +328,7 @@ void main() {
       // back empty. Start the browsers once the app is pointed at the stand-in.
       // Re-apply through the settings API: the setters announce the change, so
       // the provider switches now instead of on the next unrelated save.
-      // ignore: use_build_context_synchronously — root MainLayout element.
+      // ignore: use_build_context_synchronously — root AliceV9Shell element.
       final storage = Provider.of<StorageService>(ctx, listen: false);
       await storage.backendSettings.setRemoteApiUrl('${backend.baseUrl}/v1');
       await storage.backendSettings.setRemoteModelName('smoke-model');
@@ -346,7 +346,7 @@ void main() {
           'remotetunnel': true,
         }),
       );
-      // ignore: use_build_context_synchronously — root MainLayout element.
+      // ignore: use_build_context_synchronously — root AliceV9Shell element.
       final llm = Provider.of<LLMProvider>(ctx, listen: false);
       await pumpUntilTrue(
         tester,

@@ -30,7 +30,7 @@ import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/providers/app_state.dart';
 import 'package:front_porch_ai/services/services.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.dart';
 import 'package:front_porch_ai/ui/pages/home/cards/cards.dart';
 
@@ -106,7 +106,7 @@ void main() {
 
     // ── Boot ────────────────────────────────────────────────────────────
     app.main(const []);
-    await pumpUntilFound(tester, find.byType(MainLayout));
+    await pumpUntilFound(tester, find.byType(AliceV9Shell));
     try {
       await windowManager.setAlwaysOnTop(true);
       await windowManager.setSize(const Size(1200, 800));
@@ -117,7 +117,7 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 2));
 
-    final ctx = tester.element(find.byType(MainLayout));
+    final ctx = tester.element(find.byType(AliceV9Shell));
     final repo = Provider.of<CharacterRepository>(ctx, listen: false);
     final chatService = Provider.of<ChatService>(ctx, listen: false);
     final personaService = Provider.of<UserPersonaService>(ctx, listen: false);
@@ -182,7 +182,7 @@ void main() {
     character.imagePath = portrait.path;
     await repo.addCharacter(character);
     await chatService.setActiveCharacter(character);
-    // ignore: use_build_context_synchronously — root MainLayout element.
+    // ignore: use_build_context_synchronously — root AliceV9Shell element.
     Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const ChatPage()));
     await d.waitForWidget(find.textContaining(_kGreeting, findRichText: true));
     await d.sendMessage('Speaking as Porchy tonight.');

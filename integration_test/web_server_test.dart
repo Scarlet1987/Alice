@@ -31,7 +31,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/services/web/web_server_host.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 
 import 'support/e2e_sandbox.dart';
 import 'support/fake_backend.dart';
@@ -75,7 +75,7 @@ void main() {
 
     // ── Boot ────────────────────────────────────────────────────────────
     app.main(const []);
-    await pumpUntilFound(tester, find.byType(MainLayout));
+    await pumpUntilFound(tester, find.byType(AliceV9Shell));
     try {
       await windowManager.setAlwaysOnTop(true);
       await windowManager.setSize(const Size(1200, 800));
@@ -86,7 +86,7 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 2));
 
-    final ctx = tester.element(find.byType(MainLayout));
+    final ctx = tester.element(find.byType(AliceV9Shell));
     final host = Provider.of<WebServerHost>(ctx, listen: false);
 
     // ── Launch on an ephemeral loopback port ────────────────────────────

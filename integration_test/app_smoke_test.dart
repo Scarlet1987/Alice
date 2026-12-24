@@ -57,7 +57,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 import 'package:front_porch_ai/ui/pages/chat_page.dart';
 
 import 'support/chat_driver.dart';
@@ -119,7 +119,7 @@ void main() {
 
     // ── Phase 1: cold boot ──────────────────────────────────────────────
     app.main(const []);
-    await pumpUntilFound(tester, find.byType(MainLayout));
+    await pumpUntilFound(tester, find.byType(AliceV9Shell));
 
     // The test window must stay VISIBLE: macOS pauses frame delivery to
     // fully occluded windows, and the live test binding's pump waits on real
@@ -145,7 +145,7 @@ void main() {
     // expression-classifier hookup, auto-backup timer start) run; an unhandled
     // exception in it fails the test here.
     await tester.pump(const Duration(seconds: 2));
-    expect(find.byType(MainLayout), findsOneWidget);
+    expect(find.byType(AliceV9Shell), findsOneWidget);
 
     // A REAL mouse hover over the live test window trips a framework-internal
     // hit-test bookkeeping assert (flutter#146201-class issue) that is pure
@@ -170,7 +170,7 @@ void main() {
     };
 
     // ── Phase 2: chat round-trip ────────────────────────────────────────
-    final ctx = tester.element(find.byType(MainLayout));
+    final ctx = tester.element(find.byType(AliceV9Shell));
 
     final character = CharacterCard(
       name: 'Smoke Tester',
@@ -197,7 +197,7 @@ void main() {
     // repository inserts.)
     final chatService = Provider.of<ChatService>(ctx, listen: false);
     await chatService.setActiveCharacter(character);
-    // ignore: use_build_context_synchronously — ctx is the root MainLayout element, alive for the whole test.
+    // ignore: use_build_context_synchronously — ctx is the root AliceV9Shell element, alive for the whole test.
     Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const ChatPage()));
 
     final d = ChatDriver(tester, chatService, backend);

@@ -38,7 +38,7 @@ import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/storage/settings/backend_settings.dart';
 import 'package:front_porch_ai/services/storage/settings/generation_settings.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 import 'package:front_porch_ai/ui/pages/pages.dart' show SettingsPage;
 import 'package:front_porch_ai/ui/widgets/widgets.dart' show SliderWithInput;
 
@@ -96,7 +96,7 @@ void main() {
 
     // ── Boot ────────────────────────────────────────────────────────────
     app.main(const []);
-    await pumpUntilFound(tester, find.byType(MainLayout));
+    await pumpUntilFound(tester, find.byType(AliceV9Shell));
     try {
       await windowManager.setAlwaysOnTop(true);
       await windowManager.setSize(const Size(1200, 800));
@@ -107,7 +107,7 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 2));
 
-    final ctx = tester.element(find.byType(MainLayout));
+    final ctx = tester.element(find.byType(AliceV9Shell));
     final storage = Provider.of<StorageService>(ctx, listen: false);
     final hardware = Provider.of<HardwareService>(ctx, listen: false);
 
@@ -121,7 +121,7 @@ void main() {
     );
 
     Future<void> openSettings() async {
-      // ignore: use_build_context_synchronously — root MainLayout element.
+      // ignore: use_build_context_synchronously — root AliceV9Shell element.
       Navigator.of(
         ctx,
       ).push(MaterialPageRoute(builder: (_) => const SettingsPage()));
@@ -133,7 +133,7 @@ void main() {
     }
 
     Future<void> closeSettings() async {
-      // ignore: use_build_context_synchronously — root MainLayout element.
+      // ignore: use_build_context_synchronously — root AliceV9Shell element.
       Navigator.of(ctx).pop();
       await pumpUntilTrue(
         tester,

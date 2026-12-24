@@ -32,7 +32,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/providers/app_state.dart';
 import 'package:front_porch_ai/services/services.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 
 import 'support/chat_driver.dart';
 import 'support/e2e_sandbox.dart';
@@ -78,7 +78,7 @@ void main() {
 
     // ── Boot ────────────────────────────────────────────────────────────
     app.main(const []);
-    await pumpUntilFound(tester, find.byType(MainLayout));
+    await pumpUntilFound(tester, find.byType(AliceV9Shell));
     try {
       await windowManager.setAlwaysOnTop(true);
       // Deliberately modest: a big window builds the whole editor eagerly and
@@ -93,7 +93,7 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 2));
 
-    final ctx = tester.element(find.byType(MainLayout));
+    final ctx = tester.element(find.byType(AliceV9Shell));
     final appState = Provider.of<AppState>(ctx, listen: false);
     final worldRepo = Provider.of<WorldRepository>(ctx, listen: false);
     final d = ChatDriver(

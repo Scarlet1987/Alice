@@ -37,7 +37,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:front_porch_ai/main.dart' as app;
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
-import 'package:front_porch_ai/ui/layout/main_layout.dart';
+import 'package:front_porch_ai/ui/alice/v9/alice_v9_shell.dart';
 import 'package:front_porch_ai/ui/pages/pages.dart';
 
 import 'support/chat_driver.dart';
@@ -113,7 +113,7 @@ void main() {
 
     // ── Boot ────────────────────────────────────────────────────────────
     app.main(const []);
-    await pumpUntilFound(tester, find.byType(MainLayout));
+    await pumpUntilFound(tester, find.byType(AliceV9Shell));
     try {
       await windowManager.setAlwaysOnTop(true);
       await windowManager.setSize(const Size(1200, 800));
@@ -124,7 +124,7 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 2));
 
-    final ctx = tester.element(find.byType(MainLayout));
+    final ctx = tester.element(find.byType(AliceV9Shell));
     final character = CharacterCard(
       name: 'Reprocess Tester',
       description: 'Exists only inside the needs-reprocess E2E.',
@@ -141,7 +141,7 @@ void main() {
     ).addCharacter(character);
     final chatService = Provider.of<ChatService>(ctx, listen: false);
     await chatService.setActiveCharacter(character);
-    // ignore: use_build_context_synchronously — root MainLayout element.
+    // ignore: use_build_context_synchronously — root AliceV9Shell element.
     Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const ChatPage()));
 
     final d = ChatDriver(tester, chatService, backend);
