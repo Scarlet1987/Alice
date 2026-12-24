@@ -493,6 +493,52 @@ def strip_speaker_tags(text):
     out = _MARKER_LEAK.sub("", out)
     return out.strip()
 
+# Instant mode markers (2026-12-23, her direction): the mode button
+# wraps the player's plain text so the model recognises the turn type
+# at a glance. Act = *action*, Speak = "dialogue", Narrate =
+# ((narration)). Markers live in model context only; faces store and
+# display the plain text, transcript stays prose.
+def wrap_mode_marker(mode, content):
+    text = (content or "").strip()
+    if not text or mode not in ("Speak", "Act", "Narrate"):
+        return text
+    # unwrap an existing marker first: never double-wrap
+    if text.startswith("((") and text.endswith("))") and len(text) > 4:
+        text = text[2:-2].strip()
+    elif len(text) > 2 and text[0] == "*" and text[-1] == "*" and text.count("*") == 2:
+        text = text[1:-1].strip()
+    elif len(text) > 2 and text[0] == '"' and text[-1] == '"' and text.count('"') == 2:
+        text = text[1:-1].strip()
+    if mode == "Act":
+        return "*" + text + "*"
+    if mode == "Speak":
+        return '"' + text + '"'
+    return "((" + text + "))"
+
+def mode_violations(text, mode):
+    """Guard: reply must match the turn mode and never echo markers."""
+    t = (text or "").strip()
+    if not t or mode not in ("Speak", "Act", "Narrate"):
+        return 0
+    n = 0
+    if t.startswith("(("):
+        n += 1
+    if len(t) > 2 and t[0] == "*" and t[-1] == "*" and t.count("*") == 2:
+        n += 1
+    if mode in ("Act", "Narrate") and len(t) > 2 and t[0] == '"' and t[-1] == '"' and t.count('"') == 2:
+        n += 1
+    if mode == "Speak" and not any(q in t for q in ('"', "\u201c", "\u201d")):
+        n += 1
+    return n
+
+def scrub_mode_markers(text):
+    t = (text or "").strip()
+    if t.startswith("((") and t.endswith("))") and len(t) > 4:
+        t = t[2:-2].strip()
+    if len(t) > 2 and t[0] == "*" and t[-1] == "*" and t.count("*") == 2:
+        t = t[1:-1].strip()
+    return t
+
 def tag_turn(turn, char_name=None, player_name=None, npc_names=None, love_names=None):
     """Return (role, tagged_content) for one history turn."""
     _raw = str(turn.get("content") or "")
@@ -514,7 +560,7 @@ def tag_turn(turn, char_name=None, player_name=None, npc_names=None, love_names=
         who = ("Main character: %s" % player_name) if player_name else "main chat"
         tag = ("[PLAYER \u2014 %s, %s turn]" % (who, mode) if mode
                else "[PLAYER \u2014 %s]" % who)
-        return "user", tag + " " + content
+        return "user", tag + " " + wrap_mode_marker(mode, content)
     if role == "system":
         return "system", "[SYSTEM] " + content
     # Old replies mislabeled with the player character's name are narrator
@@ -1501,10 +1547,10 @@ class Handler(BaseHTTPRequestHandler):
         # Mode contracts (2026-12-18 POV fix): each mode steers differently.
         _mode_name = data.get("mode") if data.get("mode") in ("Speak", "Act", "Narrate") else None
         _mode = {
-            "Speak": ("SPEAK turn. The player just spoke in character. Reply as the "
+            "Speak": ("SPEAK turn. The player's words arrive wrapped in double quotes, \"like this\": that is spoken dialogue, instantly recognised. Reply as the "
                       "non-player characters present: dialogue first, with brief action "
                       "beats. Do not narrate the player's body, thoughts, or next move."),
-            "Act": ("ACT turn. The player just acted. Narrate the consequence of that "
+            "Act": ("ACT turn. The player's action arrives wrapped in asterisks, *like this*: that is a physical action already complete, instantly recognised. Narrate the consequence of that "
                     "action on the world and the non-player characters, in the chosen "
                     "perspective lens. Never first person as the player, never continue "
                     "the player's action for them, never decide their next move. "
@@ -1514,7 +1560,7 @@ class Handler(BaseHTTPRequestHandler):
                     "Your final sentence is about the world or a non-player "
                     "character, never about the player moving, speaking, or "
                     "feeling anything."),
-            "Narrate": ("NARRATE turn. The player set narration. Continue the scene "
+            "Narrate": ("NARRATE turn. The player's narration arrives wrapped in double parentheses, ((like this)): that is scene narration they set, instantly recognised. Continue the scene "
                         "narration from it: place, weather, non-player characters, "
                         "pressure building. Do not put words, actions, thoughts, "
                         "steps, nods, or glances into the player; the scene moves, "
@@ -1641,7 +1687,7 @@ class Handler(BaseHTTPRequestHandler):
                 _who = ("Main character: %s" % player_name) if player_name else "main chat"
                 messages.append({"role": "user",
                                  "content": "[PLAYER \u2014 %s, %s turn] %s"
-                                            % (_who, _mode_name, str(data["message"]))})
+                                            % (_who, _mode_name, wrap_mode_marker(_mode_name, str(data["message"])))})
             else:
                 _who = ("Main character: %s" % player_name) if player_name else "main chat"
                 messages.append({"role": "user",
@@ -1702,10 +1748,11 @@ class Handler(BaseHTTPRequestHandler):
         best_p = party_violations(reply,_party_names)
         best_l = 1 if len(reply)>_char_cap else 0
         best_pool = pool_reply_violations(reply, _pool)
+        best_m = mode_violations(reply, _mode_name)
         if not _pool.get("under18"):
             best_r += deflection_violations(reply)
         tries = 0
-        while (best_pool > 0 or best_n > 0 or best_r > 0 or best_p > 0 or best_l > 0 or not best.strip()) and tries < 5:
+        while ((best_pool > 0 or best_n > 0 or best_r > 0 or best_p > 0 or best_l > 0 or not best.strip()) and tries < 5) or (best_m > 0 and tries < 2):
             tries += 1
             fix = messages + [
                 {"role": "assistant", "content": best},
@@ -1734,11 +1781,12 @@ class Handler(BaseHTTPRequestHandler):
             cand_p = party_violations(cand,_party_names)
             cand_l = 1 if len(cand)>_char_cap else 0
             cand_pool = pool_reply_violations(cand, _pool)
+            cand_m = mode_violations(cand, _mode_name)
             if not _pool.get("under18"):
                 cand_r += deflection_violations(cand)
             if cand.strip() and (not best.strip()
-                                 or (cand_pool, cand_r, cand_p, cand_l, cand_n) < (best_pool, best_r, best_p, best_l, best_n)):
-                best, best_n, best_r, best_p, best_l, best_pool = cand, cand_n, cand_r, cand_p, cand_l, cand_pool
+                                 or (cand_pool, cand_r, cand_p, cand_l, cand_n, cand_m) < (best_pool, best_r, best_p, best_l, best_n, best_m)):
+                best, best_n, best_r, best_p, best_l, best_pool, best_m = cand, cand_n, cand_r, cand_p, cand_l, cand_pool, cand_m
         if not best.strip() or best_r > 0:
             # Empty/refusal fallback: simplified prompt, same role tags.
             simple = [{"role": "system", "content":
@@ -1776,6 +1824,8 @@ class Handler(BaseHTTPRequestHandler):
         if best_p>0:
             _scr=scrub_party(best,_party_names)
             if _scr.strip(): best=_scr; best_p=party_violations(best,_party_names)
+        best = scrub_mode_markers(best)
+        best_m = mode_violations(best, _mode_name)
         best = trim_reply(best,_char_cap)
         reply = strip_speaker_tags(best)
         reply = trim_reply(reply,_char_cap)
@@ -1790,7 +1840,8 @@ class Handler(BaseHTTPRequestHandler):
                                    "pov_violations": best_n, "pov_retries": tries,
                                    "refusal_violations": refusal_violations(reply), "reply_chars": len(reply), "char_cap": _char_cap, "party_count": len(_party_names), "party_violations": party_violations(reply,_party_names),
                                    "pool0_verdict": _pool["verdict"], "pool_violations": pool_reply_violations(reply,_pool),
-                                   "pools_brief_chars": _brief_chars, "refresh_dumped": _refresh_dumped[0]})
+                                   "pools_brief_chars": _brief_chars, "refresh_dumped": _refresh_dumped[0],
+                                   "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name)})
 
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
@@ -1798,7 +1849,8 @@ class Handler(BaseHTTPRequestHandler):
         meta = {"alice_meta": {"character": char_name, "model": MODEL,
                                "pool0_verdict": _pool["verdict"],
                                "pools_brief_chars": _brief_chars,
-                               "refresh_dumped": _refresh_dumped[0]}}
+                               "refresh_dumped": _refresh_dumped[0],
+                               "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name)}}
         try:
             self.wfile.write((json.dumps(meta) + "\n").encode())
             for i in range(0, len(reply), 48):
