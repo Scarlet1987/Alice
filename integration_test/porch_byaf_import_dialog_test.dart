@@ -160,6 +160,10 @@ Future<void> _openByafDialog(WidgetTester tester) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey opens the import dialog from the old home
+  // import menu; v9 has no home import entry yet. The old shell stopped being
+  // home on 2026-11-05 (AliceV9Shell is). Journey logic kept intact; un-skip
+  // when v9 gains the screen.
   testWidgets(
     'ByafImportDialog gallery-look handling: cancel discards everything, '
     'confirm respects the checkbox, temp extracts are always cleaned up — '
@@ -388,5 +392,6 @@ void main() {
         // A straggler may still be writing; not a failure.
       }
     },
+    skip: true,
   );
 }

@@ -47,6 +47,10 @@ const _kRenamedWeather = 'Ashfall Veil';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey enters Worlds via the old shell tab
+  // (AppState.setIndex(5)); v9 has no Worlds screen yet. The old shell stopped
+  // being home on 2026-11-05 (AliceV9Shell is). Journey logic kept intact; un-
+  // skip when v9 gains the screen.
   testWidgets('a custom climate authored in the real editor rides into the '
       'saved world — sandboxed', (tester) async {
     try {
@@ -234,5 +238,5 @@ void main() {
     } on FileSystemException {
       // A straggler may still be writing; not a failure.
     }
-  });
+  }, skip: true);
 }

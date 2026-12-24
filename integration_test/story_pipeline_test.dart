@@ -40,6 +40,10 @@ const _kReplyPieces = ['The fake backend replies ', 'about stories.'];
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey enters Porch Stories from the old home page;
+  // v9 has no Stories entry yet. The old shell stopped being home on 2026-11-05
+  // (AliceV9Shell is). Journey logic kept intact; un-skip when v9 gains the
+  // screen.
   testWidgets('a story builds concept → bible → structure → prose through '
       'the real Porch Stories UI — sandboxed', (tester) async {
     try {
@@ -242,5 +246,5 @@ void main() {
     } on FileSystemException {
       // A straggler may still be writing; not a failure.
     }
-  });
+  }, skip: true);
 }

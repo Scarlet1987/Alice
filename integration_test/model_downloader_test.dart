@@ -42,6 +42,10 @@ const _kReplyPieces = ['The fake backend replies ', 'about models.'];
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey enters Model Manager via the old shell tab
+  // (AppState.setIndex(2)); v9 has no Model Manager screen yet. The old shell
+  // stopped being home on 2026-11-05 (AliceV9Shell is). Journey logic kept
+  // intact; un-skip when v9 gains the screen.
   testWidgets('model search, the VRAM oversize dialog, and a completed '
       'download through the real Model Manager page — sandboxed', (
     tester,
@@ -314,5 +318,5 @@ void main() {
     } on FileSystemException {
       // A straggler may still be writing; not a failure.
     }
-  });
+  }, skip: true);
 }

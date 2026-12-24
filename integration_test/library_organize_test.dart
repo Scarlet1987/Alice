@@ -82,6 +82,10 @@ Future<void> pickScope(
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey drives the old home library grid
+  // (AppState.setIndex(0)); v9 has no library grid yet. The old shell stopped
+  // being home on 2026-11-05 (AliceV9Shell is). Journey logic kept intact; un-
+  // skip when v9 gains the screen.
   testWidgets('folders follow the sort, the top level has a search scope, '
       'and Select all with a search moves only what it found — sandboxed', (
     tester,
@@ -273,5 +277,5 @@ void main() {
     } on FileSystemException {
       // A straggler may still be writing; not a failure.
     }
-  });
+  }, skip: true);
 }

@@ -44,6 +44,11 @@ const _kReplyPieces = ['The fake backend replies ', 'about the stoop.'];
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey enters The Stoop from the old shell sidebar;
+  // v9 has no Stoop screen yet, and its lib pages are deleted, so this file does
+  // not compile until that is decided. The old shell stopped being home on
+  // 2026-11-05 (AliceV9Shell is). Journey logic kept intact; un-skip when v9
+  // gains the screen.
   testWidgets('sign-in, the AUP gate, browse, download-to-library, and the '
       'share wizard against a fake backporch server — sandboxed', (
     tester,
@@ -348,5 +353,5 @@ void main() {
     } on FileSystemException {
       // A straggler may still be writing; not a failure.
     }
-  });
+  }, skip: true);
 }

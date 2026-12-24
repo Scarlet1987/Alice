@@ -73,6 +73,10 @@ final _kTinyPng = <int>[
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // SKIPPED (Batch 3): this journey enters Personas/library via old shell tabs
+  // (AppState.setIndex(4)/(0)); v9 has neither screen yet. The old shell stopped
+  // being home on 2026-11-05 (AliceV9Shell is). Journey logic kept intact; un-
+  // skip when v9 gains the screen.
   testWidgets('a persona created in the real UI rides the chat session, and '
       'a folder filled through the real menus keeps its members — sandboxed', (
     tester,
@@ -323,5 +327,5 @@ void main() {
     } on FileSystemException {
       // A straggler may still be writing; not a failure.
     }
-  });
+  }, skip: true);
 }
