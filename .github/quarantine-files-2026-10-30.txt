@@ -62,9 +62,6 @@ test/services/kobold/kobold_status_facts_backend_test.dart
 test/services/capability/model_slot_split_test.dart
 test/services/image/studio_desk_readiness_test.dart
 test/services/image/studio_graph_model_filter_test.dart
-test/services/image/comfy_node_list_retry_test.dart
-test/services/image/comfy_error_wording_test.dart
 test/services/image/studio_workflow_resolve_test.dart
-test/services/image/comfy_cancel_test.dart
 test/deps/dependency_floor_test.dart
 test/services/image/image_job_pins_test.dart
