@@ -10,7 +10,6 @@
 test/hygiene/raw_dialogs_ratchet_test.dart
 test/hygiene/god_file_ratchet_test.dart
 test/hygiene/raw_colors_ratchet_test.dart
-test/ui/pages/styled_text_controller_api_test.dart
 test/ui/pages/world_create_dialog_footer_test.dart
 test/ui/pages/world_lore_from_character_test.dart
 test/ui/avatar_creation/avatar_prompt_rules_test.dart

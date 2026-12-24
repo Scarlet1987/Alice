@@ -224,7 +224,8 @@ void main() {
       await tester.pumpWidget(_buildDarkApp());
       final style =
           StyledTextPreset.prose.styler(_pumpContext(tester), '"hello"', null);
-      expect(style.color, Colors.amberAccent);
+      // Dark dialogue is AppColors.porchAmber, teal since the reskin.
+      expect(style.color, const Color(0xFF2DD4BF));
       expect(style.fontWeight, FontWeight.w500);
     });
 
