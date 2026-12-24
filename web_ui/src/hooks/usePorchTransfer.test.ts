@@ -3,7 +3,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { importCardMenu } from '../components/library/cardMenus';
-import { exportNotice, porchOutcome, type PorchImportReport } from './usePorchTransfer';
+import {
+  exportNotice,
+  porchDownloadName,
+  porchOutcome,
+  type PorchImportReport,
+} from './usePorchTransfer';
 
 const report = (r: Partial<PorchImportReport>): PorchImportReport => ({
   imported: [],
@@ -48,16 +53,34 @@ describe('porchOutcome', () => {
   });
 });
 
+describe('porchDownloadName', () => {
+  it('underscores the spaces WebKit would rewrite in the saved file', () => {
+    // The server names the pack with readable spaces (RFC 5987 in
+    // Content-Disposition, decoded by postForFile). Chromium saves that
+    // name as-is, but WebKit rewrites each space to an underscore, so the
+    // web download is underscored up front and the notice can name the
+    // file that actually lands on disk in either browser.
+    expect(porchDownloadName('Front Porch characters (2).porchpack')).toBe(
+      'Front_Porch_characters_(2).porchpack',
+    );
+    expect(porchDownloadName('Aria Vale.porch')).toBe('Aria_Vale.porch');
+  });
+
+  it('underscores characters no browser keeps in a file name', () => {
+    expect(porchDownloadName('A/B\\C:D.porch')).toBe('A_B_C_D.porch');
+  });
+});
+
 describe('exportNotice', () => {
-  it('names the file, as the desktop does', () => {
-    expect(exportNotice(2, 'Front Porch characters (2).porchpack', 0)).toBe(
-      'Saved 2 characters to Front Porch characters (2).porchpack.',
+  it('names the downloaded file, underscores and all', () => {
+    expect(exportNotice(2, porchDownloadName('Front Porch characters (2).porchpack'), 0)).toBe(
+      'Saved 2 characters to Front_Porch_characters_(2).porchpack.',
     );
   });
 
   it('says groups were left out when the selection had groups', () => {
-    expect(exportNotice(1, 'Aria Vale.porch', 2)).toBe(
-      'Saved 1 character to Aria Vale.porch. Groups were left out.',
+    expect(exportNotice(1, porchDownloadName('Aria Vale.porch'), 2)).toBe(
+      'Saved 1 character to Aria_Vale.porch. Groups were left out.',
     );
   });
 });

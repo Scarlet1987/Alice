@@ -27,6 +27,18 @@ function names(list: string[]): string {
   return `${list.slice(0, shown).join(', ')} and ${list.length - shown} more`;
 }
 
+/** The name the browser will actually save the export under. The server
+ *  names the file with readable spaces (`Front Porch characters
+ *  (2).porchpack`, RFC 5987 in Content-Disposition) and Chromium keeps
+ *  them, but WebKit rewrites each space in a download's suggested filename
+ *  to an underscore — so the notice named a file that was never on disk.
+ *  Underscore up front, as the other web downloads' safeDownloadStem names
+ *  already do, and the saved file and the notice agree in every browser.
+ *  The desktop save dialog keeps the spaced name. */
+export function porchDownloadName(fileName: string): string {
+  return fileName.replace(/[\s<>:"/\\|?*\u0000-\u001f]+/g, '_');
+}
+
 /** The desktop's words after an export: the file, and any groups left out. */
 export function exportNotice(count: number, fileName: string, groupsLeftOut: number): string {
   return `Saved ${plural(count, 'character')} to ${fileName}.${groupsLeftOut > 0 ? ' Groups were left out.' : ''}`;
@@ -69,12 +81,13 @@ export function usePorchTransfer(opts: {
       setNotice('');
       try {
         const file = await api.postForFile('/api/porch/export', { ids }, 'characters.porch');
-        downloadBlob(file.blob, file.fileName);
+        const downloadName = porchDownloadName(file.fileName);
+        downloadBlob(file.blob, downloadName);
         cancelSelecting();
         setNotice(
           exportNotice(
             Number(file.headers.get('X-Porch-Count') ?? ids.length),
-            file.fileName,
+            downloadName,
             Number(file.headers.get('X-Porch-Groups-Left-Out') ?? 0),
           ),
         );
