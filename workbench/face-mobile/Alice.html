@@ -53,8 +53,10 @@
     #chat-feed p { font-size: 16px; line-height: 1.7; }
     input, textarea, select { font-size: 16px; }
     button, a[data-nav-view], summary { min-height: 44px; }
+    button.min-h-11, button.min-h-11 { min-height: 44px; }
+    .text-label-sm { font-size: 12px; } .text-mono-sm { font-size: 12.5px; }
     .pace-chip { flex: 1 1 0; min-width: 0; padding-left: 2px !important; padding-right: 2px !important; white-space: nowrap; }
-    .pace-chip span { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
+    .pace-chip span { font-size: 13px; letter-spacing: -0.02em; white-space: nowrap; }
     [data-app-view] > div > header [role="status"] { max-width: 46vw; overflow: hidden; flex: 0 1 auto; min-width: 0; }
     [data-app-view] > div > header [role="status"] span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mode-chip span { font-size: 14px; }
@@ -239,7 +241,7 @@
           <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-hub-action="party-del" class="inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-gold transition-colors duration-state-change ease-state-change"><span class="font-body text-label-lg">Delete</span></button>
           <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-hub-action="party-finalize" class="inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-gold transition-colors duration-state-change ease-state-change"><span class="font-body text-label-lg">Finalize Party</span></button>
           <div class="w-full flex flex-col gap-gutter-sm" aria-label="Party roles">
-            <span class="font-mono text-label-sm text-muted-gold uppercase">Played as — tap a name in a column</span>
+            <span class="font-body text-body-sm text-muted-gold">Played as — tap a name in a column</span>
             <div id="hub-party-columns" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%">
               <section class="flex flex-col gap-gutter-xs min-w-0" aria-label="Main character">
                 <h3 class="font-mono text-label-sm text-muted-gold uppercase text-center">Main character</h3>
@@ -275,7 +277,7 @@
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
-            <span id="hub-party-trait" class="font-mono text-label-sm text-text-muted uppercase">CURIOUS · KIND · QUIETLY BRAVE</span>
+            <span id="hub-party-trait" class="font-body text-body-sm text-text-muted">Curious · KIND · QUIETLY BRAVE</span>
             <p class="font-body text-body-sm text-text-muted text-pretty" data-design-text-token="body-sm">
               <span id="hub-party-desc">Working class wanderer, carrying a brass key and too many questions.</span>
             </p>
@@ -763,23 +765,23 @@
               Pick up to 2 foundational ingredients — combine with your core stats to shape any build.
             </p>
             <div class="flex flex-wrap gap-gutter-xs">
-              <button type="button" data-uncommon="Technology" aria-pressed="true" class="uncommon-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-active text-on-forest-active border border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <button type="button" data-uncommon="Technology" aria-pressed="true" class="uncommon-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-active text-on-forest-active border border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Technology</span>
                 <span class="uncommon-val font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">—</span>
               </button>
-              <button type="button" data-uncommon="Entropy" aria-pressed="false" class="uncommon-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <button type="button" data-uncommon="Entropy" aria-pressed="false" class="uncommon-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Entropy</span>
                 <span class="uncommon-val font-mono text-mono-sm tabular-nums hidden" data-design-text-token="mono-sm">—</span>
               </button>
-              <button type="button" data-uncommon="Spirit" aria-pressed="false" class="uncommon-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <button type="button" data-uncommon="Spirit" aria-pressed="false" class="uncommon-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Spirit</span>
                 <span class="uncommon-val font-mono text-mono-sm tabular-nums hidden" data-design-text-token="mono-sm">—</span>
               </button>
-              <button type="button" data-uncommon="Matter" aria-pressed="false" class="uncommon-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <button type="button" data-uncommon="Matter" aria-pressed="false" class="uncommon-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Matter</span>
                 <span class="uncommon-val font-mono text-mono-sm tabular-nums hidden" data-design-text-token="mono-sm">—</span>
               </button>
-              <button type="button" data-uncommon="Time" aria-pressed="false" class="uncommon-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <button type="button" data-uncommon="Time" aria-pressed="false" class="uncommon-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Time</span>
                 <span class="uncommon-val font-mono text-mono-sm tabular-nums hidden" data-design-text-token="mono-sm">—</span>
               </button>
@@ -833,22 +835,22 @@
           <!-- Wrapping Toggle Pills (Body Preset + Unit) -->
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <div role="group" aria-label="Body preset" class="flex flex-wrap gap-gutter-xs">
-              <button type="button" data-preset="male" class="toggle-pill min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold">
+              <button type="button" data-preset="male" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Male</span>
               </button>
-              <button type="button" data-preset="female" class="toggle-pill min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+              <button type="button" data-preset="female" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Female</span>
               </button>
-              <button type="button" data-preset="custom" class="toggle-pill min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+              <button type="button" data-preset="custom" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Custom</span>
               </button>
             </div>
 
             <div role="group" aria-label="Measurement unit" class="flex flex-wrap gap-gutter-xs">
-              <button type="button" data-unit="in" class="unit-pill min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold">
+              <button type="button" data-unit="in" class="unit-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Inches</span>
               </button>
-              <button type="button" data-unit="cm" class="unit-pill min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+              <button type="button" data-unit="cm" class="unit-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Centimeters</span>
               </button>
             </div>
@@ -979,7 +981,7 @@
                 <button type="button" data-swatch-group="hair" data-swatch-name="Marigold" aria-label="Marigold hair" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #d4a62a;"></button>
                 <button type="button" data-swatch-group="hair" data-swatch-name="Silver" aria-label="Silver hair" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #b4bab9;"></button>
                 <button type="button" data-swatch-group="hair" data-swatch-name="Rosewood" aria-label="Rosewood hair" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #e4a1b8;"></button>
-                <button type="button" data-pick-own="hair" class="min-h-9 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-dashed border-forest-border-strong hover:border-muted-gold">
+                <button type="button" data-pick-own="hair" class="min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-dashed border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">+ Pick your own</span>
                 </button>
               </div>
@@ -997,7 +999,7 @@
                 <button type="button" data-swatch-group="eye" data-swatch-name="Storm gray" aria-label="Storm gray eyes" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #7c8d94;"></button>
                 <button type="button" data-swatch-group="eye" data-swatch-name="Amber" aria-label="Amber eyes" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #e98d1a;"></button>
                 <button type="button" data-swatch-group="eye" data-swatch-name="Violet" aria-label="Violet eyes" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #8b68c9;"></button>
-                <button type="button" data-pick-own="eye" class="min-h-9 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-dashed border-forest-border-strong hover:border-muted-gold">
+                <button type="button" data-pick-own="eye" class="min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-dashed border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">+ Pick your own</span>
                 </button>
               </div>
@@ -1018,7 +1020,7 @@
                 <button type="button" data-swatch-group="skin" data-swatch-name="Caramel" aria-label="Caramel skin" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #b4744c;"></button>
                 <button type="button" data-swatch-group="skin" data-swatch-name="Chestnut" aria-label="Chestnut skin" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #7e4b30;"></button>
                 <button type="button" data-swatch-group="skin" data-swatch-name="Espresso" aria-label="Espresso skin" class="swatch-btn w-8 h-8 rounded-full border border-forest-border-strong" style="background-color: #4f2c1d;"></button>
-                <button type="button" data-pick-own="skin" class="min-h-9 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-dashed border-forest-border-strong hover:border-muted-gold">
+                <button type="button" data-pick-own="skin" class="min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-dashed border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">+ Pick your own</span>
                 </button>
               </div>
@@ -1027,28 +1029,28 @@
             <div class="flex flex-col gap-gutter-sm">
               <span class="font-mono text-label-sm text-muted-gold uppercase" data-design-text-token="label-sm">HAIR LENGTH</span>
               <div class="flex flex-wrap gap-gutter-sm">
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Floor length</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Buzz cut</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Pixie</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Bob</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-active text-on-forest-active border border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-active text-on-forest-active border border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Shoulder length</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Mid back</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Under butt</span>
                 </button>
-                <button type="button" class="hair-pill min-h-10 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+                <button type="button" class="hair-pill min-h-11 px-gutter-md py-gutter-xs rounded-full bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                   <span class="font-body text-body-sm" data-design-text-token="body-sm">Mid thigh</span>
                 </button>
               </div>
@@ -1265,7 +1267,6 @@
         </div>
         <span data-component-id="badge-ready" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-forest-ground border border-forest-border-strong text-muted-gold">
           <span class="inline-block w-2 h-2 rounded-full bg-muted-gold" aria-hidden="true"></span>
-          <span class="font-mono text-label-sm" data-design-text-token="label-sm">READY</span>
         </span>
       </div>
 
@@ -1282,13 +1283,13 @@
         <!-- Turn Mode Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="flex w-full gap-gutter-xs" role="group" aria-label="Turn mode">
-            <button type="button" data-mode="Speak" aria-pressed="true" class="mode-chip min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold transition-colors duration-state-change ease-state-change">
+            <button type="button" data-mode="Speak" aria-pressed="true" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold transition-colors duration-state-change ease-state-change">
               <span class="font-body text-label-sm" data-design-text-token="label-sm">Speak</span>
             </button>
-            <button type="button" data-mode="Act" aria-pressed="false" class="mode-chip min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
+            <button type="button" data-mode="Act" aria-pressed="false" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
               <span class="font-body text-label-sm" data-design-text-token="label-sm">Act</span>
             </button>
-            <button type="button" data-mode="Narrate" aria-pressed="false" class="mode-chip min-h-10 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
+            <button type="button" data-mode="Narrate" aria-pressed="false" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
               <span class="font-body text-label-sm" data-design-text-token="label-sm">Narrate</span>
             </button>
           </div>
@@ -1477,25 +1478,7 @@
 
           <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-forest-border">
             <span class="font-mono text-label-sm text-text-muted uppercase" data-design-text-token="label-sm">Reply length</span>
-            <div role="radiogroup" aria-label="Reply length" class="flex flex-wrap gap-gutter-sm">
-              <button type="button" role="radio" aria-checked="false" data-group="pacing" data-value="Concise" class="pill-option min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
-                <span class="font-body text-label-lg" data-design-text-token="label-lg">Concise 130</span>
-              </button>
-              <button type="button" role="radio" aria-checked="true" data-group="pacing" data-value="Gentle" class="pill-option min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold hover:border-muted-gold transition-colors duration-state-change ease-state-change">
-                <span class="font-body text-label-lg" data-design-text-token="label-lg">Gentle 300</span>
-              </button>
-              <button type="button" role="radio" aria-checked="false" data-group="pacing" data-value="Balanced" class="pill-option min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
-                <span class="font-body text-label-lg" data-design-text-token="label-lg">Balanced 450</span>
-              </button>
-              <button type="button" role="radio" aria-checked="false" data-group="pacing" data-value="Literary" class="pill-option min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
-                <span class="font-body text-label-lg" data-design-text-token="label-lg">Literary 700</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-forest-border">
-            <div class="flex flex-col gap-gutter-xs min-w-0">
-              <span class="font-body text-title-md text-on-forest-panel" data-design-text-token="title-md">Write quest items in the log for me</span>
+            <p class="font-body text-body-sm text-text-muted">Current pace: <strong id="settings-pace-readonly">Gentle 300</strong> · change it in chat, beside the writing.</p></div></div><div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-forest-border"><div class="flex flex-col gap-gutter-xs min-w-0"><span class="font-body text-title-md text-on-forest-panel">Write quest items in the log for me</span>
               <span class="font-body text-body-sm text-text-muted text-pretty" data-design-text-token="body-sm">When you find a quest item, add it to the Quest log for you.</span>
             </div>
             <button type="button" role="switch" aria-checked="false" aria-label="Write quest items in the log for me" class="setting-switch relative inline-flex items-center w-12 min-h-11 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-gold rounded">
@@ -3192,7 +3175,7 @@
         wrap.innerHTML =
           '<div class="gf-row" style="justify-content:space-between;margin:0">' +
             '<h3>Gear Forge</h3>' +
-            '<button type="button" id="gf-toggle" class="gf-btn gf-gold" aria-expanded="false">Forge gear</button>' +
+            '<button type="button" id="gf-toggle" class="gf-btn" aria-expanded="false">Open Gear Forge</button>' +
           '</div>' +
           '<p class="gf-muted">Rough idea first, precision boxes second. Forged gear lands on the shelf; add it to a Pocket when it earns its spot.</p>' +
           '<div id="gf-body" hidden>' +
@@ -4041,7 +4024,7 @@
       // Local Server badge reads real health (2026-12-18), look unchanged.
       fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
         document.querySelectorAll('[data-component-id="badge-server"] .font-mono').forEach(function (e) {
-          e.textContent = h && h.ollama === 'up' ? 'This computer · ' + (h.model || '') : 'This computer · model down';
+          e.textContent = h && h.ollama === 'up' ? 'This computer' : 'This computer · model down';
         });
       }).catch(function () {
         document.querySelectorAll('[data-component-id="badge-server"] .font-mono').forEach(function (e) {
@@ -4493,13 +4476,6 @@
         nm.className = 'font-body text-body-sm'; nm.style.overflowWrap = 'anywhere';
         nm.textContent = c.name || 'Unnamed';
         b.appendChild(nm);
-        if (c.job) {
-          var jb = document.createElement('span');
-          jb.className = 'font-mono text-label-sm text-muted-gold uppercase';
-          jb.style.display = 'block'; jb.style.overflowWrap = 'anywhere';
-          jb.textContent = c.job;
-          b.appendChild(jb);
-        }
         b.disabled = partyFinalized || (!inParty[ri] && partyMembers().length >= 10 && !on);
         b.classList.toggle('opacity-50', b.disabled);
         b.addEventListener('click', function () { assignPartyRole(ri, col[0]); });
@@ -4508,7 +4484,7 @@
     });
     var roles = partyMembers().map(function (x) { return effRoleOf(x.rec); });
     if (!r.length) partyNote('Forge a character with New — they will list in every column.');
-    else if (partyFinalized) partyNote('Party locked — tap Party locked to unlock and change roles.');
+    else if (partyFinalized) partyNote('');
     else if (roles.indexOf('main') < 0) partyNote('Pick your Main char — tap a name in the Main char column.');
     else if (partyMembers().length >= 2 && roles.indexOf('love-interest') < 0) partyNote('Pick a Companion — tap a name in the Companion column.');
     else partyNote('One character, one role. One Main character, one Companion, the rest NPC (played by Alice).');
@@ -4521,11 +4497,11 @@
     if (el('hub-party-count')) el('hub-party-count').textContent = partyFinalized && list.length
       ? 'Party finalized — ' + list.length + ' / 10'
       : 'Party: ' + list.length + ' / 10';
-    if (el('hub-party-title')) el('hub-party-title').textContent = c ? (c.name + ' · ' + (c.job || 'Wayfarer')) : 'No one in the party yet';
+    if (el('hub-party-title')) el('hub-party-title').textContent = c ? c.name : 'No one in the party yet';
     if (el('hub-party-job')) el('hub-party-job').textContent = 'JOB · ' + (c ? String(c.job || 'Wayfarer').toUpperCase() : 'NEW');
     if (el('hub-party-badge')) el('hub-party-badge').textContent = !c ? 'PARTY · EMPTY' : (effRoleOf(c) === 'main' ? 'PARTY · MAIN CHARACTER' : (effRoleOf(c) === 'love-interest' ? 'PARTY · COMPANION' : 'PARTY · NPC'));
-    if (el('hub-party-trait')) el('hub-party-trait').textContent = c ? String(c.trait || '').toUpperCase() : 'YOURS TO FORGE';
-    if (el('hub-party-desc')) el('hub-party-desc').textContent = c ? (c.desc || c.trait || '') : 'Tap New to build your first character.';
+    if (el('hub-party-trait')) el('hub-party-trait').textContent = c ? String(c.trait || '') : 'Yours to forge';
+    if (el('hub-party-desc')) el('hub-party-desc').textContent = c ? (c.desc && c.desc !== c.trait ? c.desc : '') : 'Tap New to build your first character.';
     bar('voice', c ? c.voice : 0); bar('vision', c ? c.vision : 0); bar('story', c ? c.story : 0);
     renderPartyColumns();
     document.querySelectorAll('[data-hub-action="party-del"]').forEach(function (b) { b.disabled = partyFinalized || !c; b.classList.toggle('opacity-50', b.disabled); });
@@ -5046,7 +5022,7 @@
             b.classList.toggle('text-on-forest-elevated', !on);
             b.classList.toggle('border-forest-border-strong', !on);
           });
-          document.querySelectorAll('.pill-option[data-group="pacing"]').forEach(function (p) {
+          var ro=document.getElementById('settings-pace-readonly'); if(ro) ro.textContent=name+' '+({Concise:130,Gentle:300,Balanced:450,Literary:700}[name]||''); document.querySelectorAll('.pill-option[data-group="pacing"]').forEach(function (p) {
             var on = (p.getAttribute('data-value') || '') === name;
             p.setAttribute('aria-checked', on ? 'true' : 'false');
             p.classList.toggle('bg-forest-active', on);

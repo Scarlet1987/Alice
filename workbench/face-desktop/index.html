@@ -317,6 +317,13 @@
   .slider-scale{font-size:13px}
   .quest-log li .q-time{font-size:13px}
   input,select,textarea{font-size:15px}
+/* Redundancy/readability 2026-12-27: dark key, glance type, credits on solid ground, gold slider */
+.tb-side{background:rgba(5,17,11,.92);border:1px solid #22342B;border-left:2px solid #c9a24d;border-radius:10px;padding:10px 12px;font-size:14px}
+.tb-side span{font-size:13px}
+input[type=range]{accent-color:#e9c349}
+input[type=range]::-webkit-slider-thumb{background:#e9c349}
+.bs-row,.muted,.coverflow-note{font-size:14px}
+.cf-card:not(.active) .cf-info span{visibility:hidden}
 </style>
 <!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
 <script src="alice-constants.js"></script>
@@ -344,10 +351,10 @@
 <main class="wrap">
   <!-- ROW 1: Select Model | Current Story | Backend Settings -->
   <div class="cell area-selectmodel">
-    <div class="toprow"><h2 style="margin:0">Story model</h2><span class="muted">Installed on this computer</span></div>
+    <div class="toprow"><h2 style="margin:0">Story model</h2><span class="muted">Pick one</span></div>
     <div class="coverflow" id="modelFlow">
-      <div class="cf-card model-card"><div class="cf-info"><b>Rocinante-X</b><span>Rocinante-X-12B heresy · installed · the model Alice runs</span></div></div>
-      <div class="cf-card model-card"><div class="cf-info"><b>Fallback</b><span>Rocinante-12B · installed fallback · not selected</span></div></div>
+      <div class="cf-card model-card"><div class="cf-info"><b>Rocinante-X</b><span>12B · roleplay</span></div></div>
+      <div class="cf-card model-card"><div class="cf-info"><b>Fallback</b><span>12B · fallback</span></div></div>
     </div>
     <div class="cf-nav">
       <button type="button" aria-label="See previous installed model" id="modelPrev">&lt;</button>
@@ -358,7 +365,7 @@
   <div class="cell area-crystal" aria-label="The crystal — your model">
     <h2>The crystal — your model</h2>
     <p class="muted">In Final Fantasy the crystal is the source of power. In Alice it&apos;s literal: one local model, held on your own machine, doing text, voice, and image in one place.</p>
-    <p class="crystal-model" id="crystalModel">12B &middot; Rocinante-X</p>
+    <p class="crystal-model" id="crystalModel">Selected model</p>
     <div class="meter">
       <div class="meter-top"><span>Graphics memory (of 8 GB baseline)</span><strong id="vramText">5.1 GB</strong></div>
       <div class="meter-track"><div class="meter-fill" id="vramFill" style="width:64%"></div></div>
@@ -378,35 +385,27 @@
         <strong>Voice</strong>
         <span>Read replies aloud in a computer voice</span>
       </div>
-      <button class="switch" id="voiceSwitch" type="button" aria-pressed="false" aria-label="Toggle voice"></button>
+      <span id="voiceState">Off</span><button class="switch" id="voiceSwitch" type="button" aria-pressed="false" aria-label="Toggle voice"></button>
     </div>
     <div class="toggle-row">
       <div class="t-text">
         <strong>Dice mechanics</strong>
         <span>Off by default. On adds a roll-for-outcome button in chat.</span>
       </div>
-      <button class="switch" id="diceSwitch" type="button" aria-pressed="false" aria-label="Toggle dice mechanics"></button>
+      <span id="diceState">Off</span><button class="switch" id="diceSwitch" type="button" aria-pressed="false" aria-label="Toggle dice mechanics"></button>
     </div>
     <div class="toggle-row">
       <div class="t-text">
         <strong>Reply length</strong>
         <span>Gentle by default. The number is the longest reply Alice will write at that pace.</span>
       </div>
-      <div id="pacingButtons" role="group" aria-label="Reply length" style="display:flex;flex-wrap:wrap;gap:8px">
-        <button type="button" data-pace="Concise" aria-pressed="false" style="min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Concise 130</button>
-        <button type="button" data-pace="Gentle" aria-pressed="true" style="min-height:44px;background:#145A38;color:#fff;border:1px solid #c9a24d;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Gentle 300</button>
-        <button type="button" data-pace="Balanced" aria-pressed="false" style="min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Balanced 450</button>
-        <button type="button" data-pace="Literary" aria-pressed="false" style="min-height:44px;background:#1B3629;color:#E0F6E8;border:1px solid #324C3F;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer">Literary 700</button>
-      </div>
-    </div>
-  </div>
+      <p class="muted">Current pace: <strong id="paceReadonly">Gentle 300</strong> · <a href="chat.html">Change in chat</a></p></div></div>
   <div class="cell area-backend">
     <div class="toprow"><h2 style="margin:0">This computer</h2><a href="#faq">FAQ</a></div>
     <p class="muted" style="margin:6px 0 0">Alice runs on your machine. Nothing leaves it.</p>
     <div style="margin-top:12px">
       <div class="bs-row"><span>Alice program</span><b id="bsOrch">checking…</b></div>
       <div class="bs-row"><span>Model runner (Ollama)</span><b id="bsOllama">checking…</b></div>
-      <div class="bs-row"><span>Model</span><b id="bsModel">checking…</b></div>
       <div class="bs-row"><span>This page</span><b>Browser face · your machine</b></div>
     </div>
     <div class="save-tools"><button type="button" id="export-save-btn">Save a copy</button><button type="button" id="import-save-btn">Open a saved copy</button><input type="file" id="import-save-file" accept="application/json" style="display:none" /></div>
@@ -748,7 +747,7 @@
   try { voiceOn = localStorage.getItem("alice_voice") === "1"; } catch (e) {}
   function setVoice(on) {
     voiceOn = on;
-    document.getElementById("voiceSwitch").setAttribute("aria-pressed", on ? "true" : "false");
+    document.getElementById("voiceState").textContent=on?"On":"Off"; document.getElementById("voiceSwitch").setAttribute("aria-pressed", on ? "true" : "false");
     try { localStorage.setItem("alice_voice", on ? "1" : "0"); } catch (e) {}
     if (!on && "speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   }
@@ -760,12 +759,12 @@
   try { diceOn = localStorage.getItem("alice_dice_mechanics") === "1"; } catch (e) {}
   function setDice(on, write) {
     diceOn = on;
-    document.getElementById("diceSwitch").setAttribute("aria-pressed", on ? "true" : "false");
+    document.getElementById("diceState").textContent=on?"On":"Off"; document.getElementById("diceSwitch").setAttribute("aria-pressed", on ? "true" : "false");
     if (write) { try { localStorage.setItem("alice_dice_mechanics", on ? "1" : "0"); } catch (e) {} }
   }
   setDice(diceOn, false);
   document.getElementById("diceSwitch").addEventListener("click", function () { setDice(!diceOn, true); });
-  (function(){ var NAMES=window.ALICE_CONSTANTS.PACING_NAMES; function paint(name){ document.querySelectorAll("#pacingButtons button").forEach(function(b){ var on=b.getAttribute("data-pace")===name; b.setAttribute("aria-pressed",on?"true":"false"); b.style.background=on?"#145A38":"#1B3629"; b.style.color=on?"#fff":"#E0F6E8"; b.style.borderColor=on?"#c9a24d":"#324C3F"; }); } var cur="Gentle"; try{ var st=JSON.parse(localStorage.getItem("alice_settings")||"{}"); var v=String((st.pills&&st.pills.pacing)||st.pacing||"Gentle").split(" ")[0]; if(NAMES.indexOf(v)>=0) cur=v; }catch(e){} paint(cur); document.querySelectorAll("#pacingButtons button").forEach(function(b){ b.addEventListener("click",function(){ var name=b.getAttribute("data-pace"); try{ var st=JSON.parse(localStorage.getItem("alice_settings")||"{}"); st.pills=st.pills||{}; st.pills.pacing=name; st.pacing=name; localStorage.setItem("alice_settings",JSON.stringify(st)); }catch(e){} paint(name); }); }); })();
+  (function(){ var NAMES=window.ALICE_CONSTANTS.PACING_NAMES; function paint(name){ var ro=document.getElementById("paceReadonly"); if(ro) ro.textContent=name+" "+({Concise:130,Gentle:300,Balanced:450,Literary:700}[name]||""); document.querySelectorAll("#pacingButtons button").forEach(function(b){ var on=b.getAttribute("data-pace")===name; b.setAttribute("aria-pressed",on?"true":"false"); b.style.background=on?"#145A38":"#1B3629"; b.style.color=on?"#fff":"#E0F6E8"; b.style.borderColor=on?"#c9a24d":"#324C3F"; }); } var cur="Gentle"; try{ var st=JSON.parse(localStorage.getItem("alice_settings")||"{}"); var v=String((st.pills&&st.pills.pacing)||st.pacing||"Gentle").split(" ")[0]; if(NAMES.indexOf(v)>=0) cur=v; }catch(e){} paint(cur); document.querySelectorAll("#pacingButtons button").forEach(function(b){ b.addEventListener("click",function(){ var name=b.getAttribute("data-pace"); try{ var st=JSON.parse(localStorage.getItem("alice_settings")||"{}"); st.pills=st.pills||{}; st.pills.pacing=name; st.pacing=name; localStorage.setItem("alice_settings",JSON.stringify(st)); }catch(e){} paint(name); }); }); })();
   var model = makeFlow("modelFlow", function (i, list) {
     var card = list && list[i];
     var exact = card && card.dataset ? (card.dataset.model || "") : "";
@@ -2562,7 +2561,7 @@
         wrap.innerHTML =
           '<div class="gf-row" style="justify-content:space-between;margin:0">' +
             '<h3>Gear Forge</h3>' +
-            '<button type="button" id="gf-toggle" class="gf-btn gf-gold" aria-expanded="false">Forge gear</button>' +
+            '<button type="button" id="gf-toggle" class="gf-btn" aria-expanded="false">Open Gear Forge</button>' +
           '</div>' +
           '<p class="gf-muted">Rough idea first, precision boxes second. Forged gear lands on the shelf; add it to a Pocket when it earns its spot.</p>' +
           '<div id="gf-body" hidden>' +
@@ -3211,16 +3210,16 @@
       var o = document.getElementById('bsOrch');
       var ol = document.getElementById('bsOllama');
       var m = document.getElementById('bsModel');
-      if(!o || !m) return;
+      if(!o) return;
       fetch('/api/health').then(function(r){ return r.json(); }).then(function(h){
         if(!h) return;
         o.textContent = (h.status === 'ok' ? 'ok' : 'degraded') + ' · :' + (h.port || 8081);
         if(ol) ol.textContent = h.ollama === 'up' ? 'running' : 'down — click the Alice icon';
-        if(h.model) m.textContent = h.model;
+        /* model named once, in the crystal */
       }).catch(function(){
         o.textContent = 'not answering';
         if(ol) ol.textContent = 'unknown';
-        m.textContent = 'unknown';
+        
       });
     }catch(e){ /* never break the page */ }
   })();
@@ -3286,7 +3285,7 @@
         const b = document.createElement("b");
         b.textContent = pretty(name);
         const span = document.createElement("span");
-        span.textContent = name + " \u00b7 installed" + (name === data.default ? " \u00b7 default" : "");
+        span.textContent = name === data.default ? "default" : "";
         info.appendChild(b);
         info.appendChild(span);
         card.appendChild(info);
