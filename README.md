@@ -24,9 +24,21 @@ Desktop Gear Forge.
 
 ![Alice desktop Gear Forge](docs/screenshots/alice-desktop-gear-forge.png)
 
-## Download
+## Install
 
-.deb and Flatpak — from the G1 release, once it is cut from this repo.
+One path — gather, prep, install:
+
+```bash
+git clone https://github.com/Scarlet1987/Alice.git
+cd Alice/workbench
+./install-alice.sh --check   # gather + prep only, changes nothing
+./install-alice.sh           # installs to ~/alice-workbench
+~/alice-workbench/launch-alice.sh
+```
+
+Then open http://127.0.0.1:8081. Alice needs Python 3, curl, and
+[Ollama](https://ollama.com) for the model. Your saves and password file
+are never overwritten by an install.
 
 ## How Alice splits the work
 
@@ -39,9 +51,11 @@ Open these HTML files in Firefox. The chat preview pane strips scripts, so jump 
 - `previews/home-sketch-preview.html` — Home, the master template
 - `previews/creator-from-notes-preview.html` — Creator, built from the notes structure
 
-## Build
+## What's in this repo
 
-Flutter. See `docs/getting-started.md` for the build steps.
+`workbench/` is Alice: the desktop and mobile HTML faces and the bridge
+that serves them. The earlier Flutter app was archived on 2026-12-26
+(move, not delete) and no longer lives in this tree.
 
 ## Feedback
 
