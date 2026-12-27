@@ -203,3 +203,10 @@ test/fixtures/fpchat/*.fpchat
 /test/cli/
 /docs/design/headless-live-chat.md
 /lib/services/storage/storage_service_init.dart
+
+# Alice fetched at install / local state
+workbench/ollama/
+workbench/image/
+workbench/alice-config.json
+workbench/saves/
+*.part

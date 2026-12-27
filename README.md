@@ -32,13 +32,16 @@ One path — gather, prep, install:
 git clone https://github.com/Scarlet1987/Alice.git
 cd Alice/workbench
 ./install-alice.sh --check   # gather + prep only, changes nothing
-./install-alice.sh           # installs to ~/alice-workbench
+./install-alice.sh           # installs to ~/alice-workbench and fetches the rest
 ~/alice-workbench/launch-alice.sh
 ```
 
-Then open http://127.0.0.1:8081. Alice needs Python 3, curl, and
-[Ollama](https://ollama.com) for the model. Your saves and password file
-are never overwritten by an install.
+Windows: double-click `install-alice.bat`, then `launch-alice.bat`.
+The installer fetches what is missing, checksum-verified: Ollama
+(portable build), a starter model sized to your graphics card (AMD or
+NVIDIA), the sd.cpp Vulkan image engine, and a starter image model.
+Then open http://127.0.0.1:8081. Alice needs Python 3. Your saves and
+password file are never overwritten by an install.
 
 ## How Alice splits the work
 
@@ -66,6 +69,6 @@ File it at this repo, or on the Guide & Feedback page.
 Front Porch AI was created by linux4life1. Alice is an independent edition, and its updates are published from Scarlet1987's repository.
 
 Scarlet1987 — design lead, Alice edition.
-Hardware & drivers — Mesa Vulkan drivers (RADV), the open stack Alice's engines run on; the RX 580 recipe proven by AI Visions Lab.
+Hardware & drivers — Vulkan (RADV on AMD, NVIDIA's Vulkan driver on GeForce), the open stack Alice's engines run on; the RX 580 recipe proven by AI Visions Lab.
 
 Follow the white rabbit.

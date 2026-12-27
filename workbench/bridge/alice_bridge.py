@@ -8,7 +8,7 @@ Stdlib only. Built 2026-12-15 on the fresh workbench.
 """
 import copy, json
 import mimetypes
-import os
+import os, sys
 import urllib.request
 import urllib.error
 import subprocess
@@ -24,9 +24,16 @@ MOBILE_DIR = os.path.join(ROOT, "face-mobile")
 SHEETS_DIR = os.path.join(ROOT, "sheets")
 SAVES_DIR = os.path.join(ROOT, "saves")  # visible .md shelves (2026-12-18)
 SAVE_LOCK = threading.Lock()
+def _load_config():
+    try:
+        with open(os.path.join(ROOT, "alice-config.json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+CONFIG = _load_config()  # installer choices; env vars still win
 PORT = int(os.environ.get("ALICE_PORT", "8081"))
 OLLAMA = os.environ.get("ALICE_OLLAMA", "http://127.0.0.1:11434")
-MODEL = os.environ.get("ALICE_MODEL", "alice-text:latest")  # alice-text true GPU fit, Elaina tapped 2026-12-26; Rocinante-X/12B still installed, picker revert
+MODEL = os.environ.get("ALICE_MODEL", CONFIG.get("model", "alice-text:latest"))  # alice-text true GPU fit, Elaina tapped 2026-12-26; Rocinante-X/12B still installed, picker revert
 
 def _list_ollama_models():
     try:
@@ -53,9 +60,9 @@ def _unload_other_models(target):
                     pass
     except Exception:
         pass
-NUM_CTX = int(os.environ.get("ALICE_NUM_CTX", "10240"))
+NUM_CTX = int(os.environ.get("ALICE_NUM_CTX", CONFIG.get("num_ctx", 10240)))
 NUM_PREDICT = int(os.environ.get("ALICE_NUM_PREDICT", "768"))  # ceiling above Literary 700 cap, 2026-12-23
-NUM_GPU = int(os.environ.get("ALICE_NUM_GPU", "999"))  # GPU-only text (Elaina 2026-12-25): all layers on GPU; Modelfile num_gpu 0 overridden per request. Revert: ALICE_NUM_GPU=0.
+NUM_GPU = int(os.environ.get("ALICE_NUM_GPU", CONFIG.get("num_gpu", 999)))  # GPU-only text (Elaina 2026-12-25): all layers on GPU; Modelfile num_gpu 0 overridden per request. Revert: ALICE_NUM_GPU=0.
 # Image model off except portrait work (Elaina 2026-12-25): scene/stage/chat
 # renders refused plainly; explicit-portrait/creator/asset-forge still render.
 # Revert: ALICE_IMAGE_PORTRAIT_ONLY=0.
@@ -71,8 +78,9 @@ MOBILE_UA = ("iphone", "android", "ipad", "tablet", "mobile", "ipod")
 # optional user-added. Image guard rails: library builder
 # alice-image-guard-rails-2026-12-19.md. Cap 6 GB renders / 2 GB
 # graphical stack (2026-12-19; 7 GB collapsed compositor).
-SD_CLI = os.environ.get("ALICE_SD_CLI", os.path.expanduser(
-    "~/archive/alice-2026-12-15/alice-remake/image/bin/sd-cli"))
+SD_CLI = os.environ.get("ALICE_SD_CLI", CONFIG.get("sd_cli", os.path.join(
+    ROOT, "image", "bin", "sd-cli.exe" if os.name == "nt" else "sd-cli")))
+SD_MAX_VRAM = str(CONFIG.get("sd_max_vram_gb", 6))
 # Single image engine (2026-12-22): CyberRealistic for balance.
 # RealVisXL/Juggernaut/Pony deleted; DreamShaper/epiCRealism files kept
 # on disk but unlisted, so CyberRealistic is the only engine offered.
@@ -81,7 +89,7 @@ IMAGE_MODELS = {
         "~/alice-workbench/preview-tests/models/CyberRealistic_FINAL_FP16.safetensors"),
 }
 SDXL_MODELS = set()
-SD_MODEL = os.environ.get("ALICE_SD_MODEL", IMAGE_MODELS["cyberrealistic"])
+SD_MODEL = os.environ.get("ALICE_SD_MODEL", CONFIG.get("sd_model", IMAGE_MODELS["cyberrealistic"]))
 MASK_REGIONS = {  # x0,y0,x1,y1 fractions of canvas; anatomy regions
     # widened 2026-12-20 (the author: anatomy changes must be visible) —
     # chest/waist-hips/body repaint wide, face/head above stays held.
@@ -2323,7 +2331,7 @@ class Handler(BaseHTTPRequestHandler):
                  "strength": strength,
                  "model": model_key or "cyberrealistic",
                  "mask_region": None, "width": _w, "height": _h,
-                 "max_vram_gb": 6, "cached": True, "rendered": False})
+                 "max_vram_gb": int(SD_MAX_VRAM), "cached": True, "rendered": False})
         if cacheable and os.path.isfile(out) and os.path.getsize(out) > 0:
             return cached_reply()
         if not IMG_LOCK.acquire(timeout=600):
@@ -2342,7 +2350,7 @@ class Handler(BaseHTTPRequestHandler):
             img_w, img_h = (832, 1216) if is_sdxl else (512, 768 if full_body else 512)
             if mask_path:
                 write_mask_png(mask_path, mask_region, img_w, img_h)
-            cmd = [SD_CLI, "-m", sd_model, "--max-vram", "6", "-p", prompt,
+            cmd = [SD_CLI, "-m", sd_model, "--max-vram", SD_MAX_VRAM, "-p", prompt,
                    "-n", negative,
                    "-W", str(img_w), "-H", str(img_h), "--steps", "16",
                    "--cfg-scale", "5", "--sampling-method", "euler_a",
@@ -2436,12 +2444,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def health(self):
         up = self.ollama_up()
+        verdict = {"where": "not-loaded", "plain": "Model not loaded yet; send a message first."}
+        if up:
+            try:
+                sys.path.insert(0, ROOT)
+                from sizing import health_verdict
+                with urllib.request.urlopen(OLLAMA + "/api/ps", timeout=3) as r:
+                    verdict = health_verdict(json.loads(r.read().decode("utf-8")), MODEL)
+            except Exception:
+                verdict = {"where": "unknown", "plain": "Ollama did not report where the model runs."}
         self.send_json({
             "status": "ok" if up else "degraded",
             "bridge": "alice-workbench",
             "port": PORT,
             "model": MODEL,
             "ollama": "up" if up else "down",
+            "model_where": verdict,
             "faces": ["desktop", "mobile"],
             "pools": "md-only",
             "pools_brief_chars": read_pools_brief()[1],
