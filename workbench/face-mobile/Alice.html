@@ -2280,7 +2280,7 @@
           bustSize: num('m-bust', 36), shoulderWidth: num('m-shoulder', 17), sleeveLength: num('m-sleeve', 32),
           waist: num('m-waist', 28), hips: num('m-hips', 38), height: height,
           fatContent: num('m-fat', 20), muscleContent: num('m-muscle', 30),
-          sex: pressed('.toggle-pill'), units: 'in'
+          sex: (function(){var e=document.querySelector('.toggle-pill.bg-forest-active');return e?(e.getAttribute('data-preset')||'').toLowerCase():'';})(), units: 'in'
         };
       }
       function figureOf(a) {
@@ -2296,6 +2296,13 @@
         set('m-hips', a.hips, 38); set('m-fat', a.fatContent, 20); set('m-muscle', a.muscleContent, 30);
         var h = (a.height != null ? a.height : 67);
         set('height-ft', Math.floor(h / 12), 5); set('height-in', h % 12, 7);
+        var _sx=String((rec&&(rec.sex||a.sex))||'').toLowerCase();
+        if (_sx) document.querySelectorAll('.toggle-pill').forEach(function(b){
+          var on=b.getAttribute('data-preset')===_sx;
+          b.classList.toggle('bg-forest-active',on); b.classList.toggle('text-on-forest-active',on);
+          b.classList.toggle('border-muted-gold',on); b.classList.toggle('bg-forest-elevated',!on);
+          b.classList.toggle('text-on-forest-elevated',!on); b.classList.toggle('border-forest-border-strong',!on);
+        });
         refreshMeasurements(); refreshHeight(); refreshBuild();
         if (window.__aliceLiveFigure) window.__aliceLiveFigure.render();
       }
@@ -2322,7 +2329,7 @@
           subclasses: (window.__aliceIdentityExtras?window.__aliceIdentityExtras.snapshot().subclasses:[]),
           level: 1,
           wealthByClass: ((document.getElementById('char-class-society') || {}).value || '').trim(),
-          sex: pressed('.toggle-pill'),
+          sex: (function(){var e=document.querySelector('.toggle-pill.bg-forest-active');return e?(e.getAttribute('data-preset')||'').toLowerCase():'';})(),
           hair: txt('label-hair'), eyes: txt('label-eye'), skin: txt('label-skin'),
           hairLength: pressed('.hair-pill'),
           appearance: collectAppearance(),
@@ -2400,7 +2407,7 @@
               level: 1,
               wealthByClass: classVal,
               desc: traitVal,
-              sex: pressed('.toggle-pill'),
+              sex: (function(){var e=document.querySelector('.toggle-pill.bg-forest-active');return e?(e.getAttribute('data-preset')||'').toLowerCase():'';})(),
               hair: txt('label-hair'), eyes: txt('label-eye'), skin: txt('label-skin'),
               hairLength: pressed('.hair-pill'),
               voice: parseInt((document.getElementById('stat-voice-val') || {}).dataset && document.getElementById('stat-voice-val').dataset.value, 10) || 0,
@@ -3789,7 +3796,7 @@
         fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: (localStorage.getItem("alice_active_model") || undefined), message: text, character: (function(){ try { var roster=JSON.parse(localStorage.getItem('alice-roster-v1')||'[]'); var partyIdxs=JSON.parse(localStorage.getItem('alice-party-v1')||'[]'); var mainName=localStorage.getItem('alice-main-character')||''; var party=(Array.isArray(partyIdxs)?partyIdxs:[]).map(function(i){return roster[i];}).filter(Boolean); if(!party.length) party=Array.isArray(roster)?roster.slice(0,10):[]; var mainId=localStorage.getItem('alice-main-character-id')||''; var main=null; party.forEach(function(c){ if(c&&c.characterRole==='main'&&(!mainId||c.id===mainId)) main=c; }); if(!main)party.forEach(function(c){ if(c&&c.characterRole==='main') main=c; }); var c=main||JSON.parse(localStorage.getItem('alice_active_character')||'null'); function sum(x,role){return {id:x.id||'',name:x.name,characterRole:role,classSociety:x.classSociety||'',job:x.job||'',jobMix:x.jobMix||[],jobMixText:x.jobMixText||'',trait:x.trait||'',species:x.species||'',alignment:x.alignment||'',subclasses:x.subclasses||[],level:x.level||1,wealthByClass:x.wealthByClass||x.classSociety||'',bornInto:x.bornInto!==false,leavingRoute:x.leavingRoute||null,storySeed:x.storySeed||{kind:'',text:''},journey:x.journey||{ordinary:'',call:'',refusal:'',mentor:'',threshold:''},pocketStarter:x.pocketStarter||null,pocket:x.pocket||null,heartglass:x.heartglass||null};} if(c&&c.name){ var out=sum(c, main?'main':(c.characterRole==='main'?'main':(c.characterRole==='love-interest'?'love-interest':'npc'))); out.partyLocked=(function(){try{return !!JSON.parse(localStorage.getItem('alice_hub_ui')||'{}').partyFinalized;}catch(e){return false;}})(); out.party=party.map(function(x){return sum(x,(main&&x===main)?'main':(x.characterRole==='love-interest'?'love-interest':'npc'));}); return out; } } catch(e){} return 'alice'; })(), history: history, stream: true,
+          body: JSON.stringify({ model: (localStorage.getItem("alice_active_model") || undefined), message: text, character: (function(){ try { var roster=JSON.parse(localStorage.getItem('alice-roster-v1')||'[]'); var partyIdxs=JSON.parse(localStorage.getItem('alice-party-v1')||'[]'); var mainName=localStorage.getItem('alice-main-character')||''; var party=(Array.isArray(partyIdxs)?partyIdxs:[]).map(function(i){return roster[i];}).filter(Boolean); if(!party.length) party=Array.isArray(roster)?roster.slice(0,10):[]; var mainId=localStorage.getItem('alice-main-character-id')||''; var main=null; party.forEach(function(c){ if(c&&c.characterRole==='main'&&(!mainId||c.id===mainId)) main=c; }); if(!main)party.forEach(function(c){ if(c&&c.characterRole==='main') main=c; }); var c=main||JSON.parse(localStorage.getItem('alice_active_character')||'null'); function sum(x,role){return {id:x.id||'',name:x.name,characterRole:role,classSociety:x.classSociety||'',job:x.job||'',jobMix:x.jobMix||[],jobMixText:x.jobMixText||'',trait:x.trait||'',species:x.species||'',alignment:x.alignment||'',subclasses:x.subclasses||[],level:x.level||1,wealthByClass:x.wealthByClass||x.classSociety||'',bornInto:x.bornInto!==false,leavingRoute:x.leavingRoute||null,storySeed:x.storySeed||{kind:'',text:''},journey:x.journey||{ordinary:'',call:'',refusal:'',mentor:'',threshold:''},pocketStarter:x.pocketStarter||null,pocket:x.pocket||null,heartglass:x.heartglass||null,sex:String(x.sex||(x.appearance&&x.appearance.sex)||(x.figure&&x.figure.sex)||'').toLowerCase(),pronouns:x.pronouns||''};} if(c&&c.name){ var out=sum(c, main?'main':(c.characterRole==='main'?'main':(c.characterRole==='love-interest'?'love-interest':'npc'))); out.partyLocked=(function(){try{return !!JSON.parse(localStorage.getItem('alice_hub_ui')||'{}').partyFinalized;}catch(e){return false;}})(); out.party=party.map(function(x){return sum(x,(main&&x===main)?'main':(x.characterRole==='love-interest'?'love-interest':'npc'));}); return out; } } catch(e){} return 'alice'; })(), history: history, stream: true,
             mode: turnMode,
             settings: { perspective: pills.perspective || '2nd Person (You)', pacing: pills.pacing || 'Gentle' },
             num_predict: window.ALICE_CONSTANTS.PACING[pills.pacing] || window.ALICE_CONSTANTS.PACING[window.ALICE_CONSTANTS.PACING_DEFAULT] })

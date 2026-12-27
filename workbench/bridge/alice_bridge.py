@@ -162,8 +162,13 @@ def read_token():
 # Length + finalized party guards (2026-12-20): prompt is not a wall.
 # JS twin: face-desktop/alice-constants.js PACING — change both.
 PACE_BUDGET={"Concise":(130,650),"Gentle":(300,1550),"Balanced":(450,2400),"Literary":(700,4000)}  # Gentle 300 tok/turn, 2026-12-23; ladder shifted to keep order
-def trim_reply(text,cap):
+PACE_PARAS={"Concise":2,"Gentle":3,"Balanced":5,"Literary":None}
+def trim_reply(text,cap,paras=None):
     text=(text or "").strip()
+    if paras:
+        import re as _re
+        blocks=[b.strip() for b in _re.split(r"\n\s*\n",text) if b.strip()]
+        if len(blocks)>paras: text="\n\n".join(blocks[:paras])
     if len(text)<=cap:
         if text and text[-1] not in ".!?":
             import re as _re
@@ -1412,7 +1417,7 @@ def write_save(keys, source="mobile"):
                     return "—","Brass Pocket Watch"
                 return worn,carried
             state=rec.get("state") if isinstance(rec.get("state"),dict) else {}
-            body=", ".join(str(x) for x in (rec.get("sex"),rec.get("height"),rec.get("build")) if x) or None
+            body=", ".join(str(x) for x in (rec.get("sex") or (rec.get("appearance") or {}).get("sex") or (rec.get("figure") or {}).get("sex"),rec.get("pronouns"),rec.get("height"),rec.get("build")) if x) or None
             hair=", ".join(str(x) for x in (rec.get("hair"),rec.get("hairLength")) if x) or None
             _section = (
               "### %s\n\n#### Identity\n- Name: %s\n- Species: %s\n- Standing: %s\n- Job: %s\n- Alignment: %s\n- Level: %s\n- Role: %s (%s)\n- ID: %s\n- Subclasses: %s\n\n"
@@ -2618,6 +2623,15 @@ class Handler(BaseHTTPRequestHandler):
                        "worn, or known to others until the character "
                        "takes them out.")
         if isinstance(character, dict) and character:
+            _pron=[]
+            for _m in (party or [character]):
+                if not isinstance(_m,dict) or not _m.get("name"): continue
+                _sx=str(_m.get("sex") or (_m.get("appearance") or {}).get("sex") or (_m.get("figure") or {}).get("sex") or "").strip().lower()
+                _pr=str(_m.get("pronouns") or {"female":"she/her","male":"he/him","custom":"they/them"}.get(_sx,"")).strip()
+                if _pr: _pron.append("%s: %s"%(_m.get("name"),_pr))
+            if _pron:
+                system += ("\n\nPRONOUN LOCK: " + "; ".join(_pron) +
+                           ". Use exactly these pronouns for each named character, every turn.")
             system += _detail_context(character, party)
         if data.get("kardashev"):
             system += "\nKardashev level: " + str(data["kardashev"])
@@ -2725,7 +2739,9 @@ class Handler(BaseHTTPRequestHandler):
         def _history_turn(turn):
             role, tagged = tag_turn(turn, char_name, player_name, npc_names, love_names)
             messages.append({"role": role, "content": tagged})
-        for turn in data.get("history") or []:
+        _hist=[x for x in (data.get("history") or []) if isinstance(x,dict) and x.get("content")]
+        _collapsed=max(0,len(_hist)-20)
+        for turn in _hist[-20:]:
             if isinstance(turn, dict) and turn.get("content"):
                 _history_turn(turn)
         if data.get("messages"):
@@ -2806,7 +2822,7 @@ class Handler(BaseHTTPRequestHandler):
         best_l = 1 if len(reply)>_char_cap else 0
         best_m = mode_violations(reply, _mode_name)
         tries = 0
-        while ((best_n > 0 or best_p > 0 or best_l > 0 or not best.strip()) and tries < 5) or (best_m > 0 and tries < 2):
+        while ((best_n > 0 or best_p > 0 or best_l > 0 or not best.strip()) and tries < 2) or (best_m > 0 and tries < 2):
             tries += 1
             fix = messages + [
                 {"role": "assistant", "content": best},
@@ -2856,9 +2872,9 @@ class Handler(BaseHTTPRequestHandler):
             _scr=scrub_party(best,_party_names)
             if _scr.strip(): best=_scr; best_p=party_violations(best,_party_names)
         best = scrub_mode_markers(best)
-        best = trim_reply(best,_char_cap)
+        best = trim_reply(best,_char_cap,PACE_PARAS.get(_pace_name))
         reply = strip_speaker_tags(best)
-        reply = trim_reply(reply,_char_cap)
+        reply = trim_reply(reply,_char_cap,PACE_PARAS.get(_pace_name))
         if not reply.strip():
             reply = "The scene holds where it stands, waiting on the next move."
 
@@ -2868,7 +2884,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "refusal_violations": 0, "reply_chars": len(reply), "char_cap": _char_cap, "party_count": len(_party_names), "party_violations": party_violations(reply,_party_names),
                                    "pools": "md-only", "age_floor_verdict": "MD", "age_floor_violations": 0,
                                    "pools_brief_chars": _brief_chars, "refresh_dumped": _refresh_dumped[0],
-                                   "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name)})
+                                   "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name), "history_collapsed": _collapsed, "collapse_note": ("Earlier turns collapsed to journal." if _collapsed else "")})
 
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
@@ -2877,7 +2893,7 @@ class Handler(BaseHTTPRequestHandler):
                                "pools": "md-only", "age_floor_verdict": "MD",
                                "pools_brief_chars": _brief_chars,
                                "refresh_dumped": _refresh_dumped[0],
-                               "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name)}}
+                               "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name), "history_collapsed": _collapsed, "collapse_note": ("Earlier turns collapsed to journal." if _collapsed else "")}}
         try:
             self.wfile.write((json.dumps(meta) + "\n").encode())
             for i in range(0, len(reply), 48):

@@ -132,7 +132,7 @@
   .swatch-custom{height:34px;border-radius:17px;border:2px dashed var(--line);padding:0 14px;cursor:pointer;background:var(--dark-2);color:var(--sage);font-size:14px;white-space:nowrap}
   .swatch-custom:hover{border-color:var(--gold);color:var(--gold)}
   .len-row{display:flex;flex-wrap:wrap;gap:8px}
-  .len-btn{background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px}
+  .len-btn{min-height:44px;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px}
   .len-btn.is-picked{background:var(--green-deep);border-color:var(--green);color:#f2faf4}
   .color-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
   .color-pop.open{display:flex}
@@ -1732,6 +1732,8 @@
       journey: collectJourney(),
       storySeed: (window.__aliceStorySeed ? window.__aliceStorySeed.snapshot() : {kind:'',text:''}),
       seedJourneyAt: Date.now(),
+      sex: forgeAppearance.sex || '',
+      pronouns: forgeAppearance.sex==='female'?'she/her':forgeAppearance.sex==='male'?'he/him':forgeAppearance.sex==='custom'?'they/them':'',
       appearance: forgeAppearance,
       /* Figure structure (2026-12-18): the proportions the
          live figure morphs from, saved on forge, restored on edit. */
