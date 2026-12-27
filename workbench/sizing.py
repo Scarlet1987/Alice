@@ -70,3 +70,39 @@ def ollama_env(vendor):
     if vendor == "AMD":
         return {"OLLAMA_VULKAN": "1"}
     return {}
+
+
+CATALOG = [
+    dict(model="qwen3:8b", approx_gb=5.2, label="Qwen3 8B — stronger writing"),
+    dict(model="qwen3:4b", approx_gb=2.5, label="Qwen3 4B — lighter, longer window on small cards"),
+]
+
+def recommended_models(vram_mb, vendor="Unknown"):
+    """Recommendation pop-up list for a card; first entry pre-picked."""
+    plan = model_plan(vram_mb, vendor)
+    gb = (vram_mb or 0) / 1024
+    out = []
+    for c in CATALOG:
+        fits = gb == 0 or c["approx_gb"] + 0.8 <= gb
+        ctx = 10240 if gb >= 7 else 4096
+        if c["model"] == "qwen3:4b" and 5 <= gb < 7:
+            ctx = 8192
+        out.append({**c, "num_ctx": ctx, "num_gpu": plan["num_gpu"] if fits else 0,
+                    "fits": fits, "recommended": c["model"] == plan["model"],
+                    "plain": ("Recommended for your card." if c["model"] == plan["model"]
+                              else "Fits your card." if fits else
+                              "Too big for your card — would spill to CPU.")})
+    out.sort(key=lambda r: not r["recommended"])
+    return out
+
+def custom_fit(model, vram_mb):
+    """Plain fit warning for a typed Ollama name (size guessed from tag)."""
+    import re
+    m = re.search(r"(\d+(?:\.\d+)?)\s*b\b", (model or "").lower())
+    gb = (vram_mb or 0) / 1024
+    if not m or not gb:
+        return {"fits": None, "plain": "Size unknown from the name; Alice will check health after first reply."}
+    approx = float(m.group(1)) * 0.65
+    fits = approx + 0.8 <= gb
+    return {"fits": fits, "approx_gb": round(approx, 1),
+            "plain": f"About {approx:.1f} GB — " + ("fits your card." if fits else "likely too big for your card; expect CPU spill.")}

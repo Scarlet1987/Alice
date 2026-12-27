@@ -1377,6 +1377,8 @@
               <option value="rocinante-x-heresy:latest">Rocinante-X · 12B heresy (installed, running)</option>
             </select>
           </label>
+          <button type="button" id="add-model" class="w-full min-h-11 rounded border border-forest-border-strong font-body text-body-md">Add a model</button>
+          <p id="add-model-note" class="font-body text-body-md"></p>
 
           <label for="image-model" class="flex flex-col gap-gutter-xs">
             <span class="font-mono text-label-sm text-text-muted uppercase" data-design-text-token="label-sm">Picture model</span>
@@ -4091,6 +4093,25 @@
           try { localStorage.setItem('alice_active_model', active); } catch (e) {}
         }).catch(function () {});
       })();
+      var addBtn = document.getElementById('add-model');
+      if (addBtn) addBtn.addEventListener('click', async function () {
+        var note = document.getElementById('add-model-note');
+        var name = '';
+        try {
+          var rec = await (await fetch('/api/models/recommendations', { cache: 'no-store' })).json();
+          var list = (rec.recommended || []).map(function (r, i) { return (i + 1) + '. ' + r.model + ' — ' + r.plain; }).join('\n');
+          var pick = prompt('Recommended for your card:\n' + list + '\n\nType a number, or a custom Ollama model name. Old models are kept.', '1');
+          if (!pick) return;
+          name = /^\d+$/.test(pick.trim()) && rec.recommended[+pick - 1] ? rec.recommended[+pick - 1].model : pick.trim();
+        } catch (e) { name = prompt('Ollama model name to add (old models are kept):', '') || ''; }
+        if (!name) return;
+        note.textContent = 'Downloading ' + name + '…';
+        try {
+          var res = await fetch('/api/models/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: name }) });
+          var out = await res.json();
+          note.textContent = res.ok ? 'Downloading ' + name + ' in the background.' : ((out.adding && out.adding.plain) || out.error || 'Could not start download.');
+        } catch (e) { note.textContent = 'Could not reach Alice to add the model.'; }
+      });
       ['text-model', 'image-model', 'voice-model'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener('change', saveSettings);

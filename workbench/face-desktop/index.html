@@ -780,10 +780,32 @@
   });
   document.getElementById("modelPrev").addEventListener("click", model.prev);
   document.getElementById("modelNext").addEventListener("click", model.next);
-  document.getElementById("modelNew").addEventListener("click", function () {
-    // Honest: there is no model-install door yet; no fake card is added.
-    document.getElementById("modelNote").textContent =
-      "All installed models are shown. Selecting a card switches the model chat runs.";
+  document.getElementById("modelNew").addEventListener("click", async function () {
+    var note = document.getElementById("modelNote");
+    var name = "";
+    try {
+      var rec = await (await fetch("/api/models/recommendations", { cache: "no-store" })).json();
+      var list = (rec.recommended || []).map(function (r, i) {
+        return (i + 1) + ". " + r.model + " — " + r.plain;
+      }).join("\n");
+      var pick = prompt("Recommended for your card:\n" + list +
+        "\n\nType a number, or a custom Ollama model name. Old models are kept.", "1");
+      if (!pick) return;
+      name = /^\d+$/.test(pick.trim()) && rec.recommended[+pick - 1]
+        ? rec.recommended[+pick - 1].model : pick.trim();
+    } catch (e) {
+      name = prompt("Ollama model name to add (old models are kept):", "") || "";
+    }
+    if (!name) return;
+    note.textContent = "Downloading " + name + "…";
+    try {
+      var res = await fetch("/api/models/add", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: name }) });
+      var out = await res.json();
+      note.textContent = res.ok ? "Downloading " + name + " in the background — reopen Model when it lands."
+        : ((out.adding && out.adding.plain) || out.error || "Could not start download.");
+    } catch (e) { note.textContent = "Could not reach Alice to add the model."; }
   });
 
   // STAGES — LAUNCH EMPTY (2026-12-08): the stage list starts

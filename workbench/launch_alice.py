@@ -64,6 +64,8 @@ def main():
         pass
     if not up("http://127.0.0.1:11434/api/tags"):
         env = {"OLLAMA_HOST": "127.0.0.1:11434", **ollama_env(config.get("vendor", ""))}
+        if config.get("models_dir"):
+            env["OLLAMA_MODELS"] = config["models_dir"]
         spawn([ollama_exe(config), "serve"], env, "ollama.log")
         for _ in range(40):
             if up("http://127.0.0.1:11434/api/tags"):

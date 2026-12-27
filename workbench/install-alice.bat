@@ -1,6 +1,8 @@
 @echo off
-rem Alice install on Windows — one path: gather, prep, install.
-rem Double-click, or: install-alice.bat --check  (changes nothing)
+rem Alice install on Windows: choose models folder, identify hardware,
+rem pick a recommended model. Double-click for the window;
+rem install-alice.bat --check changes nothing, --add-model adds a model later.
 setlocal
-where py >nul 2>nul && (py "%~dp0install_alice.py" %*) || (python "%~dp0install_alice.py" %*)
+if "%~1"=="" (set ARGS=--gui) else (set ARGS=%*)
+where py >nul 2>nul && (py "%~dp0install_alice.py" %ARGS%) || (python "%~dp0install_alice.py" %ARGS%)
 pause

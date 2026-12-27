@@ -35,6 +35,33 @@ PORT = int(os.environ.get("ALICE_PORT", "8081"))
 OLLAMA = os.environ.get("ALICE_OLLAMA", "http://127.0.0.1:11434")
 MODEL = os.environ.get("ALICE_MODEL", CONFIG.get("model", "alice-text:latest"))  # alice-text true GPU fit, Elaina tapped 2026-12-26; Rocinante-X/12B still installed, picker revert
 
+_ADD_MODEL = {"state": "idle", "model": None, "plain": ""}
+def _add_model_worker(model):
+    import re as _re
+    if not _re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*(:[A-Za-z0-9._-]+)?", model or ""):
+        _ADD_MODEL.update(state="error", model=model, plain="That model name does not look like an Ollama model name.")
+        return
+    _ADD_MODEL.update(state="downloading", model=model, plain=f"Downloading {model} — old models are kept.")
+    try:
+        req = urllib.request.Request(OLLAMA + "/api/pull",
+            data=json.dumps({"model": model, "stream": False}).encode("utf-8"),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=3600) as r:
+            r.read()
+        _ADD_MODEL.update(state="done", plain=f"{model} added. Pick it in Model.")
+    except Exception as e:
+        _ADD_MODEL.update(state="error", plain=f"Download failed ({e}). Check the name and connection, then retry.")
+
+def _recommendations():
+    sys.path.insert(0, ROOT)
+    try:
+        from hardware_id import detect
+        from sizing import recommended_models
+        hw = detect()
+        return {"hardware": hw, "recommended": recommended_models(hw["vramMb"], hw["vendor"])}
+    except Exception as e:
+        return {"hardware": None, "recommended": [], "error": str(e)}
+
 def _list_ollama_models():
     try:
         with urllib.request.urlopen(OLLAMA + "/api/tags", timeout=3) as r:
@@ -2210,6 +2237,17 @@ class Handler(BaseHTTPRequestHandler):
 
         if not self.authed(query):
             return self.send_json({"error": "password needed"}, 401)
+        if path == "/api/models/add":
+            try:
+                model = (json.loads(raw.decode("utf-8", "replace") or "{}").get("model") or "").strip()
+            except ValueError:
+                model = ""
+            if not model:
+                return self.send_json({"error": "model name needed"}, 400)
+            if _ADD_MODEL["state"] == "downloading":
+                return self.send_json({"ok": False, "adding": _ADD_MODEL}, 409)
+            threading.Thread(target=_add_model_worker, args=(model,), daemon=True).start()
+            return self.send_json({"ok": True, "adding": {"state": "downloading", "model": model}})
         if path == "/api/chat":
             return self.chat(raw)
         if path == "/api/image":
@@ -2488,6 +2526,8 @@ class Handler(BaseHTTPRequestHandler):
                 with open(target, "rb") as f:
                     return self.send_bytes(f.read(), "image/png")
             return self.send_json({"error": "asset not found"}, 404)
+        if path == "/api/models/recommendations":
+            return self.send_json(_recommendations())
         if path == "/api/models":
             _models = _list_ollama_models()
             _active = MODEL
@@ -2498,7 +2538,7 @@ class Handler(BaseHTTPRequestHandler):
                     _active = _saved
             except Exception:
                 pass
-            return self.send_json({"models": _models, "default": MODEL, "active": _active})
+            return self.send_json({"models": _models, "default": MODEL, "active": _active, "adding": _ADD_MODEL})
         return self.send_json({"error": "not found"}, 404)
 
     def chat(self, raw):
