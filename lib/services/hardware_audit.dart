@@ -21,6 +21,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/services/gpu_backend_resolver.dart';
+import 'package:front_porch_ai/services/hardware_audit_parsers.dart';
 import 'package:front_porch_ai/services/memory_budget.dart';
 
 /// Capability tiers by VRAM. Elaina's 8GB baseline sits at the top of
@@ -193,17 +194,30 @@ class HardwareAudit {
   static Future<HardwareProfile> run() async {
     // lspci output is reused by the vendor and name probes — one spawn.
     final lspciOutput = await _lspciOutput();
-    final vendor = await _probeVendor(lspciOutput);
-    final gpuName = _gpuNameFromLspciOutput(lspciOutput);
+    // Windows has no lspci: the display-driver registry names the adapter.
+    // Without this the audit left gpuName 'Unknown GPU' on every Windows
+    // machine and setup reported "no graphics card detected" even when
+    // vendor and VRAM were known (the RTX 3050 report).
+    final driverDesc = Platform.isWindows
+        ? HardwareAuditParsers.pickDriverDesc(await _windowsDriverDescs())
+        : null;
+    var vendor = await _probeVendor(lspciOutput, driverDesc);
+    var gpuName = lspciOutput != null
+        ? HardwareAuditParsers.gpuNameFromLspci(lspciOutput)
+        : (driverDesc ?? 'Unknown GPU');
     final vramRes = await _probeVram(vendor);
     final vramMb = vramRes.vramMb;
+    // nvidia-smi's marketing name is authoritative when it answered.
+    if (vramRes.gpuName != null) {
+      gpuName = vramRes.gpuName!;
+      vendor = 'Nvidia';
+    }
     final systemRamMb = await _probeSystemRam();
     final cpuCores = Platform.numberOfProcessors;
     // CUDA is viable exactly when nvidia-smi ran successfully — _probeVram
     // already determined that above, so no second spawn.
     final hasCuda =
-        (vendor == 'Nvidia' || vendor == 'Unknown') &&
-        vramRes.nvidiaSmiOk;
+        (vendor == 'Nvidia' || vendor == 'Unknown') && vramRes.nvidiaSmiOk;
     final rocm = await _probeRocm(vendor);
     final hasRocm = rocm.present;
     // Gfx arch matters for ROCm viability: Polaris (gfx803) has a rocminfo
@@ -252,7 +266,10 @@ class HardwareAudit {
     return null;
   }
 
-  static Future<String> _probeVendor(String? lspciOutput) async {
+  static Future<String> _probeVendor(
+    String? lspciOutput,
+    String? driverDesc,
+  ) async {
     if (lspciOutput != null) {
       String? vga;
       String? threeD;
@@ -266,103 +283,95 @@ class HardwareAudit {
       // Prefer the 3D controller (discrete GPU on hybrid laptops).
       final gpuLine = threeD ?? vga;
       if (gpuLine == null) return 'None';
-      return _vendorFromName(gpuLine);
+      return HardwareAuditParsers.vendorFromName(gpuLine);
     }
-    if (Platform.isWindows) {
-      try {
-        final res = await Process.run('powershell', [
-          '-command',
-          r"Get-ItemProperty 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\*' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty DriverDesc",
-        ]).timeout(const Duration(seconds: 10));
-        final vendor = _vendorFromName(res.stdout.toString());
-        if (vendor != 'Unknown') return vendor;
-      } catch (_) {}
+    if (driverDesc != null) {
+      return HardwareAuditParsers.vendorFromName(driverDesc);
     }
     return 'Unknown';
   }
 
-  static String _gpuNameFromLspciOutput(String? output) {
-    if (output == null) return 'Unknown GPU';
-    for (final line in output.split('\n')) {
-      if (line.contains('VGA') ||
-          line.contains('3D controller') ||
-          line.contains('Display controller')) {
-        final idx = line.indexOf(':');
-        if (idx >= 0) {
-          var name = line.substring(idx + 1).trim();
-          name = name.replaceAll(RegExp(r'\[.*?\]'), '').trim();
-          if (name.isNotEmpty) return name;
-        }
-      }
-    }
-    return 'Unknown GPU';
-  }
-
-  static String _vendorFromName(String text) {
-    final lower = text.toLowerCase();
-    if (lower.contains('nvidia') ||
-        lower.contains('geforce') ||
-        lower.contains('quadro') ||
-        lower.contains('tesla')) {
-      return 'Nvidia';
-    }
-    if (lower.contains('amd') ||
-        lower.contains('radeon') ||
-        lower.contains('ati ') ||
-        lower.contains('firepro') ||
-        lower.contains('instinct')) {
-      return 'AMD';
-    }
-    if (lower.contains('intel') ||
-        lower.contains('iris') ||
-        lower.contains('uhd') ||
-        lower.contains('arc')) {
-      return 'Intel';
-    }
-    if (lower.contains('apple')) return 'Apple';
-    return 'Unknown';
-  }
-
-  /// NVIDIA VRAM + CUDA availability from a single nvidia-smi spawn.
-  /// Returns both answers so callers never spawn nvidia-smi twice.
-  static Future<({int vramMb, bool cudaOk})> _probeNvidia() async {
+  /// Display-adapter DriverDesc lines from the Windows registry, empty on
+  /// failure. One PowerShell spawn, shared by vendor and name.
+  static Future<List<String>> _windowsDriverDescs() async {
     try {
-      final res = await Process.run('nvidia-smi', [
-        '--query-gpu=memory.total',
-        '--format=csv,noheader,nounits',
+      final res = await Process.run('powershell', [
+        '-command',
+        r"Get-ItemProperty 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\*' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty DriverDesc",
       ]).timeout(const Duration(seconds: 10));
-      if (res.exitCode != 0) return (vramMb: 0, cudaOk: false);
-      var best = 0;
-      for (final line in res.stdout.toString().split('\n')) {
-        final mb = int.tryParse(
-          RegExp(r'(\d+)').firstMatch(line)?.group(1) ?? '',
-        );
-        if (mb != null && mb > best) best = mb;
-      }
-      return (vramMb: best, cudaOk: true);
+      return res.stdout.toString().split('\n');
     } catch (_) {
-      return (vramMb: 0, cudaOk: false);
+      return const [];
     }
   }
 
-  static Future<({int vramMb, bool nvidiaSmiOk})> _probeVram(
+  /// NVIDIA name + VRAM + CUDA availability from a single nvidia-smi spawn.
+  /// Returns all three so callers never spawn nvidia-smi twice. Tries PATH
+  /// first, then the Windows install locations the driver sometimes uses
+  /// without touching PATH (same recovery as HardwareService).
+  static Future<({String? gpuName, int vramMb, bool cudaOk})>
+  _probeNvidia() async {
+    const args = [
+      '--query-gpu=name,memory.total',
+      '--format=csv,noheader,nounits',
+    ];
+    final candidates = <String>[
+      'nvidia-smi',
+      if (Platform.isWindows) ...[
+        r'C:\Windows\System32\nvidia-smi.exe',
+        r'C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe',
+      ],
+    ];
+    for (final exe in candidates) {
+      try {
+        final res = await Process.run(
+          exe,
+          args,
+        ).timeout(const Duration(seconds: 10));
+        if (res.exitCode != 0) continue;
+        final parsed = HardwareAuditParsers.parseNvidiaSmi(
+          res.stdout.toString(),
+        );
+        return (
+          gpuName: parsed.name == 'Unknown GPU' ? null : parsed.name,
+          vramMb: parsed.vramMb,
+          cudaOk: true,
+        );
+      } catch (_) {
+        // Not at this location; try the next.
+      }
+    }
+    return (gpuName: null, vramMb: 0, cudaOk: false);
+  }
+
+  static Future<({String? gpuName, int vramMb, bool nvidiaSmiOk})> _probeVram(
     String vendor,
   ) async {
     // NVIDIA: nvidia-smi is authoritative.
     if (vendor == 'Nvidia' || vendor == 'Unknown') {
       final nvidia = await _probeNvidia();
-      if (nvidia.vramMb > 0) return (vramMb: nvidia.vramMb, nvidiaSmiOk: true);
+      if (nvidia.vramMb > 0) {
+        return (
+          gpuName: nvidia.gpuName,
+          vramMb: nvidia.vramMb,
+          nvidiaSmiOk: true,
+        );
+      }
       // Unknown vendor: nvidia-smi failed, don't try other paths blindly.
-      if (vendor == 'Nvidia') return (vramMb: 0, nvidiaSmiOk: nvidia.cudaOk);
+      if (vendor == 'Nvidia') {
+        return (gpuName: nvidia.gpuName, vramMb: 0, nvidiaSmiOk: nvidia.cudaOk);
+      }
     }
     // AMD: sysfs via the amdgpu driver.
     if (vendor == 'AMD' || vendor == 'Unknown') {
       try {
         final total = await _amdVramFromSysfs();
-        if (total > 0) return (vramMb: total, nvidiaSmiOk: false);
+        if (total > 0) {
+          return (gpuName: null, vramMb: total, nvidiaSmiOk: false);
+        }
       } catch (_) {}
     }
-    return (vramMb: 0, nvidiaSmiOk: false);
+    return (gpuName: null, vramMb: 0, nvidiaSmiOk: false);
   }
 
   /// Largest VRAM total across /sys/class/drm/cardN (amdgpu), in MB.

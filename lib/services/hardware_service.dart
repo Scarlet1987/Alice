@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:front_porch_ai/app_version.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/hardware_audit.dart';
+import 'package:front_porch_ai/services/hardware_audit_parsers.dart';
 import 'package:front_porch_ai/utils/utils.dart';
 
 // HardwareInfo moved to models/hardware_info.dart (this file was one edit

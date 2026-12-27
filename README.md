@@ -6,6 +6,24 @@ One-time purchase, no cloud, no account. Your characters, worlds, and chats stay
 
 Web home: https://scarlet1987.github.io — the redesigned GitHub homepage, and the web home for this repo.
 
+## Screenshots
+
+Desktop home — model, reply length, and this computer.
+
+![Alice desktop home](docs/screenshots/alice-desktop-home.png)
+
+Mobile party selection.
+
+![Alice mobile party selection](docs/screenshots/alice-mobile-party.png)
+
+Mobile story — Speak, Act, Narrate.
+
+![Alice mobile story](docs/screenshots/alice-mobile-story.png)
+
+Desktop Gear Forge.
+
+![Alice desktop Gear Forge](docs/screenshots/alice-desktop-gear-forge.png)
+
 ## Download
 
 .deb and Flatpak — from the G1 release, once it is cut from this repo.

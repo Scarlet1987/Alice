@@ -43,9 +43,7 @@ extension HardwareServiceLinux on HardwareService {
       }
       final gpuLine = threeDCandidate ?? vgaCandidate;
       if (gpuLine == null) return null;
-      var gpuName = gpuLine.substring(gpuLine.indexOf(':') + 1).trim();
-      gpuName = gpuName.replaceAll(RegExp(r'\[.*?\]'), '').trim();
-      return _vendorFromName(gpuName);
+      return HardwareAuditParsers.vendorFromName(gpuLine);
     } catch (_) {
       return null;
     }
@@ -102,11 +100,12 @@ extension HardwareServiceLinux on HardwareService {
         }
         // Prefer the 3D controller entry when present — on hybrid laptops this
         // is the discrete NVIDIA/AMD GPU, while the VGA entry is the Intel iGPU.
-        final gpuLine = threeDCandidate ?? vgaCandidate;
-        if (gpuLine != null) {
-          gpuName = gpuLine.substring(gpuLine.indexOf(':') + 1).trim();
-          // Clean up name
-          gpuName = gpuName.replaceAll(RegExp(r'\[.*?\]'), '').trim();
+        if (threeDCandidate != null || vgaCandidate != null) {
+          // Marketing name from the bracketed lspci segment when present
+          // ("[GeForce RTX 3050 Mobile]"), not the silicon codename.
+          gpuName = HardwareAuditParsers.gpuNameFromLspci(
+            lspci.stdout.toString(),
+          );
         }
       }
     } catch (e) {

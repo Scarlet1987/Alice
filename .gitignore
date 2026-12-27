@@ -162,6 +162,9 @@ aur_key.pub
 !aur/icons/*.png
 !aur-beta/icons/*.png
 
+# Allow README screenshot gallery images.
+!docs/screenshots/*.png
+
 # Testing
 .llm_context/
 bug_triage.md
