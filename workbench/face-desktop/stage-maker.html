@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Alice — Make a stage</title>
+<link href="assets/alice-desktop-fonts.css" rel="stylesheet" />
+<style>
+  :root{
+    --dark:#062e1d; --dark-2:#0a3d27; --green:#00914f; --green-deep:#0e6b38;
+    --sage:#dce8dc; --sage-2:#cddccd; --mint:#bfeeda; --gold:#c9a24d;
+    --bg:#062e1d; --surface:#0b3a26; --surface-2:#0e4630; --ink:#dce8dc;
+    --ink-soft:#a9c6ae; --line:#1e5c3e; --accent:#bfeeda; --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(720px 340px at 88% -60px,rgba(0,145,79,.35),transparent 65%),radial-gradient(560px 300px at -80px 110%,rgba(0,204,204,.05),transparent 55%),linear-gradient(118deg,rgba(4,31,19,.72) 0%,rgba(6,46,29,.68) 46%,rgba(4,31,19,.78) 100%),url("assets/alice-background.webp") center/cover fixed;min-height:100vh;color:var(--ink);font-family:"Jost","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.55}
+  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);padding:14px 0 10px}
+  .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  .topbar a{font-size:15px;text-decoration:none}
+  .topbar a:hover{text-decoration:underline}
+  h1{margin:18px 0 4px;font-size:44px;line-height:1.05;color:var(--sage)}
+  .lede{color:var(--ink-soft);margin:0 0 18px;max-width:640px}
+  .cell{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  .field input[type="text"]{width:100%;background:var(--dark-2);color:var(--sage);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:17px}
+  .field input[type="text"]:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .field .hint{color:var(--ink-soft);font-size:14px;margin-top:6px}
+  .img-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .img-opt{border:2px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:var(--dark-2);text-align:left}
+  .img-opt img{width:100%;height:110px;object-fit:cover;display:block}
+  .img-opt span{display:block;padding:8px 10px;font-size:14px;color:var(--sage)}
+  .img-opt.is-picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .k-opt{padding:10px 12px}
+  #kPick{grid-template-columns:repeat(5,1fr)}
+  .k-opt span:first-child{display:block;color:var(--gold);font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;line-height:1.2}
+  .k-opt span:last-child{font-size:13.5px;line-height:1.4}
+  .img-opt.is-picked span{color:var(--gold)}
+  .preview{margin-top:6px}
+  .preview .cf-card{width:220px;margin:0 auto;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .preview .cf-card img{width:100%;height:200px;object-fit:cover;object-position:top;display:block}
+  .preview .cf-card .swatch{height:200px;background:linear-gradient(180deg,#0a3d27,#062e1d)}
+  .preview .cf-info{padding:12px 14px}
+  .preview .cf-info b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;color:var(--sage)}
+  .preview .cf-info span{color:var(--ink-soft);font-size:14px}
+  .actions{display:flex;gap:12px;align-items:center;margin-top:20px}
+  .actions .forge{background:var(--green-deep);color:#f2faf4;border:1px solid var(--green);border-radius:10px;padding:12px 22px;font-size:17px;box-shadow:0 10px 26px rgba(0,145,79,.35)}
+  .actions .forge:hover{filter:brightness(1.1)}
+  .actions a{font-size:15px}
+  .note{color:var(--ink-soft);font-size:14px;margin-top:16px}
+  @media (max-width:700px){ .img-pick{grid-template-columns:repeat(2,1fr)} #kPick{grid-template-columns:repeat(2,1fr)} h1{font-size:34px} }
+/* MOBILE PATCH APPLIED */
+@media (max-width: 640px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+</style>
+<!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <a href="/desktop/">&larr; Home</a>
+      <span style="color:var(--ink-soft);font-size:14px">Alice &middot; Make a stage</span>
+    </div>
+  </header>
+
+  <main>
+    <h1>Make a stage</h1>
+    <p class="lede">A stage is a place where the party performs. Give it a name, a line that says what it feels like, and a picture — then forge it, and it joins the Stage Cover Flow on the home page.</p>
+
+    <div class="cell">
+      <div class="field">
+        <label for="stageName">Stage name</label>
+        <input type="text" id="stageName" placeholder="The Rabbit Hole" maxlength="60" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="stageTag">Tagline</label>
+        <input type="text" id="stageTag" placeholder="Down, down, down" maxlength="80" autocomplete="off" />
+        <div class="hint">One short line under the name — what the stage feels like.</div>
+      </div>
+
+      <div class="field">
+        <label>Picture</label>
+        <div class="img-pick" id="imgPick">
+          <button type="button" class="img-opt" data-img="assets/stage-rabbit-hole.webp" data-label="The Rabbit Hole">
+            <img src="assets/stage-rabbit-hole.webp" alt="The Rabbit Hole" /><span>The Rabbit Hole</span>
+          </button>
+          <button type="button" class="img-opt" data-img="assets/stage-wonderland-garden.webp" data-label="Wonderland Garden">
+            <img src="assets/stage-wonderland-garden.webp" alt="Wonderland Garden" /><span>Wonderland Garden</span>
+          </button>
+          <button type="button" class="img-opt" data-img="assets/stage-tea-party.webp" data-label="The Tea Party">
+            <img src="assets/stage-tea-party.webp" alt="The Tea Party" /><span>The Tea Party</span>
+          </button>
+          <button type="button" class="img-opt" data-img="assets/stage-queens-court.webp" data-label="The Queen's Court">
+            <img src="assets/stage-queens-court.webp" alt="The Queen's Court" /><span>The Queen's Court</span>
+          </button>
+        </div>
+        <div class="hint">Pick a picture to stand in for the stage, or leave it empty — one will be made from your picture idea. You can change it later.</div>
+      </div>
+
+      <div class="field">
+        <label for="stageIdea">Picture idea <span style="text-transform:none;letter-spacing:0;color:var(--ink-soft)">(optional)</span></label>
+        <input type="text" id="stageIdea" placeholder="A misty lake at dawn, with a small boat" maxlength="140" autocomplete="off" />
+        <div class="hint">If you want a new picture for this stage, describe it here and it will be kept with the stage until the picture is made.</div>
+      </div>
+
+      <div class="field">
+        <label>Picture style</label>
+        <div class="img-pick" id="stylePick" style="grid-template-columns:repeat(3,1fr)">
+          <button type="button" class="img-opt k-opt" data-style="anime" data-label="Anime">
+            <span>Anime</span>
+            <span style="color:var(--ink-soft)">Clean lines, bright colour, expressive faces</span>
+          </button>
+          <button type="button" class="img-opt k-opt" data-style="realistic" data-label="Realistic">
+            <span>Realistic</span>
+            <span style="color:var(--ink-soft)">Like a photograph, cinematic light</span>
+          </button>
+          <button type="button" class="img-opt k-opt" data-style="fantasy" data-label="Fantasy">
+            <span>Fantasy</span>
+            <span style="color:var(--ink-soft)">Painterly, epic light, the stage look</span>
+          </button>
+        </div>
+        <div class="hint">How the picture is drawn. Fantasy is the stage look.</div>
+      </div>
+
+      <div class="field">
+        <label>Kardashev level — how far this world can reach</label>
+        <div class="img-pick" id="kPick">
+          <button type="button" class="img-opt k-opt" data-k="0" data-label="Type 0 · Before the stars">
+            <span>Type 0</span>
+            <span style="color:var(--ink-soft)">One world, still learning to use it. It can light its cities, cross its oceans, and reach its own orbit — but it can't command the planet's full power, and it can't touch its star.</span>
+          </button>
+          <button type="button" class="img-opt k-opt" data-k="1" data-label="Type I · One planet">
+            <span>Type I</span>
+            <span style="color:var(--ink-soft)">Travel from planet to planet, just not to another star yet. The whole planet is the workshop — it can steer the weather, use all the energy its world receives, and shape the planet itself. But it can't build a Dyson sphere or reach another star.</span>
+          </button>
+          <button type="button" class="img-opt k-opt" data-k="2" data-label="Type II · One star">
+            <span>Type II</span>
+            <span style="color:var(--ink-soft)">The sun itself is the workshop. It can travel between stars, build a Dyson sphere, drink its star dry, and move worlds around it. But it can't command a galaxy.</span>
+          </button>
+          <button type="button" class="img-opt k-opt" data-k="3" data-label="Type III · One galaxy">
+            <span>Type III</span>
+            <span style="color:var(--ink-soft)">The whole galaxy is the workshop. It can move stars, bridge the dark between them, and shape whole spiral arms. But it can't touch another universe.</span>
+          </button>
+          <button type="button" class="img-opt k-opt" data-k="4" data-label="Type IV · One universe">
+            <span>Type IV</span>
+            <span style="color:var(--ink-soft)">The whole universe is the workshop. It can use all the energy in its universe and bend its laws. This is the top of the scale — the most a civilization can be without leaving its own universe.</span>
+          </button>
+        </div>
+        <div class="hint">The cap, not the story: a Type I world cannot build a Dyson sphere or level a universe. The level can change later, after a key point in the story or a save.</div>
+      </div>
+
+      <div class="field preview">
+        <label>How it will look</label>
+        <div class="cf-card">
+          <img id="pvImg" src="" alt="" style="display:none" />
+          <div class="swatch" id="pvSwatch"></div>
+          <div class="cf-info"><b id="pvName">New stage</b><span id="pvTag">Yours to forge</span><span id="pvK" style="display:block;color:var(--gold);font-size:13px;margin-top:2px">Type 0 · Before the stars</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="forge" id="forgeBtn">Forge the stage</button>
+        <a href="/desktop/">Cancel</a>
+      </div>
+      <p class="note">Forging saves the stage on this machine and takes you back home, where it joins the Stage Cover Flow.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var KEY = 'alice-stages-v1';
+  var nameEl = document.getElementById('stageName');
+  var tagEl = document.getElementById('stageTag');
+  var ideaEl = document.getElementById('stageIdea');
+  var pvName = document.getElementById('pvName');
+  var pvTag = document.getElementById('pvTag');
+  var pvImg = document.getElementById('pvImg');
+  var pvSwatch = document.getElementById('pvSwatch');
+  var pickedImg = '';
+  var pickedK = {level: '0', label: 'Type 0 · Before the stars'};
+  var pvK = document.getElementById('pvK');
+  var kOpts = Array.prototype.slice.call(document.querySelectorAll('#kPick .k-opt'));
+  function pickK(opt){
+    kOpts.forEach(function(o){ o.classList.remove('is-picked'); });
+    opt.classList.add('is-picked');
+    pickedK = {level: opt.getAttribute('data-k'), label: opt.getAttribute('data-label')};
+    pvK.textContent = pickedK.label;
+  }
+  kOpts.forEach(function(o){
+    o.addEventListener('click', function(){ pickK(o); });
+  });
+  // Default: Type 0.
+  kOpts.forEach(function(o){ if(o.getAttribute('data-k') === '0') pickK(o); });
+
+  // Image picker: one picked at a time, none picked until the user picks one.
+  var opts = Array.prototype.slice.call(document.querySelectorAll('#imgPick .img-opt'));
+  function pick(opt){
+    opts.forEach(function(o){ o.classList.remove('is-picked'); });
+    opt.classList.add('is-picked');
+    pickedImg = opt.getAttribute('data-img');
+    pvImg.src = pickedImg;
+    pvImg.style.display = '';
+    if(pvSwatch) pvSwatch.style.display = 'none';
+  }
+  opts.forEach(function(o){
+    o.addEventListener('click', function(){ pick(o); });
+  });
+
+  // Live preview.
+  function update(){
+    pvName.textContent = nameEl.value.trim() || 'New stage';
+    pvTag.textContent = tagEl.value.trim() || 'Yours to forge';
+  }
+  nameEl.addEventListener('input', update);
+  tagEl.addEventListener('input', update);
+
+  // Picture style: Anime, Realistic, Fantasy — the three styles
+  // DreamShaper draws well (confirmed). Fantasy is the
+  // stage look, so it is the default. The style is saved on the
+  // stage, and the picture is drawn in it.
+  var pickedStyle = 'fantasy';
+  var sOpts = Array.prototype.slice.call(document.querySelectorAll('#stylePick .k-opt'));
+  function pickStyle(opt){
+    sOpts.forEach(function(o){ o.classList.remove('is-picked'); });
+    opt.classList.add('is-picked');
+    pickedStyle = opt.getAttribute('data-style') || 'fantasy';
+  }
+  sOpts.forEach(function(o){
+    o.addEventListener('click', function(){ pickStyle(o); });
+  });
+  // Default: Fantasy.
+  sOpts.forEach(function(o){ if(o.getAttribute('data-style') === 'fantasy') pickStyle(o); });
+
+  // Edit mode (2026-12-18): home Edit hands the selected stage over.
+  var editRec = null;
+  try { editRec = JSON.parse(localStorage.getItem('alice-stage-edit') || 'null'); } catch (e) {}
+  if (editRec && editRec.stage) {
+    var es = editRec.stage;
+    nameEl.value = es.name || '';
+    tagEl.value = es.tag || es.tagline || '';
+    ideaEl.value = es.idea || '';
+    if (es.style) sOpts.forEach(function(o){ if (o.getAttribute('data-style') === es.style) pickStyle(o); });
+    var ek = es.kardashev && (es.kardashev.level !== undefined ? String(es.kardashev.level) : String(es.kardashev));
+    if (ek) kOpts.forEach(function(o){ if (o.getAttribute('data-k') === ek) pickK(o); });
+    if (es.img) opts.forEach(function(o){ if (o.getAttribute('data-img') === es.img) pick(o); });
+    update();
+  }
+
+  // Forge: save to localStorage, go home.
+  document.getElementById('forgeBtn').addEventListener('click', function(){
+    var name = nameEl.value.trim();
+    if(!name){ nameEl.focus(); nameEl.style.outline = '2px solid #c9a24d'; return; }
+    var stage = {
+      name: name,
+      tag: tagEl.value.trim() || 'Yours to forge',
+      img: pickedImg,
+      idea: ideaEl.value.trim() || '',
+      style: pickedStyle,
+      kardashev: pickedK,
+      made: Date.now()
+    };
+    try{
+      var list = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if(!Array.isArray(list)) list = [];
+      if (editRec && typeof editRec.index === 'number' && list[editRec.index]) {
+        stage.made = list[editRec.index].made || stage.made;
+        list[editRec.index] = stage;
+      } else {
+        list.push(stage);
+      }
+      localStorage.setItem(KEY, JSON.stringify(list));
+      localStorage.removeItem('alice-stage-edit');
+    }catch(e){ /* storage unavailable: still go home */ }
+    window.location.href = '/';
+  });
+})();
+</script>
+<script src="alice-save-sync.js"></script>
+</body>
+</html>

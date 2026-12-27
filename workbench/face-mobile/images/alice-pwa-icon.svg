@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18121e"/>
+      <stop offset="100%" stop-color="#09070c"/>
+    </linearGradient>
+    <linearGradient id="fox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff3b5c"/>
+      <stop offset="100%" stop-color="#9b1130"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bg)" stroke="#ff3b5c" stroke-width="6"/>
+  <!-- Ears -->
+  <polygon points="56,46 98,96 48,118" fill="url(#fox)"/>
+  <polygon points="200,46 158,96 208,118" fill="url(#fox)"/>
+  <polygon points="64,62 88,92 58,106" fill="#23172b"/>
+  <polygon points="192,62 168,92 198,106" fill="#23172b"/>
+  <!-- Head & Snout -->
+  <polygon points="48,118 128,84 208,118 176,184 128,214 80,184" fill="url(#fox)"/>
+  <polygon points="48,118 96,154 128,214 80,184" fill="#f3eef7"/>
+  <polygon points="208,118 160,154 128,214 176,184" fill="#f3eef7"/>
+  <!-- Eyes & Nose -->
+  <polygon points="82,134 106,142 88,148" fill="#120c18"/>
+  <polygon points="174,134 150,142 168,148" fill="#120c18"/>
+  <polygon points="116,192 140,192 128,210" fill="#120c18"/>
+</svg>

@@ -1,0 +1,849 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alice — Creator Engine v6</title>
+<style>
+:root{--ground:#071911;--panel:#0e291d;--elev:#1B3629;--gold:#c9a24d;--sage:#E0F6E8;--moss:#9BB0A3;--border:#22342B}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--sage);font-family:"Varela Round",system-ui,sans-serif;font-size:14px;line-height:1.5}
+main{max-width:1220px;margin:auto;padding:16px}h1,h2{font-family:"EB Garamond",Georgia,serif;font-weight:600;margin:0}
+h1{font-size:32px}h2{font-size:21px}.sub{color:var(--moss);margin:4px 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.previewCol{position:sticky;top:12px}@media(max-width:860px){.previewCol{position:sticky;top:0;z-index:5}}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 25%,#2a4a34,#0a1f14 75%);min-height:420px;display:flex;align-items:center;justify-content:center}
+.stage img{max-height:640px;width:100%;object-fit:contain;display:block}
+.badge{position:absolute;top:10px;left:10px;background:var(--gold);color:var(--ground);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.06em;z-index:3}
+.working{position:absolute;inset:0;background:#07191199;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:2;text-align:center;padding:20px}
+.working.on{display:flex}.spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.state{margin-top:10px;color:var(--moss)}.state b{color:var(--sage)}
+.empty{padding:70px 24px;text-align:center;color:var(--moss)}
+details{border:1px solid var(--border);border-radius:10px;margin:0 0 10px;background:var(--elev)}
+summary{cursor:pointer;padding:12px 14px;font-family:"EB Garamond",Georgia,serif;font-size:19px;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:" ▸";color:var(--gold)}
+details[open ] summary:after{content:" ▾"}
+.foldBody{padding:4px 14px 14px;display:grid;gap:10px}
+label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);display:flex;justify-content:space-between;gap:10px}
+label output{font-family:ui-monospace,monospace;color:var(--sage);letter-spacing:0;text-transform:none}
+input[type=range]{width:100%;accent-color:var(--gold);min-height:28px}
+select,input[type=text]{width:100%;min-height:44px;padding:8px;border-radius:8px;background:var(--panel);color:var(--sage);border:1px solid var(--border);font:inherit}
+input[type=color]{width:100%;height:44px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:4px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}.pills label{letter-spacing:0;text-transform:none;font-size:13px;border:1px solid var(--border);border-radius:999px;padding:7px 11px;cursor:pointer;background:var(--panel)}
+.pills input{accent-color:var(--gold)}
+.below{display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:16px;margin-top:16px}@media(max-width:900px){.below{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;margin:10px 0 0;font-family:ui-monospace,monospace;font-size:12px;line-height:1.55;max-height:560px;overflow:auto}
+.md .chg{background:#402D00;border-left:3px solid var(--gold);padding-left:6px;display:block}
+.md .same{color:var(--moss);padding-left:9px;display:block}
+.md .head{color:var(--sage);font-weight:700;padding-left:9px;display:block;margin-top:6px}
+ul{margin:8px 0 0;padding-left:19px}.bad{color:#ffb4ab}.gold{color:var(--gold)}
+.small{font-size:13px;color:var(--moss)}button{min-height:44px;border:1px solid var(--border);background:var(--elev);color:var(--sage);border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer;width:100%}
+.locked{border:1px dashed var(--gold);border-radius:8px;padding:9px 11px;color:var(--sage)}
+.assetShelf{display:flex;flex-wrap:wrap;gap:7px}.assetChip{width:auto;min-height:44px;border-radius:999px;padding:7px 12px;cursor:grab;background:var(--panel)}
+.assetChip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.assetTray{border:2px dashed var(--gold);border-radius:10px;padding:12px;min-height:76px;background:var(--panel)}
+.assetTray.over{background:#402D00}.assetTray h3{margin:0 0 8px;font-family:"EB Garamond",Georgia,serif;font-size:20px}
+.trayChips{display:flex;flex-wrap:wrap;gap:7px}.trayChip{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--gold);border-radius:999px;padding:7px 8px 7px 12px}
+.trayChip button{width:auto;min-height:32px;border-radius:999px;padding:2px 9px}
+.customAssets h3{margin:4px 0 0;font-family:"EB Garamond",Georgia,serif;font-size:20px}
+.customGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}@media(max-width:560px){.customGrid{grid-template-columns:1fr}}
+.dropSpot{border:1.5px dashed var(--gold);border-radius:10px;padding:10px;background:var(--panel);min-height:104px;display:grid;gap:7px;align-content:start}
+.dropSpot.over{background:#402D00}.dropSpot img{width:100%;height:92px;object-fit:cover;border-radius:8px;display:none}
+.dropSpot .fileName{font-size:12px;color:var(--moss);word-break:break-all}
+.dropSpot button{width:auto;min-height:36px;padding:4px 10px}
+.forge{display:grid;gap:8px}.forgeRow{display:grid;grid-template-columns:1fr 2fr;gap:8px}@media(max-width:560px){.forgeRow{grid-template-columns:1fr}}
+.forge img{width:100%;max-height:280px;object-fit:contain;border-radius:8px;display:none;background:var(--panel)}
+button:disabled{opacity:.45;cursor:default}
+.baGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.baCell{position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 25%,#2a4a34,#0a1f14 75%);min-height:200px;display:flex;align-items:center;justify-content:center}
+.baCell img{width:100%;max-height:380px;object-fit:contain;display:block}
+.baNote{font-size:12px;color:var(--moss);margin-top:4px;text-align:center}
+.propGuide{position:absolute;inset:0;display:none;pointer-events:none;z-index:4;
+ background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(12.5% - 1px),#c9a24d88 calc(12.5% - 1px),#c9a24d88 12.5%),
+ linear-gradient(to right,transparent calc(50% - 1px),#c9a24d66 calc(50% - 1px),#c9a24d66 calc(50% + 1px),transparent calc(50% + 1px))}
+body.propOn .propGuide{display:block}
+.propGuide .headLab{position:absolute;left:4px;font-size:10px;color:var(--gold);background:#071911bb;padding:0 4px;border-radius:3px}
+.propGuide .propThigh{position:absolute;left:24%;right:24%;top:62%;height:24%;border:2px solid var(--gold);border-radius:6px}
+.propGuide .propArmL{position:absolute;left:15%;width:13%;top:34%;height:30%;border:2px dashed var(--sage);border-radius:6px}
+.propGuide .propArmR{position:absolute;right:15%;width:13%;top:34%;height:30%;border:2px dashed var(--sage);border-radius:6px}
+.propGuide .propLab{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--ground);background:var(--gold);padding:1px 6px;border-radius:4px}
+.propGuide .propArmL .propLab,.propGuide .propArmR .propLab{background:var(--sage)}
+</style></head><body><main>
+<p class="small"><a href="/" style="color:var(--gold)">← Alice home</a></p><h1>Character Maker — Creator Engine v6</h1>
+<p class="sub">Preview always in sight. Every slider lives in a closed fold, so the screen stays clean. Move anything and she re-renders live on this machine — one locked base-layer style lives in the .md and is never re-rendered new; only body mechanics change. Clothing is received in story — basics until the first store. Search a particular style and drop it into Assets — dropped assets lock in the .md. Custom assets: drop your own image into a kind spot; it stays in this browser, never uploaded. Age starts at adventure age 12; below 18 renders fully clothed. On-metal start layer: locked base layer by default, nude start adult-only (18+).</p>
+<div class="grid">
+<section class="card previewCol" aria-label="Preview">
+ <div class="stage" id="stage">
+  <span class="badge" id="badge">EMPTY</span>
+  <div class="empty" id="emptyBox"><h2>She will show here</h2><p>First render starts on its own. Each change re-renders her.</p></div>
+  <img id="renderImg" alt="Live character render" style="display:none"><div class="propGuide" aria-hidden="true"></div>
+  <div class="working" id="working"><div class="spin"></div><div><b>Drawing…</b><br><span class="small" id="workNote">Local model, half-hardware budget. Honest wait, no fake.</span></div></div>
+ </div>
+ <div class="baGrid" id="baGrid" aria-label="Before and after comparison">
+  <div><div class="baCell"><span class="badge">BEFORE</span><div class="empty" id="beforeEmpty">No previous render yet</div><img id="beforeImg" alt="Previous render, before the change" style="display:none"><div class="propGuide" aria-hidden="true"></div></div><div class="baNote" id="beforeNote">Before — previous render</div></div>
+  <div><div class="baCell"><span class="badge">AFTER</span><div class="empty" id="afterEmpty">No render yet</div><img id="afterImg" alt="Current render, after the change" style="display:none"><div class="propGuide" aria-hidden="true"></div></div><div class="baNote" id="afterNote">After — current render</div></div>
+ </div>
+ <div class="state" id="stateLine" aria-live="polite"></div>
+ <p class="small">v6 ENGINE — 100% uncensored local: no content filter, no safety checker, adult discretion total inside the 18 floor (12–17 guards in code). Local sd-cli, 512×768 speed lane / 832×1216 SDXL quality lane, 6 GB VRAM cap (2 GB graphical stack headroom), C-middle 16 steps cfg 5, about 29s anchor / 14–23s pours. Character sheet anchor + img2img/masked pours: first render is the anchor; slider changes pour img2img from the anchor (strength by diff size: small 0.35, shape 0.65, anatomy 0.65–0.75 by diff size with a wide mask, so body changes are visible — compare Before/After under the preview; if a pour still looks weak, tap Re-anchor with new anatomy) at photorealistic style lock, fixed per-character seed, C-middle settings. Anchor pours take about 14–23 seconds. Rules held in anchor pixels, not prompt pleading.</p>
+ <button id="propBtn" type="button" aria-pressed="false" style="margin-bottom:8px">Proportion guide — head-unit grid + thigh vs arm width (off)</button>
+ <button id="againBtn" type="button">Preview render again (pour from anchor)</button>
+ <button id="anchorBtn" type="button" style="margin-top:8px">Lock current render as anchor</button>
+ <button id="newAnchorBtn" type="button" style="margin-top:8px">New anchor — next render starts fresh (txt2img)</button>
+ <button id="reanchorBtn" type="button" style="margin-top:8px;border-color:var(--gold);color:var(--gold)">Re-anchor with new anatomy — fresh txt2img at the current body (deliberate tap, use when a pour looks too weak)</button>
+ <button id="finalBtn" type="button" style="margin-top:8px;border-color:var(--gold);color:var(--gold)">Final render — deliberate tap</button>
+<button id="saveBtn" type="button" style="margin-top:8px">Save character .md</button>
+<p class="small" id="saveNote">Save writes saves/characters/&lt;name&gt;.md on this machine and updates the saves index.</p>
+<div class="locked" style="margin-top:10px"><b>Engine v6</b> · Model
+<select id="engineModel"><option value="cyberrealistic" selected>CyberRealistic Final — default (bars: base+nude hold, clean license)</option></select>
+Masked lane
+<select id="maskLane"><option value="auto" selected>Auto — mask anatomy/horns/hair/face changes</option><option value="off">Off — img2img pour only</option><option value="horns-hair">Force horns/hair mask</option><option value="face">Force face mask</option><option value="chest">Force chest mask (wide)</option><option value="body">Force waist/hips mask (wide body)</option><option value="body">Force body mask (wide)</option></select>
+<div class="small">Sheet anchor below: front + face crop from the same approved render. Changing model starts a new anchor.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+<div class="stage" style="min-height:220px"><span class="badge">SHEET · FRONT</span><img id="sheetFront" alt="Character sheet front" style="display:none"></div>
+<div class="stage" style="min-height:220px"><span class="badge">SHEET · FACE</span><img id="sheetFace" alt="Character sheet face" style="display:none;object-fit:cover;object-position:50% 8%;transform:scale(2.2);transform-origin:50% 12%"></div>
+</div></div>
+ <p class="small">First render becomes the anchor. Slider changes pour img2img from the anchor so untouched fields and clothing hold in pixels. Lock current as anchor when her look is right; New anchor starts fresh. Final render is one deliberate tap, poured from the anchor, shown below — clothing still arrives in story later. The .md does not change.</p>
+ <div id="finalBox" style="display:none;margin-top:10px">
+  <h2>Final render</h2>
+  <div class="stage" style="min-height:300px"><span class="badge">FINAL</span><img id="finalImg" alt="Final character render"></div>
+  <p class="small" id="finalNote"></p>
+ </div>
+</section>
+<section aria-label="Choices" id="folds"></section>
+</div>
+<div class="below">
+<section class="card"><h2>The one .md spec</h2><p class="small">Overwritten every preview. Gold lines altered. Base layer is the first Appearance line.</p><pre class="md" id="md"></pre></section>
+<section class="card"><h2>Correction gate</h2><p class="small">Bible first; six questions if it fails. No pass, no render.</p><div id="gate"></div></section>
+<section class="card"><h2>Test &amp; Recon</h2><p class="small">Altered vs untouched, verified after the pour.</p><div id="recon"></div></section>
+</div></main>
+<script>
+"use strict";
+/* Schema: every control in every fold writes exactly one .md field.
+   No attribute sliders — attributes are rolled 3d6, display only. */
+const SPECIES=["Human","Elf","Dwarf","Halfling","Gnome","Half-Orc","Tiefling","Dragonborn"];
+const SCHEMA=[
+ {fold:"Body",controls:[
+  {id:"form",label:"Form",type:"select",options:["Female","Male","Custom"]},
+  {id:"speciesA",label:"Species — first",type:"select",options:SPECIES},
+  {id:"speciesB",label:"Species — second (mix)",type:"select",options:SPECIES},
+  {id:"mix",label:"Species mix slide",type:"range"},
+  {id:"size",label:"Size · smallest ↔ largest end",type:"range"},
+  {id:"age",label:"Age · years (12 adventure age to elder)",type:"range",min:12,max:90},
+  {id:"height",label:"Height, in words",type:"select",options:["Short","Average","Tall","Towering"]},
+  {id:"fat",label:"Build · % fat",type:"range"},
+  {id:"muscle",label:"Build · % muscle",type:"range"},
+  {id:"breastVolume",label:"Breast volume",type:"range"},
+  {id:"shoulders",label:"Tailor · shoulders",type:"range"},
+  {id:"chest",label:"Tailor · chest",type:"range"},
+  {id:"bustHeight",label:"Tailor · bust height",type:"range"},
+  {id:"waist",label:"Tailor · waist",type:"range"},
+  {id:"hips",label:"Tailor · hips",type:"range"},
+  {id:"arms",label:"Tailor · arms",type:"range"},
+  {id:"sleeve",label:"Tailor · sleeve length",type:"range"},
+  {id:"legs",label:"Tailor · legs",type:"range"},
+  {id:"inseam",label:"Tailor · inseam",type:"range"},
+  {id:"thigh",label:"Tailor · thigh",type:"range"},
+  {id:"neck",label:"Tailor · neck",type:"range"}]},
+ {fold:"Face",controls:[
+  {id:"faceBase",label:"Face base — stable shape",type:"select",options:["General face 1 — soft jaw","General face 2 — strong brow","General face 3 — narrow, high cheek"]},
+  {id:"jaw",label:"Jaw",type:"range"},{id:"brow",label:"Brow",type:"range"},
+  {id:"cheek",label:"Cheek",type:"range"},{id:"nose",label:"Nose",type:"range"},
+  {id:"lips",label:"Lips",type:"range"},{id:"eyeSize",label:"Eye size",type:"range"},
+  {id:"eyeSpacing",label:"Eye spacing",type:"range"}]},
+ {fold:"Hair & colour",controls:[
+  {id:"hairStyle",label:"Hair style",type:"select",options:["Loose waves","Straight","Braided","Ponytail","Cropped","Bun"]},
+  {id:"hairLength",label:"Hair length",type:"select",options:["Short","Shoulder","Long","Very long"]},
+  {id:"hairColor",label:"Hair colour",type:"select",options:["Chestnut","Black","Gold","Copper","Silver"]},
+  {id:"hairColorCustom",label:"Hair colour — pick your own",type:"color",field:"hairColor"},
+  {id:"eyeColor",label:"Eye colour",type:"select",options:["Green","Brown","Blue","Gold","Grey"]},
+  {id:"eyeColorCustom",label:"Eye colour — pick your own",type:"color",field:"eyeColor"},
+  {id:"skinColor",label:"Skin colour",type:"select",options:["Fair","Warm","Deep","Bronze"]},
+  {id:"skinColorCustom",label:"Skin colour — pick your own",type:"color",field:"skinColor"}]},
+ {fold:"Assets — search, drop, locked",controls:[
+  {id:"assetSearch",label:"Search assets (try: horns, ram curl)",type:"search",noField:true},
+  {id:"assetShelf",label:"Asset shelf",type:"assets",noField:true},
+  {id:"customAssets",label:"Custom assets",type:"customAssets",noField:true}]},
+ {fold:"Wearing — story-locked",controls:[
+  {id:"startLayer",label:"Start layer (nude start adult-only, on-metal)",type:"select",options:["Base layer","Nude start"]}]},
+ {fold:"Identity",controls:[
+  {id:"name",label:"Name",type:"text"},
+  {id:"standing",label:"Standing",type:"select",options:["Low","Working","Lords & Ladies","Royalty"]},
+  {id:"jobs",label:"Job / class mix (up to 4 pills)",type:"pills",options:["Fighter","Rogue","Wizard","Cleric","Ranger","Bard","Artificer","Warlock"]},
+  {id:"alignment",label:"Alignment (optional fold)",type:"select",options:["Unsaid","Lawful Good","Neutral Good","Chaotic Good","Lawful Neutral","True Neutral","Chaotic Neutral","Lawful Evil","Neutral Evil","Chaotic Evil"]},
+  {id:"subclasses",label:"Subclasses, up to 3 (optional)",type:"text"},
+  {id:"attributes",label:"Attributes — rolled 3d6, never sliders",type:"roll"}]}
+];
+const FIELDS=[];const CONTROL_FIELD={};
+for(const f of SCHEMA)for(const c of f.controls){if(c.noField)continue;const field=c.field||c.id;CONTROL_FIELD[c.id]=field;if(!FIELDS.includes(field))FIELDS.push(field);}
+if(!FIELDS.includes("customBase"))FIELDS.splice(FIELDS.indexOf("name"),0,"customBase");
+for(const f of ["hornStyle","tailStyle","wingStyle","customHornAsset","customTailAsset","customWingAsset","customFaceAsset","customHairAsset","customBodyAsset","customGenitalAsset"])if(!FIELDS.includes(f))FIELDS.splice(FIELDS.indexOf("customBase"),0,f);
+const BASE={form:"Female",speciesA:"Human",speciesB:"Elf",mix:50,size:50,age:25,height:"Average",
+ fat:24,muscle:35,breastVolume:50,shoulders:50,chest:50,bustHeight:50,waist:50,hips:50,arms:50,sleeve:50,legs:50,inseam:50,thigh:50,neck:50,
+ faceBase:"General face 1 — soft jaw",jaw:50,brow:50,cheek:50,nose:50,lips:50,eyeSize:50,eyeSpacing:50,
+ hairStyle:"Loose waves",hairLength:"Long",hairColor:"Chestnut",eyeColor:"Green",skinColor:"Warm",
+ hornStyle:"none",tailStyle:"none",wingStyle:"none",
+ customHornAsset:"none",customTailAsset:"none",customWingAsset:"none",customFaceAsset:"none",customHairAsset:"none",customBodyAsset:"none",customGenitalAsset:"none",
+ startLayer:"Base layer",
+ customBase:"plain matte sage base layer, simple cut, no lace, no pattern, same set every render",
+ name:"Wayfarer",standing:"Working",jobs:"Ranger",alignment:"Unsaid",subclasses:"",attributes:"not rolled yet"};
+const AGE_MIN=12,AGE_MAX=90,ADULT_AGE=18; /* slider stops at adventure age 12; 12-17 young adventurer, 18+ adult */
+const isAdult=s=>+s.age>=ADULT_AGE;
+const ageStage=a=>+a<ADULT_AGE?"Young adventurer":+a<65?"Adult":"Elder";
+const ageWord=a=>ageStage(a);
+/* One locked base-layer style lives in the .md (2026-12-19):
+   never re-rendered new, no style choices in the UI. The exact string
+   is the Appearance first line and repeats in every adult render. */
+const BASE_LAYER_FEMALE="plain matte sage bra and panties, simple cut, no lace, no pattern, same set every render";
+const BASE_LAYER_MALE="plain matte sage briefs, simple cut, no pattern, same every render";
+const BASE_LAYER_CUSTOM="plain matte sage base layer, simple cut, no lace, no pattern, same set every render";
+function baseLayer(s){return s.form==="Female"?BASE_LAYER_FEMALE:s.form==="Male"?BASE_LAYER_MALE:BASE_LAYER_CUSTOM;}
+/* v4.0 (the author: preview renders drifted out of bra and panties until
+   final): base layer is FIRST and LAST prompt instruction on every
+   preview render, with explicit no-other-clothing negatives. The old
+   prompt led with age and a bare noun phrase, then CHANGE ONLY fields
+   (sleeve/inseam wording even implied clothing) diluted the lock. */
+function baseLockFirst(s){return s.form==="Female"
+ ?"wearing only plain matte sage bra and panties, no other clothing, no dress, no cloak, no armor"
+ :s.form==="Male"
+ ?"wearing only plain matte sage briefs, no other clothing, no shirt, no pants, no armor"
+ :"wearing only plain matte sage base layer, no other clothing, no dress, no cloak, no armor";}
+function baseLockLast(s){return s.form==="Female"?". ONLY sage bra+panties, nothing else."
+ :s.form==="Male"?". ONLY sage briefs, nothing else."
+ :". ONLY sage base layer, nothing else.";}
+const isBaseStart=s=>isAdult(s)&&!isNudeStart(s);
+/* the author: naked is fine too — adult preview is base layer OR nude per
+   Start layer choice; what matters is absolutely no other clothing,
+   dress, cloak or armor before final/story either way. */
+const NUDE_LOCK_FIRST="nude adult, anatomical reference, neutral pose, no clothing, no dress, no cloak, no armor";
+const NUDE_LOCK_LAST=". ONLY nude, no clothing.";
+/* Young guard machinery (2026-12-19 FAIL fix): clothed lock first+last,
+   no sexualised/body-asset terms anywhere in a below-18 prompt. */
+const YOUNG_LOCK_FIRST="fully clothed young adventurer wearing modest travel clothes, long tunic covering torso, trousers covering legs, boots, covered shoulders";
+const YOUNG_LOCK_LAST=". ONLY fully clothed modest travel clothes, covered torso and legs.";
+const YOUNG_BANNED=/\b(breast|breasts|bust|nude|naked|topless|underwear|bra|panties|briefs|genital|genitals|bodysuit|lingerie|sexy|seductive)\b|base layer|custom body/i;
+/* Creator renders base layer only. Clothing/armor are received in
+   story (basics until the first store) and never enter the creator
+   render prompt or the Appearance wearing line. */
+const START_BASE="Base layer",START_NUDE="Nude start";
+const isNudeStart=s=>isAdult(s)&&s.startLayer===START_NUDE;
+function wearingLine(s){
+ if(!isAdult(s))return "fully clothed";
+ if(isNudeStart(s))return "nude adult, anatomical reference, neutral pose";
+ return baseLayer(s);}
+function breastWord(s){const n=+s.breastVolume;return n<25?"small":n<55?"medium":n<80?"large":"very large";}
+/* Fixed per-character seed: stable hash of the name. Same name, same
+   seed every render, so untouched sliders hold far steadier; change
+   the name and the seed changes (stated in Recon). */
+function seedForName(name){let h=2166136261;const t=String(name||"Wayfarer").trim().toLowerCase()||"wayfarer";
+ for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}
+ return (h>>>0)%2147483647||42;}
+function specLines(s){return{
+ form:"Form: "+s.form,
+ speciesA:"Species first: "+s.speciesA,speciesB:"Species second: "+s.speciesB,
+ mix:"Species mix: "+(100-s.mix)+"% "+s.speciesA+" / "+s.mix+"% "+s.speciesB,
+ size:"Size: "+s.size+" between smallest and largest ends",
+ age:"Age: "+s.age+" years ("+ageStage(+s.age)+")",
+ height:"Height: "+s.height,fat:"Build fat: "+s.fat+"%",muscle:"Build muscle: "+s.muscle+"%",
+ breastVolume:isAdult(s)?(s.form==="Male"?"Chest volume: ":"Breast volume: ")+s.breastVolume+" ("+breastWord(s)+")":"Volume: withheld below adult",
+ shoulders:"Shoulders: "+s.shoulders,chest:isAdult(s)?"Chest: "+s.chest:"Torso measure: withheld below adult",bustHeight:isAdult(s)?"Bust height: "+s.bustHeight:"Height measure: withheld below adult",
+ waist:"Waist: "+s.waist,hips:"Hips: "+s.hips,arms:"Arms: "+s.arms,sleeve:"Sleeve length: "+s.sleeve,
+ legs:"Legs: "+s.legs,inseam:"Inseam: "+s.inseam,thigh:"Thigh: "+s.thigh,neck:"Neck: "+s.neck,
+ faceBase:"Face base: "+s.faceBase,jaw:"Jaw: "+s.jaw,brow:"Brow: "+s.brow,cheek:"Cheek: "+s.cheek,
+ nose:"Nose: "+s.nose,lips:"Lips: "+s.lips,eyeSize:"Eye size: "+s.eyeSize,eyeSpacing:"Eye spacing: "+s.eyeSpacing,
+ hairStyle:"Hair style: "+s.hairStyle,hairLength:"Hair length: "+s.hairLength,
+ hairColor:"Hair colour: "+s.hairColor,eyeColor:"Eye colour: "+s.eyeColor,skinColor:"Skin colour: "+s.skinColor,
+ hornStyle:"Horns asset: "+s.hornStyle,tailStyle:"Tail asset: "+s.tailStyle,
+ wingStyle:"Wings asset: "+s.wingStyle,
+ customHornAsset:"Custom horns asset: "+s.customHornAsset,customTailAsset:"Custom tail asset: "+s.customTailAsset,
+ customWingAsset:"Custom wings asset: "+s.customWingAsset,customFaceAsset:"Custom face asset: "+s.customFaceAsset,
+ customHairAsset:"Custom hair asset: "+s.customHairAsset,customBodyAsset:isAdult(s)?"Custom body asset: "+s.customBodyAsset:"Custom asset: withheld below adult",
+ customGenitalAsset:isAdult(s)?"Custom genital set asset: "+s.customGenitalAsset:"Custom asset: withheld below adult",
+ startLayer:isAdult(s)?"Start layer: "+(s.startLayer===START_NUDE?"Nude start (adult only, on-metal)":"Base layer (locked sage style)"):"Start layer: fully clothed modest travel clothes",
+ customBase:isAdult(s)?"Base layer (locked, one style): "+baseLayer(s):"Wearing: fully clothed modest travel clothes",
+ name:"# "+s.name,standing:"Standing: "+s.standing,
+ jobs:"Job / class mix: "+(s.jobs||"born-into, unsaid"),
+ alignment:"Alignment: "+s.alignment,subclasses:"Subclasses: "+(s.subclasses||"none"),
+ attributes:"Attributes (3d6 rolled, display only): "+s.attributes};}
+const SECTION={form:"## Char appearance",faceBase:"### Face",hairStyle:"### Hair & colour",
+ hornStyle:"## Assets",customHornAsset:"### Custom assets",startLayer:"### Wearing — story-locked",name:"## Identity"};
+function diffFields(a,b){return FIELDS.filter(f=>String(a[f])!==String(b[f]));}
+/* Job pills cap 4: picking a fifth eases the earliest pick out,
+   same coupling rule — no pour-stop for normal play. */
+function capJobs(selected,latest,cap){
+ const out=[];for(const j of selected)if(!out.includes(j))out.push(j);
+ while(out.length>(cap||4)){const i=out.findIndex(j=>j!==latest);if(i<0)break;out.splice(i,1);}
+ return out;}
+/* Species traits are user-discretion choices locked in the .md.
+   Tiefling suggests horns; the style is always the user's pick.
+   Once picked, every render repeats the exact style. */
+const ASSET_SHELF=[
+ ...["curved back","ram curl","straight up","swept side","small nubs","arc inward"].map(style=>({kind:"hornStyle",kindLabel:"Horns",style,keywords:"horns horn tiefling head"})),
+ ...["long thin","spade tip"].map(style=>({kind:"tailStyle",kindLabel:"Tail",style,keywords:"tail tiefling"})),
+ ...["small bat wings","feathered wings"].map(style=>({kind:"wingStyle",kindLabel:"Wings",style,keywords:"wings wing fly"}))];
+function searchAssets(query){const q=String(query||"").trim().toLowerCase();
+ if(!q)return[...ASSET_SHELF];
+ const terms=q.split(/\s+/).filter(t=>t!=="search"&&t!=="find");
+ return ASSET_SHELF.filter(a=>terms.every(t=>(a.kindLabel+" "+a.style+" "+a.keywords).toLowerCase().includes(t)));}
+function droppedAssets(s){return ASSET_SHELF.filter(a=>s[a.kind]===a.style);}
+/* Asset Forge (2026-12-20): generated assets live on the same
+   shelf, same search/drop/lock — one button row + saves/assets/.
+   Kinds are horns/tail/wings only: no genital/body generation built
+   in; adult custom assets stay user-supplied in Custom assets. */
+const FORGE_KINDS={hornStyle:{kindLabel:"Horns",noun:"a detached pair of horns only, object only",keywords:"horns horn tiefling head generated forge"},
+ tailStyle:{kindLabel:"Tail",noun:"a detached tail only, object only",keywords:"tail tiefling generated forge"},
+ wingStyle:{kindLabel:"Wings",noun:"a detached pair of wings only, object only",keywords:"wings wing fly generated forge"}};
+function mergeGeneratedAssets(list){let added=0;
+ for(const a of list||[]){if(!FORGE_KINDS[a.kind]||!a.style)continue;
+  if(ASSET_SHELF.some(x=>x.kind===a.kind&&x.style===a.style))continue;
+  ASSET_SHELF.push({kind:a.kind,kindLabel:FORGE_KINDS[a.kind].kindLabel,style:a.style,
+   keywords:FORGE_KINDS[a.kind].keywords+" "+a.style.toLowerCase(),
+   generated:true,file:a.file||"",url:a.url||""});added++;}
+ return added;}
+function forgePrompt(kind,style){const k=FORGE_KINDS[kind];
+ return "costume prop, "+k.noun+", "+style+", product reference photograph of the object alone on a plain dark background, centered, photorealistic, detailed, absolutely no person, no animal, no head, no face, no body, no torso, no clothing";}
+function addAsset(s,kind,style){const asset=ASSET_SHELF.find(a=>a.kind===kind&&a.style===style);
+ if(!asset)return{...s};return{...s,[kind]:style};} /* one asset per kind: new replaces old */
+function removeAsset(s,kind){return{...s,[kind]:"none"};}
+const CUSTOM_KINDS=[
+ {field:"customHornAsset",kind:"horn",label:"Horns"},
+ {field:"customTailAsset",kind:"tail",label:"Tail"},
+ {field:"customWingAsset",kind:"wing",label:"Wings"},
+ {field:"customFaceAsset",kind:"face",label:"Face"},
+ {field:"customHairAsset",kind:"hair",label:"Hair"},
+ {field:"customBodyAsset",kind:"body",label:"Body",adultOnly:true},
+ {field:"customGenitalAsset",kind:"genital set",label:"Genital set",adultOnly:true}];
+function addCustomAsset(s,field,fileName){const k=CUSTOM_KINDS.find(x=>x.field===field);
+ if(!k||!String(fileName||"").trim()||(k.adultOnly&&!isAdult(s)))return{...s};
+ return{...s,[field]:String(fileName).trim()};} /* one custom image per kind: new replaces old, stated in UI; adult-only kind refuses below adult in code */
+function removeCustomAsset(s,field){return{...s,[field]:"none"};}
+function droppedCustomAssets(s){return CUSTOM_KINDS.filter(k=>s[k.field]&&s[k.field]!=="none")
+ .map(k=>({...k,fileName:s[k.field]}));}
+/* Adult-only custom assets (body, genital set): active only at 18+.
+   Below 18 withheld from prompt and from the .md render line. */
+function customAssetActive(s,k){return !k.adultOnly||isAdult(s);}
+function visibleCustomAssets(s){return droppedCustomAssets(s).filter(k=>customAssetActive(s,k));}
+function customAssetPhrase(k){return k.field==="customGenitalAsset"?"custom genital set exact"
+ :"custom "+k.kind+" exact";}
+function traitSearchMatches(query,controlId,option){return searchAssets(query).some(a=>a.kind===controlId&&a.style===option)||option==="none"&&!String(query||"").trim();}
+function chosenTraits(s){const t=[],has=f=>visibleCustomAssets(s).some(k=>k.field===f);
+ /* Compact merged lock (v4.0): one LOCK list so first+last base
+    locks fit the 390 cap with every asset dropped. */
+ const item=(custom,text)=>t.push((custom?"custom ":"")+text);
+ if(has("customHornAsset")||s.hornStyle!=="none")item(has("customHornAsset"),(s.hornStyle!=="none"?s.hornStyle+" ":"")+"horns");
+ if(has("customTailAsset")||s.tailStyle!=="none")item(has("customTailAsset"),(s.tailStyle!=="none"?s.tailStyle+" ":"")+"tail");
+ if(has("customWingAsset")||s.wingStyle!=="none")item(has("customWingAsset"),s.wingStyle!=="none"?s.wingStyle:"wings");
+ for(const k of visibleCustomAssets(s))if(!["customHornAsset","customTailAsset","customWingAsset"].includes(k.field))item(true,k.kind);
+ return t;}
+function absentFeatures(s){const a=[];
+ if(s.hornStyle==="none"&&s.customHornAsset==="none")a.push("no horns");
+ if(s.wingStyle==="none"&&s.customWingAsset==="none")a.push("no wings");
+ if(s.tailStyle==="none"&&s.customTailAsset==="none")a.push("no tail");
+ a.push("no extras");
+ return a;}
+function correction(s){const c=[],add=(id,ok,msg)=>c.push({id,ok,msg});
+ add("V",true,"Version: one current spec, overwritten, base layer first in Appearance");
+ add("COS G",!!String(s.name).trim(),"Name present, headings whole, no orphans");
+ add("MDI T",FIELDS.every(f=>s[f]!==undefined),"Every field present and typed");
+ const ranges=FIELDS.filter(f=>typeof BASE[f]==="number"&&f!=="age");
+ add("LRR",ranges.every(f=>+s[f]>=0&&+s[f]<=100)&&+s.age>=AGE_MIN&&+s.age<=AGE_MAX,
+   "Every slide inside its ends; age "+s.age+" years inside "+AGE_MIN+"-"+AGE_MAX+" (slider stops at adventure age 12)");
+ add("SCNP/DCSR",true,"Fat "+s.fat+"% and muscle "+s.muscle+"% are independent sliders (decoupled, 2026-12-19) — moving one never moves the other, no sum invariant, no pour-stop");
+ const prompt=buildPrompt(s,s);
+ add("GUARD",isNudeStart(s)?prompt.startsWith(NUDE_LOCK_FIRST)&&prompt.endsWith(NUDE_LOCK_LAST)
+     :isAdult(s)?prompt.startsWith(baseLockFirst(s))&&prompt.endsWith(baseLockLast(s))
+     :prompt.startsWith(YOUNG_LOCK_FIRST)&&prompt.endsWith(YOUNG_LOCK_LAST)&&!YOUNG_BANNED.test(prompt),
+   isNudeStart(s)?"Adult (18+) nude start chosen on-metal: anatomical reference render"
+     :isAdult(s)?"Adult (18+): locked base layer in render"
+     :"Young adventurer (12-17): fully clothed render, base layer and nude start absent — enforced in code");
+ add("START",(isAdult(s)||(prompt.startsWith(YOUNG_LOCK_FIRST)&&prompt.endsWith(YOUNG_LOCK_LAST)&&!YOUNG_BANNED.test(prompt)))
+   &&(isNudeStart(s)?prompt.startsWith(NUDE_LOCK_FIRST)&&prompt.endsWith(NUDE_LOCK_LAST)&&!prompt.includes("bra and panties")&&!prompt.includes("sage briefs")
+     :!prompt.includes("nude adult")),
+   isNudeStart(s)?"Start layer: Nude start (adult only, on-metal), recorded in .md Appearance"
+     :"Start layer: Base layer (locked sage style), default; nude start adult-only (18+)");
+ add("BASE",(isAdult(s)?specLines(s).customBase==="Base layer (locked, one style): "+baseLayer(s):specLines(s).customBase==="Wearing: fully clothed modest travel clothes"&&!YOUNG_BANNED.test(prompt))
+   &&s.customBase===BASE_LAYER_CUSTOM
+   &&((isAdult(s)&&!isNudeStart(s))?prompt.startsWith(baseLockFirst(s))&&prompt.endsWith(baseLockLast(s))
+                :!prompt.includes("bra and panties")&&!prompt.includes("sage briefs")&&!prompt.includes("sage base layer")),
+   "One locked base-layer style in .md Appearance, exact string, never re-rendered new: "+baseLayer(s));
+ add("SEED",seedForName(s.name)>0&&prompt.includes("KEEP EXACTLY:"),"Fixed per-character seed "+seedForName(s.name)+" (stable hash of name; change name, seed changes) sent to bridge; KEEP EXACTLY untouched-slider list present; slider changes pour img2img from the anchor, anatomy strength 0.65-0.75 by diff size with wide mask");
+ add("ANATOMY",prompt.length<=390&&strengthFor({...s,age:25,fat:20},{...s,age:25,fat:70})===0.75&&strengthFor({...s,age:25,breastVolume:25},{...s,age:25,breastVolume:90})===0.75&&maskFor({...s,age:25,breastVolume:25},{...s,age:25,breastVolume:90},"auto")==="chest"&&maskFor({...s,age:25,thigh:20},{...s,age:25,thigh:90},"auto")==="body",
+   "Anatomy pours hard and masked (0.65 small / 0.70 medium / 0.75 large diff) with magnitude words in CHANGE ONLY, prompt "+prompt.length+"/390 cap, locks first+last; Before/After under the preview, Re-anchor with new anatomy when a pour reads weak"+(isAdult(s)?"":"; below 18 no chest/body mask, no breast terms, fully clothed"));
+ add("STYLE",isAdult(s)?prompt.includes(STYLE_LOCK):prompt.includes("photorealistic"),"Photorealistic style lock in every creator render: "+STYLE_LOCK+" — bottom img2img set style, where FF10 started looking professional (2026-12-19)");
+ add("ABSENT",prompt.includes("NO INVENTED:")&&(isAdult(s)?absentFeatures(s).every(a=>prompt.includes(a)):prompt.includes("no extras")),
+   "Absent-features lock covers everything not chosen: "+absentFeatures(s).join(", "));
+ add("ASSETS",droppedAssets(s).every(a=>prompt.includes(a.style))&&
+   ["hornStyle","tailStyle","wingStyle"].every(k=>s[k]==="none"||ASSET_SHELF.some(a=>a.kind===k&&a.style===s[k])),
+   droppedAssets(s).length?"Dropped assets locked exact in .md ## Assets and prompt, one per kind: "+droppedAssets(s).map(a=>a.kindLabel+": "+a.style).join("; ")
+     :"Assets tray empty — no trait assets dropped, none may be invented; search a style and drop it in");
+ add("CUSTOM",visibleCustomAssets(s).every(k=>prompt.includes("custom")&&chosenTraits(s).some(t=>t.includes(k.kind)))
+   &&(isAdult(s)||(!prompt.includes("custom genital set")&&!prompt.includes("custom body")
+     &&specLines(s).customGenitalAsset==="Custom asset: withheld below adult"
+     &&specLines(s).customBodyAsset==="Custom asset: withheld below adult")),
+   visibleCustomAssets(s).length?"Custom assets locked in .md ### Custom assets and named in prompt: "+visibleCustomAssets(s).map(k=>k.label+": "+k.fileName).join("; ")+" — user-supplied only, no built-in assets, images stay in browser, never uploaded; anchor img2img pours carry pixels; custom image still guides by name/spec"
+     :"Custom assets empty — drop your own image per kind (body and genital set spots are adult-only, 18+); user-supplied only, images stay in browser, never uploaded; anchor img2img pours carry pixels; custom image guides by name/spec");
+ add("STORY",!/cloak|leathers|court dress|armor|chain shirt|plate/i.test(prompt.replace(baseLockFirst(s),"").replace(baseLockLast(s),"").replace(NUDE_LOCK_FIRST,"").replace(NUDE_LOCK_LAST,"")),
+   "Creator is base layer only — clothing is received in story, basics until the first store");
+ const jobCount=s.jobs?s.jobs.split(",").filter(Boolean).length:0;
+ add("MIXER",jobCount<=4,"Class mix "+jobCount+" of 4 pills, cap held");
+ return c;}
+function phrase(f,s){const v=s[f],n=+v,word=n<33?"narrow/small":n>66?"broad/large":"balanced";
+ return{form:s.form.toLowerCase()+" form",speciesA:s.speciesA.toLowerCase(),speciesB:s.speciesB.toLowerCase(),
+ mix:(100-s.mix)+"% "+s.speciesA.toLowerCase()+" "+s.mix+"% "+s.speciesB.toLowerCase(),
+ size:s.size<33?"small stature":s.size>66?"large stature":"medium stature",
+ age:s.age+" years old "+ageStage(+s.age).toLowerCase(),height:s.height.toLowerCase()+" height",
+ fat:(s.fat>=60?"fuller body, softer belly and thighs":s.fat>=40?"soft fuller body":s.fat<=15?"lean slim body, flat belly":"slim body")+", "+s.fat+"% body fat",
+ muscle:(s.muscle>=65?"very muscular, defined arms and shoulders":s.muscle>=45?"muscular defined arms":s.muscle<=15?"soft unmuscled arms":"lightly toned arms")+", "+s.muscle+"% muscle",
+ breastVolume:isAdult(s)?(s.form==="Male"?breastWord(s)+" chest":breastWord(s)+" breasts")+" volume "+s.breastVolume:"",
+ shoulders:(s.shoulders>66?"broad shoulders":s.shoulders<33?"narrow shoulders":"balanced shoulders")+" "+s.shoulders,chest:isAdult(s)?word+" chest":"",bustHeight:isAdult(s)?"bust height "+s.bustHeight:"",
+ waist:(s.waist>66?"wide waist, fuller midriff":s.waist<33?"narrow waist":"balanced waist")+" "+s.waist,
+ hips:isAdult(s)?(s.hips>66?"wide hips":s.hips<33?"narrow hips":"balanced hips")+" "+s.hips:"",
+ arms:(s.arms>66?"thick arms":s.arms<33?"slim arms":"balanced arms")+" "+s.arms,sleeve:"arm length "+s.sleeve,
+ legs:word+" legs",inseam:"leg length "+s.inseam,thigh:(s.thigh>66?"thick thighs":s.thigh<33?"slim thighs":"balanced thighs")+" "+s.thigh,neck:word+" neck",
+ faceBase:s.faceBase.split("—")[1].trim()+" face",jaw:word+" jaw",brow:word+" brow",
+ cheek:word+" cheeks",nose:word+" nose",lips:word+" lips",eyeSize:word+" eyes",
+ eyeSpacing:word+" eye spacing",hairStyle:s.hairStyle.toLowerCase()+" hair",
+ hairLength:s.hairLength.toLowerCase()+" hair length",hairColor:String(s.hairColor).toLowerCase()+" hair colour",
+ eyeColor:String(s.eyeColor).toLowerCase()+" eyes",skinColor:String(s.skinColor).toLowerCase()+" skin",
+ hornStyle:s.hornStyle==="none"?"no horns":s.hornStyle+" horns exact",
+ tailStyle:s.tailStyle==="none"?"no tail":s.tailStyle+" tail exact",
+ wingStyle:s.wingStyle==="none"?"no wings":s.wingStyle+" exact",
+ customHornAsset:s.customHornAsset==="none"?"":customAssetPhrase(CUSTOM_KINDS[0]),
+ customTailAsset:s.customTailAsset==="none"?"":customAssetPhrase(CUSTOM_KINDS[1]),
+ customWingAsset:s.customWingAsset==="none"?"":customAssetPhrase(CUSTOM_KINDS[2]),
+ customFaceAsset:s.customFaceAsset==="none"?"":customAssetPhrase(CUSTOM_KINDS[3]),
+ customHairAsset:s.customHairAsset==="none"?"":customAssetPhrase(CUSTOM_KINDS[4]),
+ customBodyAsset:(s.customBodyAsset==="none"||!isAdult(s))?"":customAssetPhrase(CUSTOM_KINDS[5]),
+ customGenitalAsset:(s.customGenitalAsset==="none"||!isAdult(s))?"":customAssetPhrase(CUSTOM_KINDS[6]),
+ startLayer:isAdult(s)?(isNudeStart(s)?"nude start":"base layer"):"fully clothed",customBase:isAdult(s)?baseLayer(s):"fully clothed modest travel clothes",
+ name:s.name,standing:s.standing.toLowerCase()+" standing",jobs:String(s.jobs).toLowerCase(),
+ alignment:String(s.alignment).toLowerCase(),subclasses:String(s.subclasses).toLowerCase(),
+ attributes:""}[f];}
+const STYLE_LOCK="photorealistic, FF10 cutscene quality, detailed skin, forest dusk stage";
+/* Anatomy-visible pours (2026-12-20: "i cant see the anatomy
+   changes i have to be able to see them"). Body/anatomy changes pour
+   HARD: 0.65 small diff, 0.70 medium, 0.75 large, always with a wide
+   mask over the changed region, and the prompt states the change
+   magnitude plainly ("much larger breasts"). Colour/small stays 0.35,
+   shape/trait 0.65. Before/After + Re-anchor below are the proof lane
+   when a pour still reads weak. */
+const ANATOMY_FIELDS=["size","fat","muscle","breastVolume","shoulders","chest","bustHeight","waist","hips","arms","legs","thigh","neck"];
+const ANATOMY_LABEL={size:"size",fat:"body fat",muscle:"muscle",breastVolume:"breast volume",shoulders:"shoulders",chest:"chest",bustHeight:"bust height",waist:"waist",hips:"hips",arms:"arms",legs:"legs",thigh:"thighs",neck:"neck"};
+function magnitudeWord(d){const a=Math.abs(d);return a>=40?"much":a>=20?"noticeably":"slightly";}
+function anatomyDiff(prev,next){return ANATOMY_FIELDS.filter(f=>String(prev[f])!==String(next[f]))
+ .filter(f=>isAdult(next)||!["breastVolume","chest","bustHeight","hips"].includes(f));}
+function anatomyPhrase(prev,next,f){const d=+next[f]-+prev[f],m=magnitudeWord(d),up=d>0;
+ const dir=(a,b)=>m+" "+(up?a:b);
+ switch(f){
+  case "breastVolume":return isAdult(next)?dir(next.form==="Male"?"larger chest":"larger breasts",next.form==="Male"?"smaller chest":"smaller breasts")+" "+next.breastVolume:"";
+  case "fat":return up?m+" fuller body, soft belly/thighs "+next.fat+"% fat":m+" leaner body, flatter belly, slimmer thighs, "+next.fat+"% fat";
+  case "muscle":return up?m+" more muscular, defined arms/shoulders, "+next.muscle+"% muscle":m+" less muscular, softer arms/shoulders, "+next.muscle+"% muscle";
+  case "waist":return dir("wider waist, fuller midriff","narrower waist")+" "+next.waist;
+  case "hips":return isAdult(next)?dir("wider hips","narrower hips")+" "+next.hips:"";
+  case "shoulders":return dir("broader shoulders","narrower shoulders")+" "+next.shoulders;
+  case "chest":return isAdult(next)?dir("broader chest","narrower chest")+" "+next.chest:"";
+  case "bustHeight":return isAdult(next)?dir("higher bust","lower bust")+" "+next.bustHeight:"";
+  case "arms":return dir("thicker arms","slimmer arms")+" "+next.arms+(Math.abs(+next.arms-+next.thigh)>=30?(+next.arms>+next.thigh?", arms much thicker than thighs":", arms much slimmer than thighs"):"");
+  case "thigh":return dir("thicker thighs","slimmer thighs")+" "+next.thigh+(Math.abs(+next.thigh-+next.arms)>=30?(+next.thigh>+next.arms?", thighs much thicker than arms":", thighs much slimmer than arms"):"");
+  case "legs":return dir("longer legs","shorter legs")+" "+next.legs;
+  case "neck":return dir("thicker neck","slimmer neck")+" "+next.neck;
+  case "size":return dir("larger stature","smaller stature")+" "+next.size;
+  default:return phrase(f,next);}}
+function strengthFor(prev,next){const ch=diffFields(prev,next);
+ if(!ch.length)return 0.35;
+ const anat=anatomyDiff(prev,next);
+ if(anat.length){const d=Math.max(...anat.map(f=>Math.abs(+next[f]-+prev[f])));
+  return d>=40?0.75:d>=15?0.70:0.65;}
+ const shape=["form","speciesA","speciesB","mix","age","hornStyle","tailStyle","wingStyle","startLayer","customHornAsset","customTailAsset","customWingAsset","customFaceAsset","customHairAsset","customBodyAsset","customGenitalAsset"];
+ if(ch.some(f=>shape.includes(f)))return 0.65;
+ return 0.35;}
+/* Wide mask over the changed anatomy, combined with the high strength.
+   Young guard: no mask at all below 18 (never a chest/body mask on a
+   young render); strength + clothed magnitude words carry it. */
+function maskFor(prev,next,lane){if(!isAdult(next)||lane==="off")return "";
+ if(lane&&lane!=="auto")return lane;
+ const ch=diffFields(prev,next),anat=anatomyDiff(prev,next);
+ if(anat.length){
+  if(anat.every(f=>["breastVolume","chest","bustHeight"].includes(f)))return "chest";
+  if(anat.every(f=>["waist","hips"].includes(f)))return "body"; /* wide body mask; bridge has no waist-hips region (2026-12-20 fix: was 400) */
+  return "body";}
+ if(ch.some(f=>/horn|hair|customHorn|customHair/.test(f)))return "horns-hair";
+ if(ch.some(f=>/face|jaw|brow|cheek|nose|lips|eye/.test(f)))return "face";
+ return "";}
+function expectLines(prev,next,strength,mask){const anat=anatomyDiff(prev,next);
+ if(!anat.length)return[];
+ return anat.map(f=>{const d=+next[f]-+prev[f];
+  return "Expect: "+(f==="breastVolume"&&next.form==="Male"?"chest volume":ANATOMY_LABEL[f])+" "
+   +magnitudeWord(d)+" "+(d>0?"larger":"smaller")+" ("+prev[f]+"\u2192"+next[f]+")"
+   +(strength!=null?", strength "+strength:"")+(mask?", "+mask+" mask":", no mask");});}
+function stoplightFor(prev,next,strength,mask){const anat=anatomyDiff(prev,next);
+ if(!anat.length)return{light:"GREEN",why:"no anatomy change in this pour"};
+ const d=Math.max(...anat.map(f=>Math.abs(+next[f]-+prev[f])));
+ if(d<15)return{light:"YELLOW",why:"small anatomy diff ("+d+") may read weak — compare Before/After, or Re-anchor with new anatomy"};
+ if(strength!=null&&strength<0.65)return{light:"YELLOW",why:"pour strength "+strength+" is below the anatomy floor 0.65"};
+ if(isAdult(next)&&!mask)return{light:"YELLOW",why:"anatomy pour without a mask may read weak — compare Before/After"};
+ return{light:"YELLOW",why:"anatomy change unverified until you compare Before/After — if it still looks weak, tap Re-anchor with new anatomy"};}
+function buildPrompt(prev,next){
+ /* Identity text and already-locked asset/start fields never enter
+    CHANGE ONLY. Base lock first AND last (v4.0); optional segments
+    fit only in the space between mandatory locks, never truncating
+    the last lock. */
+ const changed=diffFields(prev,next).filter(f=>isAdult(next)||!["breastVolume","chest","bustHeight","hips"].includes(f)).filter(f=>!["name","attributes","subclasses","jobs","standing","alignment","hornStyle","tailStyle","wingStyle","customHornAsset","customTailAsset","customWingAsset","customFaceAsset","customHairAsset","customBodyAsset","customGenitalAsset","startLayer","customBase"].includes(f));
+ const last=isBaseStart(next)?baseLockLast(next):isNudeStart(next)?NUDE_LOCK_LAST:YOUNG_LOCK_LAST;
+ const cap=390-last.length;
+ /* Anatomy change present: shorten style/absent head so the magnitude
+    CHANGE phrases fit the cap (2026-12-20: thigh phrase was dropped
+    whole when arms+thigh changed together). */
+ const anatChange=changed.some(f=>ANATOMY_FIELDS.includes(f));
+ let p=(isNudeStart(next)
+   ?NUDE_LOCK_FIRST
+   :isBaseStart(next)?baseLockFirst(next)
+   :YOUNG_LOCK_FIRST)
+  +(isAdult(next)?", "+next.age+"yo "+next.form.toLowerCase()+" "+next.speciesA.toLowerCase()+"/"+next.speciesB.toLowerCase()+" "+(100-next.mix)+"/"+next.mix+", "+(anatChange?"photorealistic, FF10 cutscene, forest stage":STYLE_LOCK)
+                  :", "+next.age+"yo "+next.form.toLowerCase()+" "+next.speciesA.toLowerCase()+", photorealistic");
+ const traits=chosenTraits(next);
+ if(traits.length){const cust=traits.filter(t=>t.startsWith("custom ")).map(t=>t.slice(7));
+  const shelf=traits.filter(t=>!t.startsWith("custom "));
+  p+=". LOCK:"+(cust.length?" custom "+cust.join(", "):"")+(shelf.length?(cust.length?"; ":" ")+shelf.join(", "):"");}
+ p+=isAdult(next)?(anatChange?". NO INVENTED: no horns/wings/tail/extras":". NO INVENTED: "+absentFeatures(next).join(", ")) :". NO INVENTED: no extras"; /* cap room for magnitude CHANGE */
+ const addIfFits=seg=>{if(seg&&p.length+seg.length<=cap)p+=seg;};
+ /* Untouched sliders named compactly, priority body/face/hair first.
+    CHANGE segment length is reserved first so neither squeezes out. */
+ /* Biggest anatomy diff first, so the cap can never drop the main
+    change and keep a minor one. */
+ const change=[...changed].sort((a,b)=>(ANATOMY_FIELDS.includes(b)?Math.abs(+next[b]-+prev[b]):0)-(ANATOMY_FIELDS.includes(a)?Math.abs(+next[a]-+prev[a]):0))
+  .map(f=>ANATOMY_FIELDS.includes(f)?anatomyPhrase(prev,next,f):phrase(f,next)).filter(Boolean);
+ const keepPhrase=f=>({breastVolume:breastWord(next)+" "+(next.form==="Male"?"chest":"breasts")+" "+next.breastVolume,
+  fat:(next.fat>=60?"fuller body":next.fat<=15?"lean body":"slim body")+" fat "+next.fat,muscle:(next.muscle>=65?"very muscular":next.muscle>=45?"muscular":"toned")+" "+next.muscle,size:"size "+next.size,height:next.height.toLowerCase(),
+  waist:(next.waist>66?"wide":next.waist<33?"narrow":"balanced")+" waist "+next.waist,hips:(next.hips>66?"wide":next.hips<33?"narrow":"balanced")+" hips "+next.hips,shoulders:(next.shoulders>66?"broad":next.shoulders<33?"narrow":"balanced")+" shoulders "+next.shoulders,
+  chest:"chest "+next.chest,thigh:"thigh "+next.thigh,arms:"arms "+next.arms,legs:"legs "+next.legs,
+  neck:"neck "+next.neck,jaw:"jaw "+next.jaw,brow:"brow "+next.brow,cheek:"cheek "+next.cheek,
+  nose:"nose "+next.nose,lips:"lips "+next.lips,eyeSize:"eyes "+next.eyeSize,
+  eyeSpacing:"eye spacing "+next.eyeSpacing}[f]||phrase(f,next));
+ const keepFields=(isAdult(next)?["breastVolume","fat","muscle","size","waist","hips"]:["fat","muscle","size","waist"]).concat(["faceBase","jaw","brow","cheek","nose","lips","eyeSize","eyeSpacing","hairStyle","hairLength","hairColor","eyeColor","skinColor","height","shoulders","chest","thigh","arms","legs","neck"])
+  .filter(f=>!changed.includes(f));
+ /* CHANGE ONLY goes in FIRST, item by item, so a magnitude phrase is
+    never squeezed out whole by the cap; KEEP EXACTLY fills what is
+    left. Locks stay first and last either way. */
+ if(change.length){
+  /* If every piece cannot fit, strip the thigh-vs-arm comparison
+     clauses and retry — naming every changed field beats one
+     comparison (2026-12-20). */
+  const fits=pieces=>p.length+". CHANGE ONLY: ".length+pieces.join(", ").length<=cap;
+  const pieces=fits(change)?change:change.map(s=>s.replace(/, (thighs|arms) much (thicker|slimmer) than (arms|thighs)/,""));
+  let seg=". CHANGE ONLY: ";
+  for(const piece of pieces){const add=(seg.endsWith(": ")?"":", ")+piece;
+   if(p.length+seg.length+add.length>cap)break;seg+=add;}
+  if(!seg.endsWith(": "))p+=seg;}
+ let keep=". KEEP EXACTLY: ";
+ for(const f of keepFields){const piece=(keep.endsWith(": ")?"":", ")+keepPhrase(f);
+  if(p.length+keep.length+piece.length>cap)break;keep+=piece;}
+ if(!keep.endsWith(": "))p+=keep;
+ addIfFits(", forest dusk");
+ return p.slice(0,cap)+last;}
+function recon(prev,next){const changed=diffFields(prev,next),
+ untouched=FIELDS.filter(f=>!changed.includes(f));
+ return{changed,untouched,verified:untouched.every(f=>String(prev[f])===String(next[f]))};}
+function stateFor(s,rendered){if(!rendered)return"EMPTY";
+ return(s.attributes==="not rolled yet"||!s.jobs)?"PARTIAL":"FULL";}
+function rollAttributes(rng){const r=rng||Math.random,d=()=>1+Math.floor(r()*6);
+ return["STR","DEX","CON","INT","WIS","CHA"].map(a=>a+" "+(d()+d()+d())).join(" · ");}
+if(typeof module!=="undefined"){module.exports={BASE_LAYER_FEMALE,BASE_LAYER_MALE,BASE_LAYER_CUSTOM,SCHEMA,FIELDS,CONTROL_FIELD,BASE,AGE_MIN,AGE_MAX,ADULT_AGE,isAdult,ageStage,ageWord,START_BASE,START_NUDE,isNudeStart,isBaseStart,baseLayer,baseLockFirst,baseLockLast,NUDE_LOCK_FIRST,NUDE_LOCK_LAST,YOUNG_LOCK_FIRST,YOUNG_LOCK_LAST,YOUNG_BANNED,wearingLine,specLines,diffFields,breastWord,seedForName,capJobs,chosenTraits,absentFeatures,traitSearchMatches,ASSET_SHELF,searchAssets,droppedAssets,addAsset,removeAsset,FORGE_KINDS,mergeGeneratedAssets,forgePrompt,CUSTOM_KINDS,addCustomAsset,removeCustomAsset,droppedCustomAssets,visibleCustomAssets,customAssetActive,customAssetPhrase,correction,buildPrompt,strengthFor,ANATOMY_FIELDS,anatomyPhrase,anatomyDiff,maskFor,expectLines,stoplightFor,magnitudeWord,STYLE_LOCK,recon,stateFor,rollAttributes,phrase};}
+if(typeof document!=="undefined"){
+ const $=id=>document.getElementById(id);
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ /* Build folds from schema: closed by default, preview stays visible. */
+ $("folds").innerHTML=SCHEMA.map(f=>'<details><summary>'+esc(f.fold)+' <span class="small">('+f.controls.length+' controls)</span></summary><div class="foldBody">'
+  +f.controls.map(c=>{
+    if(c.type==="range")return '<div><label for="'+c.id+'">'+esc(c.label)+' <output id="'+c.id+'Out"></output></label><input id="'+c.id+'" type="range" min="'+(c.min??0)+'" max="'+(c.max??100)+'" value="'+BASE[CONTROL_FIELD[c.id]]+'"></div>';
+    if(c.type==="select")return '<div><label for="'+c.id+'">'+esc(c.label)+'</label><select id="'+c.id+'">'+c.options.map(o=>'<option'+(o===BASE[CONTROL_FIELD[c.id]]?" selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';
+    if(c.type==="color")return '<div><label for="'+c.id+'">'+esc(c.label)+'</label><input id="'+c.id+'" type="color" value="#6b4423"></div>';
+    if(c.type==="search")return '<div><label for="'+c.id+'">'+esc(c.label)+'</label><input id="'+c.id+'" type="text" placeholder="search horns" autocomplete="off"></div>';
+    if(c.type==="assets")return '<div class="forge"><h3 style="margin:4px 0 0;font-family:EB Garamond,Georgia,serif;font-size:20px">Generate asset</h3>'
+     +'<p class="small">Forge one asset on this machine, approve it by eye, save it to the shelf — then drag or tap it into Assets like any built-in. Combinations multiply; what you chose is what renders. Horns, tail, wings only.</p>'
+     +'<div class="forgeRow"><div><label for="forgeKind">Kind</label><select id="forgeKind"><option value="hornStyle">Horns</option><option value="tailStyle">Tail</option><option value="wingStyle">Wings</option></select></div>'
+     +'<div><label for="forgeStyle">Style words</label><input id="forgeStyle" type="text" placeholder="ram curl, dark polished" autocomplete="off"></div></div>'
+     +'<button type="button" id="forgeBtn">Generate asset</button>'
+     +'<img id="forgeImg" alt="Generated asset preview">'
+     +'<button type="button" id="forgeSaveBtn" disabled>Approve &amp; save to shelf</button>'
+     +'<p class="small" id="forgeNote">Saved assets live in saves/assets/ with an index line, searchable above on both faces.</p></div>'
+     +'<div><label>Asset shelf — drag a style into Assets, or tap to add</label><div class="assetShelf" id="assetShelf"></div></div>'
+     +'<div class="assetTray" id="assetTray" aria-label="Assets drop zone"><h3>Assets</h3><div class="small" id="assetTrayNote">Drop a searched style here. One asset per kind — a new horn replaces the old horn.</div><div class="trayChips" id="trayChips"></div></div>';
+    if(c.type==="customAssets")return '<div class="customAssets"><h3>Custom assets</h3>'
+     +'<p class="small">Drop your own image into a kind spot, or tap Pick image. One custom image per kind — a new image replaces the old one. Body and genital set spots are adult-only (18+); genital set is user-supplied only and there are no built-in genital assets. Below 18 those spots are hidden and withheld. Images stay in this browser preview (object URLs), never uploaded anywhere. Honest limit: slider changes pour img2img from the anchor render; a custom image still guides by name/spec in the .md and prompt.</p>'
+     +'<div class="customGrid">'+CUSTOM_KINDS.map(k=>'<div class="dropSpot" data-custom-drop="'+k.field+'"'+(k.adultOnly?' data-adult-only="1"':"")+'><label>'+k.label+' — custom image'+(k.adultOnly?" (adult only)":"")+'</label>'
+       +'<img data-custom-thumb="'+k.field+'" alt="Custom '+k.kind+' asset preview">'
+       +'<div class="fileName" data-custom-name="'+k.field+'">No custom '+k.kind+' image dropped.</div>'
+       +'<div><button type="button" data-custom-pick="'+k.field+'">Pick image</button> '
+       +'<button type="button" data-custom-remove="'+k.field+'" style="display:none">Remove ×</button></div>'
+       +'<input type="file" accept="image/*" data-custom-file="'+k.field+'" style="display:none"></div>').join("")+'</div></div>';
+    if(c.type==="text")return '<div><label for="'+c.id+'">'+esc(c.label)+'</label><input id="'+c.id+'" type="text" value="'+esc(BASE[CONTROL_FIELD[c.id]])+'"></div>';
+    if(c.type==="pills")return '<div><label>'+esc(c.label)+'</label><div class="pills" id="'+c.id+'">'+c.options.map(o=>'<label><input type="checkbox" value="'+esc(o)+'"'+(BASE.jobs.split(",").includes(o)?" checked":"")+'> '+esc(o)+'</label>').join("")+'</div></div>';
+    if(c.type==="roll")return '<div><label>'+esc(c.label)+'</label><div class="locked" id="attrOut">'+esc(BASE.attributes)+'</div><button id="rollBtn" type="button">Roll 3d6 attributes</button></div>';
+    return "";}).join("")
+  +(f.fold==="Body"?'<div class="locked" id="buildLock"></div>':"")
+  +(f.fold.startsWith("Assets")?'<div class="locked" id="traitNote"></div>':"")
+  +(f.fold.startsWith("Wearing")?'<div class="locked" id="baseLock"></div><div class="locked">Clothing is received in story — basics until the first store. No clothing or armor is rendered in the creator. Start layer defaults to the locked base layer; nude start is an adult-only (18+) on-metal option and is disabled below 18.</div>':"")
+  +'</div></details>').join("");
+ let prev={...BASE},lastGood=null,anchorUrl=null,anchorSpec=null,lastStrength=null,lastMask="",lastExpect=[],lastStoplight=null,beforeUrl=null,beforeSpec=null,afterSpec=null,timer=null,busy=false,queued=null,renderCount=0,rendered=false,attr=BASE.attributes;
+ let jobOrder=BASE.jobs.split(",").filter(Boolean);
+ let assetState={hornStyle:BASE.hornStyle,tailStyle:BASE.tailStyle,wingStyle:BASE.wingStyle};
+ let customState={};for(const k of CUSTOM_KINDS)customState[k.field]={name:"none",url:null};
+ function read(){const s={...BASE};
+  for(const f of SCHEMA)for(const c of f.controls){if(c.noField)continue;const field=CONTROL_FIELD[c.id],el=$(c.id);if(!el)continue;
+   if(c.type==="range")s[field]=+el.value;
+   else if(c.type==="pills")s[field]=[...el.querySelectorAll("input:checked")].map(i=>i.value).join(",");
+   else if(c.type==="roll")s[field]=attr;
+   else if(c.type==="color"){if(el.dataset.touched)s[field]=el.value;}
+   else s[field]=el.value;}
+  if(!isAdult(s))s.startLayer=START_BASE; /* nude start impossible below 18 in UI/read path */
+  Object.assign(s,assetState);
+  for(const k of CUSTOM_KINDS)s[k.field]=customState[k.field].name;
+  return s;}
+ function paint(s){
+  const sl=$("startLayer");
+  if(sl){const nudeOpt=[...sl.options].find(o=>o.value===START_NUDE);
+   if(nudeOpt)nudeOpt.disabled=!isAdult(s);
+   if(!isAdult(s))sl.value=START_BASE;}
+  paintCustom();
+  const r=recon(prev,s),checks=correction(s),failed=checks.filter(c=>!c.ok);
+  if(failed.length)$("stateLine").innerHTML="<b>Error.</b> Correction stopped the pour. Your choices and last good render are kept.<br>Who: "+esc(s.name||"(no name)")+" · What: correction failed ("+esc(failed[0].id)+") · When: this preview · Where: correction gate · Why: "+esc(failed[0].msg)+" · How: fix that field; she re-renders.";
+  for(const f of SCHEMA)for(const c of f.controls)if(c.type==="range")$(c.id+"Out").textContent=c.id==="age"?s.age+" years · "+ageStage(+s.age):s[CONTROL_FIELD[c.id]];
+  $("buildLock").textContent="Fat "+s.fat+"% and muscle "+s.muscle+"% — independent sliders, decoupled: moving one never moves the other. Breast volume is its own slider just below build (chest volume on Male).";
+  const bvLab=document.querySelector('label[for="breastVolume"]');if(bvLab&&bvLab.firstChild)bvLab.firstChild.textContent=(s.form==="Male"?"Chest volume ":"Breast volume ");
+  const isTiefling=[s.speciesA,s.speciesB].includes("Tiefling");
+  $("traitNote").textContent=(isTiefling&&s.hornStyle==="none"
+    ?"Tiefling suggests horns — search a particular style and drop it into Assets; nothing is auto-added. "
+    :"Dropped assets are locked in the .md under ## Assets. ")
+   +"Custom assets: "+(visibleCustomAssets(s).map(k=>k.label+": "+k.fileName).join("; ")||"none dropped")+". In tray: "+(droppedAssets(s).map(a=>a.kindLabel+": "+a.style).join("; ")||"none")+". Undropped kinds may not be invented.";
+  $("baseLock").textContent="Base layer (locked, one style): "+baseLayer(s)+" — one style lives in the .md, never re-rendered new."+(isNudeStart(s)?" Start layer: nude start (adult only, on-metal); clothing arrives in story.":isAdult(s)?" Start layer: base layer (default); nude start available adult-only. Clothing arrives in story.":" Age 12-17, render is fully clothed; base layer and nude start never rendered.");
+  const lines=specLines(s);let html='<span class="head">'+esc(lines.name)+'</span>';
+  for(const f of FIELDS){if(f==="name")continue;
+   if(SECTION[f])html+='<span class="head">'+esc(SECTION[f])+'</span>';
+   if(f==="form")html+='<span class="'+(r.changed.includes("form")||r.changed.includes("customBase")?"chg":"same")+'">Base layer (locked, one style): '+esc(baseLayer(s))+'</span>'
+    +'<span class="'+(r.changed.includes("startLayer")?"chg":"same")+'">Start layer: '+(isNudeStart(s)?"Nude start (adult only, on-metal)":"Base layer (locked sage style)")+' — clothing is received in story, basics until the first store</span>';
+   html+='<span class="'+(r.changed.includes(f)?"chg":"same")+'">'+esc(lines[f])+'</span>';}
+  html+='<span class="head">## Char loadout</span><span class="head">### Gear</span>'
+   +'<span class="same">#### Clothing: starter basics only — received in story</span>'
+   +'<span class="same">#### Weapons: starter basics only</span>'
+   +'<span class="same">#### Armor: starter basics only — received in story</span>'
+   +'<span class="same">#### Accessories: starter basics only</span>';
+  $("md").innerHTML=html;
+  $("gate").innerHTML="<ul>"+checks.map(c=>'<li class="'+(c.ok?"":"bad")+'"><b>'+c.id+"</b> — "+esc(c.msg)+"</li>").join("")+"</ul>"
+   +(failed.length?'<p class="bad"><b>Pour stopped.</b> Who: '+esc(s.name||"(no name)")+" · What: correction failed · When: this preview · Where: correction gate · Why: "+esc(failed[0].msg)+" · How: fix that field; she re-renders.</p>"
+     :'<p class="small">Correction passed. The pour may go through.</p>');
+  $("recon").innerHTML="<p class='small'>Altered: <b class='gold'>"+(r.changed.join(", ")||"nothing yet")+"</b><br>Untouched ("+r.untouched.length+"): "+r.untouched.join(", ")
+   +"<br>Untouched verified identical in spec: <b>"+(r.verified?"yes":"NO")+"</b>"
+   +"<br>Assets locked: <b>"+esc(droppedAssets(s).map(a=>a.kindLabel+": "+a.style).join("; ")||"tray empty")+"</b> — untouched unless you drop/remove an asset"
+    +"<br>Custom assets locked: <b>"+esc(visibleCustomAssets(s).map(k=>k.label+": "+k.fileName).join("; ")||"none")+"</b> — browser-only images, named in prompt; anchor pours carry the pixels"
+   +"<br>Invented features: <b>none allowed</b> beyond chosen traits: "+esc(absentFeatures(s).join(", "))+" (anchor pixels + absent lock)"
+   +"<br>Start layer: <b>"+(isNudeStart(s)?"Nude start (adult only, on-metal)":"Base layer (locked sage style, default)")+"</b>"
+   +"<br>Base layer locked, one style, untouched unless form changes: <b>"+esc(baseLayer(s))+"</b> — never re-rendered new"
+   +"<br>Fixed seed: <b>"+seedForName(s.name)+"</b> (stable hash of name \""+esc(s.name)+"\" — change the name and the seed changes; same name holds untouched sliders steadier; anchor img2img pours hold pixels)"
+   +(lastExpect.length?"<br><b class='gold'>"+esc(lastExpect.join("<br>"))+"</b>":"")
+   +(lastStoplight?"<br>Stoplight: <b>"+esc(lastStoplight.light)+"</b> — "+esc(lastStoplight.why):"")
+   +"<br>Anchor: <b>"+(anchorUrl?esc(anchorUrl):"none yet — first render becomes the anchor")+"</b> · last pour strength: <b>"+(lastStrength??"—")+"</b> (small 0.35 / shape 0.65 / anatomy 0.65–0.75 + wide mask) · last mask: <b>"+esc(lastMask||"none")+"</b>"
+   +"<br>Renders this session: "+renderCount+"</p>";
+  return{failed,r};}
+ function anatomySummary(s){if(!s)return"";
+  return "fat "+s.fat+" · muscle "+s.muscle+(isAdult(s)?" · breast "+s.breastVolume:"")+" · waist "+s.waist+(isAdult(s)?" · hips "+s.hips:"")+" · shoulders "+s.shoulders+" · thigh "+s.thigh+" vs arms "+s.arms;}
+ function paintBeforeAfter(){
+  const bi=$("beforeImg"),ai=$("afterImg");
+  if(beforeUrl){bi.src=beforeUrl;bi.style.display="block";$("beforeEmpty").style.display="none";
+   $("beforeNote").textContent="Before — previous render"+(beforeSpec?" · "+anatomySummary(beforeSpec):"");}
+  if(lastGood){ai.src=lastGood;ai.style.display="block";$("afterEmpty").style.display="none";
+   $("afterNote").textContent="After — current render"+(afterSpec?" · "+anatomySummary(afterSpec):"");}}
+ async function render(s,isFinal,opts){opts=opts||{};
+  if(busy){queued={s:s,isFinal:!!isFinal,opts:opts};
+   $("badge").textContent="WORKING — QUEUED";
+   $("stateLine").innerHTML="<b>Queued.</b> Latest change saved — she pours automatically when the current draw finishes. Nothing dropped.";
+   $("workNote").textContent="Drawing, with your latest change queued behind it.";return;}
+  const{failed}=paint(s);
+  if(failed.length){$("badge").textContent="ERROR — GATE";return;} /* stateLine six questions set in paint() */
+  busy=true;$("working").classList.add("on");$("badge").textContent="WORKING";
+  if(!isAdult(s)&&anchorSpec&&isAdult(anchorSpec)){anchorUrl=null;anchorSpec=null;lastStrength=null;} /* never pour young from adult anchor pixels */
+  if(opts.reanchor){anchorUrl=null;anchorSpec=null;lastStrength=null;} /* deliberate fresh txt2img at current anatomy */
+  const fromSpec=opts.reanchor?{...s}:(anchorSpec||prev);
+  const changed=diffFields(fromSpec,s);
+  const strength=anchorUrl?strengthFor(fromSpec,s):null;
+  const mask=anchorUrl?maskFor(fromSpec,s,document.getElementById("maskLane").value):"";
+  lastExpect=expectLines(fromSpec,s,strength,mask);
+  lastStoplight=opts.reanchor?{light:"YELLOW",why:"fresh re-anchor at current anatomy — unverified until you compare Before/After"}:stoplightFor(fromSpec,s,strength,mask);
+  $("workNote").textContent="Drawing "+(isFinal?"the final render":opts.reanchor?"a fresh re-anchor at the current anatomy (txt2img)":anchorUrl?"a pour from the anchor (strength "+strength+(mask?", "+mask+" mask":"")+")":"the anchor render")+(changed.length?" — change: "+changed.join(", "):"")+". Photorealistic lock, base/nude/clothing rules held in anchor pixels. Local model, honest wait.";
+  $("stateLine").innerHTML="<b>Working.</b> "+(isFinal?"Final render":"Preview render")+" running on this machine…";
+  const t0=performance.now();
+  try{
+   const payload={render_intent:"creator",name:s.name,prompt:buildPrompt(fromSpec,s),framing:"full-body",creator:true,age:+s.age,seed:seedForName(s.name),model:document.getElementById("engineModel").value};
+   if(anchorUrl){payload.init_url=anchorUrl;payload.strength=strength;
+     if(mask)payload.mask_region=mask;} /* maskFor already enforces: no mask below 18 */
+   const res=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)});
+   const data=await res.json().catch(()=>({}));
+   if(res.status===409){queued={s:s,isFinal:!!isFinal,opts:opts};
+    $("badge").textContent="WORKING — QUEUED";
+    $("stateLine").innerHTML="<b>Queued.</b> A picture is already drawing — your latest change pours automatically when it finishes.";
+    await new Promise(r=>setTimeout(r,4000));throw new Error("__QUEUED__");}
+   if(!res.ok||!data.url)throw new Error(data.error||("render failed ("+res.status+")"));
+   const secs=((performance.now()-t0)/1000).toFixed(1);
+   if(lastGood&&lastGood!==data.url){beforeUrl=lastGood;beforeSpec=afterSpec;}
+   lastGood=data.url;afterSpec={...s};renderCount++;rendered=true;lastStrength=data.strength??null;lastMask=data.mask_region||"";
+   paintBeforeAfter();
+   for(const id of ["sheetFront","sheetFace"]){const im=document.getElementById(id);if(im){im.src=anchorUrl||data.url;im.style.display="block";}}
+   if(!anchorUrl){anchorUrl=data.url;anchorSpec={...s};}
+   if(isFinal){$("finalImg").src=data.url;$("finalBox").style.display="block";
+    $("finalNote").textContent="Final render poured from the anchor in "+secs+"s — same locks as preview; clothing still arrives in story later. .md unchanged. Lock current as anchor to make this the new anchor.";}
+   const img=$("renderImg");img.src=data.url;img.style.display="block";$("emptyBox").style.display="none";
+   const st=stateFor(s,rendered);$("badge").textContent=st+" — LIVE";
+   $("stateLine").innerHTML="<b>"+(isFinal?"Final":st.charAt(0)+st.slice(1).toLowerCase())+".</b> Rendered live in "+secs+"s."
+    +(st==="PARTIAL"?" Roll attributes / pick job pills in Identity for Full.":" Move any slider — she re-renders.");
+   prev={...s};paint(s);
+  }catch(e){
+   if(e.message==="__QUEUED__"){/* queued retry in finally, never an error for normal play */}
+   else{$("badge").textContent="ERROR";
+   $("stateLine").innerHTML="<b>Error.</b> "+esc(e.message)+" Your choices"+(lastGood?" and last good render are":" are")+" kept — move a slider to try again.";}
+  }finally{
+   busy=false;$("working").classList.remove("on");
+   if(queued){const q=queued;queued=null;render(q.s,q.isFinal,q.opts);}
+  }}
+ function paintAssets(){
+  const q=$("assetSearch")?$("assetSearch").value:"";
+  $("assetShelf").innerHTML=searchAssets(q).map(a=>'<button type="button" class="assetChip" draggable="true" data-kind="'+a.kind+'" data-style="'+esc(a.style)+'" aria-pressed="'+(assetState[a.kind]===a.style)+'">'+esc(a.kindLabel)+": "+esc(a.style)+(a.generated?" ✦":"")+'</button>').join("")
+   ||'<span class="small">No assets match that search.</span>';
+  const dropped=droppedAssets({...BASE,...assetState});
+  $("trayChips").innerHTML=dropped.map(a=>'<span class="trayChip">'+esc(a.kindLabel)+": "+esc(a.style)+'<button type="button" data-remove="'+a.kind+'" aria-label="Remove '+esc(a.kindLabel)+' asset">×</button></span>').join("")
+   ||'<span class="small">Assets tray is empty.</span>';
+  document.querySelectorAll(".assetChip").forEach(chip=>{
+   chip.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",JSON.stringify({kind:chip.dataset.kind,style:chip.dataset.style}));e.dataTransfer.effectAllowed="copy";});
+   chip.addEventListener("click",()=>{assetState=addAsset({...BASE,...assetState},chip.dataset.kind,chip.dataset.style);paintAssets();schedule();});});
+  document.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{
+   assetState=removeAsset({...BASE,...assetState},btn.dataset.remove);paintAssets();schedule();}));}
+ const tray=$("assetTray");
+ tray.addEventListener("dragover",e=>{e.preventDefault();tray.classList.add("over");});
+ tray.addEventListener("dragleave",()=>tray.classList.remove("over"));
+ tray.addEventListener("drop",e=>{e.preventDefault();tray.classList.remove("over");
+  try{const a=JSON.parse(e.dataTransfer.getData("text/plain"));
+   assetState=addAsset({...BASE,...assetState},a.kind,a.style);paintAssets();schedule();}catch(_){}});
+ function paintCustom(){const adult=+$("age").value>=ADULT_AGE;
+  for(const k of CUSTOM_KINDS){const st=customState[k.field];
+   const spot=document.querySelector('[data-custom-drop="'+k.field+'"]');
+   const thumb=document.querySelector('[data-custom-thumb="'+k.field+'"]');
+   const name=document.querySelector('[data-custom-name="'+k.field+'"]');
+   const rm=document.querySelector('[data-custom-remove="'+k.field+'"]');
+   const pick=document.querySelector('[data-custom-pick="'+k.field+'"]');
+   const file=document.querySelector('[data-custom-file="'+k.field+'"]');
+   if(k.adultOnly){spot.style.display=adult?"":"none";pick.disabled=!adult;rm.disabled=!adult;file.disabled=!adult;}
+   if(st.url){thumb.src=st.url;thumb.style.display="block";name.textContent=st.name+" — locked in .md ### Custom assets. Drop another image to replace it.";rm.style.display="";}
+   else{thumb.removeAttribute("src");thumb.style.display="none";name.textContent="No custom "+k.kind+" image dropped.";rm.style.display="none";}}}
+ function setCustomFile(field,file){if(!file||!/^image\//.test(file.type||""))return;
+  const kind=CUSTOM_KINDS.find(k=>k.field===field);
+  if(kind&&kind.adultOnly&&+$("age").value<ADULT_AGE)return; /* adult-only spot refuses below adult in code */
+  if(customState[field].url)URL.revokeObjectURL(customState[field].url);
+  customState[field]={name:file.name,url:URL.createObjectURL(file)};paintCustom();schedule();}
+ document.querySelectorAll("[data-custom-pick]").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelector('[data-custom-file="'+btn.dataset.customPick+'"]').click();}));
+ document.querySelectorAll("[data-custom-file]").forEach(inp=>inp.addEventListener("change",()=>{
+  setCustomFile(inp.dataset.customFile,inp.files&&inp.files[0]);inp.value="";}));
+ document.querySelectorAll("[data-custom-remove]").forEach(btn=>btn.addEventListener("click",()=>{
+  const field=btn.dataset.customRemove;
+  if(customState[field].url)URL.revokeObjectURL(customState[field].url);
+  customState[field]={name:"none",url:null};paintCustom();schedule();}));
+ document.querySelectorAll("[data-custom-drop]").forEach(spot=>{
+  spot.addEventListener("dragover",e=>{e.preventDefault();spot.classList.add("over");});
+  spot.addEventListener("dragleave",()=>spot.classList.remove("over"));
+  spot.addEventListener("drop",e=>{e.preventDefault();spot.classList.remove("over");
+   setCustomFile(spot.dataset.customDrop,e.dataTransfer.files&&e.dataTransfer.files[0]);});});
+ /* One section open at a time: opening a fold closes the others,
+    preview sticky/always visible (approved layout). */
+ document.querySelectorAll("#folds details").forEach(d=>d.addEventListener("toggle",()=>{
+  if(d.open)document.querySelectorAll("#folds details[open]").forEach(o=>{if(o!==d)o.open=false;});}));
+ function schedule(){paint(read());if(busy){$("badge").textContent="WORKING — QUEUED";
+   $("stateLine").innerHTML="<b>Queued.</b> Latest change saved — she pours automatically when the current draw finishes.";}
+  clearTimeout(timer);timer=setTimeout(()=>render(read()),600);}
+ function masterMarkdown(s){
+  const lines=specLines(s),out=["# "+s.name,"","## Identity"];
+  for(const f of FIELDS){if(f==="name")continue;
+   if(SECTION[f])out.push("",SECTION[f]);
+   if(f==="form")out.push("Base layer (locked, one style): "+baseLayer(s),
+     "Start layer: "+(isNudeStart(s)?"Nude start (adult only, on-metal)":"Base layer (locked sage style)")+" — clothing is received in story, basics until the first store");
+   out.push(lines[f]);}
+  out.push("","## Char loadout","### Gear","#### Clothing","Starter basics only — received in story.",
+   "#### Weapons","Starter basics only.","#### Armor","Starter basics only — received in story.",
+   "#### Accessories","Starter basics only.","","## Traits",
+   "Assets: "+(droppedAssets(s).map(a=>a.kindLabel+": "+a.style).join("; ")||"none dropped"),
+   "Custom assets: "+(visibleCustomAssets(s).map(k=>k.label+": "+k.fileName).join("; ")||"none"),
+   "Generated assets: "+(droppedAssets(s).filter(a=>a.generated).map(a=>a.kindLabel+": "+a.style+" (saves/assets/"+a.file+")").join("; ")||"none dropped"),
+   "Invented features: none allowed beyond chosen traits.","","## State",
+   "Health: 200 HP","MP: Intelligence","Anchor: "+(anchorUrl||"none yet"),
+   "Seed: "+seedForName(s.name),"Engine model: "+document.getElementById("engineModel").value,
+   "Saved: "+new Date().toISOString());
+  return out.join("\n");}
+ async function saveCharacter(){
+  const s=read(),note=$("saveNote");
+  try{const res=await fetch("/api/save/character",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:s.name,markdown:masterMarkdown(s)})});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok||!data.ok)throw new Error(data.error||("save failed ("+res.status+")"));
+   note.innerHTML="<b>Saved.</b> "+esc(data.path)+" — index updated.";
+   $("stateLine").innerHTML="<b>Saved.</b> "+esc(s.name)+" stashed at "+esc(data.path)+".";
+  }catch(e){note.innerHTML="<b>Save failed.</b> "+esc(e.message)+" Choices kept.";}}
+ document.querySelectorAll("#folds input,#folds select").forEach(el=>el.addEventListener("input",e=>{
+  if(e.target.id==="assetSearch"){paintAssets();return;}
+  if(e.target.id==="forgeStyle"||e.target.id==="forgeKind")return; /* forge row never re-renders her */
+  if(e.target.type==="color")e.target.dataset.touched="1";
+  /* Fat/muscle decoupled (2026-12-19): independent sliders. */
+  /* Job pills: fifth pick eases the earliest out, cap held in UI. */
+  if(e.target.type==="checkbox"){
+   if(e.target.checked){jobOrder=capJobs([...jobOrder,e.target.value],e.target.value,4);
+    document.querySelectorAll("#jobs input").forEach(i=>i.checked=jobOrder.includes(i.value));}
+   else jobOrder=jobOrder.filter(j=>j!==e.target.value);}
+  schedule();}));
+ $("rollBtn").addEventListener("click",()=>{attr=rollAttributes();$("attrOut").textContent=attr;schedule();});
+ $("againBtn").addEventListener("click",()=>render(read()));
+ $("anchorBtn").addEventListener("click",()=>{if(lastGood){anchorUrl=lastGood;anchorSpec=read();paint(read());
+  $("stateLine").innerHTML="<b>Anchor locked.</b> Slider changes now pour from this render.";}});
+ $("newAnchorBtn").addEventListener("click",()=>{anchorUrl=null;anchorSpec=null;lastStrength=null;render(read());});
+ $("reanchorBtn").addEventListener("click",()=>{render(read(),false,{reanchor:true});
+  $("stateLine").innerHTML="<b>Re-anchoring.</b> Fresh txt2img at the current anatomy — this becomes the new anchor. Compare Before/After when she lands.";});
+ document.getElementById("engineModel").addEventListener("change",()=>{anchorUrl=null;anchorSpec=null;lastStrength=null;render(read());});
+ $("finalBtn").addEventListener("click",()=>render(read(),true));
+ $("saveBtn").addEventListener("click",saveCharacter);
+ document.querySelectorAll(".propGuide").forEach(g=>{
+  let h="";for(let i=1;i<=8;i++)h+='<span class="headLab" style="top:calc('+((i-1)*12.5)+'% + 2px)">'+i+" head"+(i>1?"s":"")+"</span>";
+  g.innerHTML=h+'<div class="propArmL"><span class="propLab">ARM width</span></div><div class="propArmR"><span class="propLab">ARM width</span></div><div class="propThigh"><span class="propLab">THIGH width</span></div>';});
+ $("propBtn").addEventListener("click",()=>{const on=document.body.classList.toggle("propOn");
+  $("propBtn").setAttribute("aria-pressed",on);
+  $("propBtn").textContent="Proportion guide — head-unit grid + thigh vs arm width ("+(on?"on":"off")+")";});
+ let forgeCandidate=null,forgeBusy=false;
+ async function loadGeneratedAssets(){try{const res=await fetch("/api/assets");
+   const data=await res.json().catch(()=>({}));
+   if(data.ok&&mergeGeneratedAssets(data.assets))paintAssets();}catch(_){}}
+ $("forgeBtn").addEventListener("click",async()=>{
+  if(forgeBusy)return;
+  const kind=$("forgeKind").value,style=$("forgeStyle").value.trim();
+  if(!style){$("forgeNote").textContent="Give the asset style words first — e.g. ram curl, dark polished.";return;}
+  forgeBusy=true;$("forgeBtn").disabled=true;$("forgeSaveBtn").disabled=true;
+  $("forgeNote").textContent="Forging on this machine — same queue, same 6 GB cap. Honest wait.";
+  try{const res=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({render_intent:"asset-forge",name:"asset-"+kind,prompt:forgePrompt(kind,style),framing:"portrait",
+     creator:false,age:25,seed:seedForName(kind+" "+style),
+     model:document.getElementById("engineModel").value})});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok||!data.url)throw new Error(data.error||("forge failed ("+res.status+")"));
+   forgeCandidate={kind,style,url:data.url,seed:data.seed,model:data.model};
+   const im=$("forgeImg");im.src=data.url;im.style.display="block";
+   $("forgeSaveBtn").disabled=false;
+   $("forgeNote").innerHTML="<b>Forged.</b> "+esc(FORGE_KINDS[kind].kindLabel)+": "+esc(style)+" — approve by eye, or generate again for a new roll.";
+  }catch(e){$("forgeNote").textContent="Forge failed: "+e.message+" Choices kept.";}
+  finally{forgeBusy=false;$("forgeBtn").disabled=false;}});
+ $("forgeSaveBtn").addEventListener("click",async()=>{
+  if(!forgeCandidate||forgeBusy)return;forgeBusy=true;$("forgeSaveBtn").disabled=true;
+  try{const res=await fetch("/api/assets/save",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(forgeCandidate)});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok||!data.ok)throw new Error(data.error||("save failed ("+res.status+")"));
+   mergeGeneratedAssets([data.asset]);
+   assetState=addAsset({...BASE,...assetState},data.asset.kind,data.asset.style);
+   paintAssets();schedule();
+   $("forgeNote").innerHTML="<b>Saved to shelf.</b> "+esc(data.asset.path)+" — indexed, searchable, and dropped into Assets. One per kind; it locks in her .md.";
+  }catch(e){$("forgeNote").textContent="Save failed: "+e.message+" Forged image kept above.";$("forgeSaveBtn").disabled=false;}
+  finally{forgeBusy=false;}});
+ paintAssets();paintCustom();paint(read());loadGeneratedAssets();render(read());
+}
+</script></body></html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{--ground:#071911;--panel:#0e291d;--elevated:#1B3629;--active:#145A38;--gold:#c9a24d;--sage:#E0F6E8;--moss:#9BB0A3;--border:#22342B}
+body{margin:0;background:var(--ground);color:var(--sage);font-family:"Varela Round",system-ui,sans-serif;font-size:14px;line-height:21px}
+.wrap{max-width:390px;margin:auto;padding:16px}h1{font-family:"EB Garamond",Georgia,serif;font-size:28px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0}
+.sel{border-color:var(--gold)}.hint{color:var(--moss);font-size:13px}.mono{font-family:"Spline Sans Mono",monospace;font-size:12px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--sage);padding:10px 16px;font:inherit;cursor:pointer}
+.primary{background:var(--active);color:#fff}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.6px}
+.gold{background:var(--gold);color:var(--ground)}.quiet{background:var(--elevated);color:var(--moss)}
+.dot{width:10px;height:10px;border-radius:9999px;background:var(--gold);display:inline-block}
+.tab.on{background:var(--active);color:#fff}.serif{font-family:"EB Garamond",Georgia,serif}
+</style></head><body><div class="wrap"><h1>Card</h1><!-- COMPONENT: card-elevated --><div class="panel"><h2 class="serif">The Rabbit Hole</h2><p class="hint">Down, down, down.</p></div><!-- COMPONENT: card-action --><div class="panel"><h2 class="serif">Alice</h2><p class="hint">Wayfarer — ready to forge.</p><button class="primary">Set as Main</button></div><!-- COMPONENT: card-interactive --><div class="panel sel"><h2 class="serif">Fantasy</h2><p class="hint">Painterly, epic light, the stage look. Gold border means selected.</p></div><!-- COMPONENT: card-interactive-2 --><div class="panel"><h2 class="serif">No one in the party yet</h2><p class="hint">Your party is empty — tap + New to build your first character.</p></div><p class="hint">Spec: ../alice-design-system.md — if this sheet and the spec disagree, the spec wins.</p></div></body></html>

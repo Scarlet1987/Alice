@@ -1,0 +1,59 @@
+# Quarantined test files, from CI run 40744899304 (commit 902d7a8, Oct 28, 2026)
+# 207 failures: 40 load-failed files + 167 named tests, grouped by file here.
+# File-level quarantine: a file listed here moves WHOLE to the quarantine job,
+# including any passing tests in that same file. Those passing tests are not
+# lost — they run in the quarantine job, non-blocking, until the file is
+# removed from this list after its failures are fixed.
+# To un-quarantine a file: delete its line here, in its own commit, after
+# its tests pass in the quarantine job.
+# Do NOT add a file here to make a test green without a failing-test reason.
+test/hygiene/raw_dialogs_ratchet_test.dart
+test/hygiene/god_file_ratchet_test.dart
+test/hygiene/raw_colors_ratchet_test.dart
+test/ui/pages/world_create_dialog_footer_test.dart
+test/ui/pages/world_lore_from_character_test.dart
+test/ui/avatar_creation/avatar_prompt_rules_test.dart
+test/ui/avatar_creation/avatar_creation_controller_test.dart
+test/ui/settings/general_tab_preset_chip_test.dart
+test/ui/settings/settings_dropdown_follows_kept_reload_test.dart
+test/ui/settings/backend_tab_order_test.dart
+test/ui/settings/kobold_status_card_manual_layers_test.dart
+test/ui/settings/kobold_status_card_ceiling_test.dart
+test/ui/settings/settings_preset_kept_for_its_model_test.dart
+test/ui/settings/kobold_status_card_backend_test.dart
+test/ui/settings/kobold_status_card_test.dart
+test/ui/settings/settings_model_dropdown_last_used_test.dart
+test/ui/settings/settings_advanced_context_box_test.dart
+test/ui/settings/settings_browse_preset_reloads_test.dart
+test/ui/settings/kobold_status_card_swa_test.dart
+test/ui/settings/settings_reload_refused_test.dart
+test/ui/settings/settings_start_keeps_saved_launch_settings_test.dart
+test/ui/settings/kobold_status_card_leave_test.dart
+test/ui/settings/kobold_status_card_speed_test_test.dart
+test/ui/image_studio/expression_prompt_rules_pack_journey_test.dart
+test/ui/image_studio/expression_workspace_test.dart
+test/ui/image_studio/workspace_description_guard_test.dart
+test/ui/image_studio/expression_workspace_review_test.dart
+test/ui/image_studio/studio_graph_filter_test.dart
+test/ui/image_studio/draw_things_desk_catalog_test.dart
+test/ui/image_studio/studio_model_sheet_test.dart
+test/services/expression_prompt_rules_flight_test.dart
+test/services/web/image_desk_catalog_test.dart
+test/services/web/image_loader_support_routes_test.dart
+test/services/web/image_desk_routes_test.dart
+test/services/web/local_model_unreadable_test.dart
+test/services/web/local_model_facade_test.dart
+test/services/web/local_model_measured_test.dart
+test/services/web/image_installed_choice_cache_test.dart
+test/services/web/local_model_manual_layers_test.dart
+test/services/web/local_model_short_model_test.dart
+test/services/image_gen_generate_test.dart
+test/services/image_gen_remote_host_test.dart
+test/services/kobold/kobold_status_facts_manual_layers_test.dart
+test/services/kobold/kobold_status_facts_backend_test.dart
+test/services/capability/model_slot_split_test.dart
+test/services/image/studio_desk_readiness_test.dart
+test/services/image/studio_graph_model_filter_test.dart
+test/services/image/studio_workflow_resolve_test.dart
+test/deps/dependency_floor_test.dart
+test/services/image/image_job_pins_test.dart

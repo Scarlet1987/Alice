@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alice design system — specimen</title>
+<style>
+:root{
+ --ground:#071911; --panel:#0e291d; --elevated:#1B3629; --active:#145A38;
+ --gold:#c9a24d; --gold-soft:#CDA650; --border:#22342B; --border-strong:#324C3F;
+ --sage:#E0F6E8; --moss:#9BB0A3; --subtle:#7A9787; --error:#BA1A1A;
+ --serif:"EB Garamond",Garamond,Georgia,serif;
+ --sans:"Varela Round","Segoe UI",system-ui,sans-serif;
+ --mono:"Spline Sans Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--ground);color:var(--sage);font-family:var(--sans);font-size:14px;line-height:21px}
+.wrap{max-width:390px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--serif);font-size:28px;line-height:34px;font-weight:600;margin:0;letter-spacing:-.25px}
+h2{font-family:var(--serif);font-size:20px;line-height:26px;font-weight:600;margin:0 0 4px}
+.label{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--moss)}
+.hint{color:var(--moss);font-size:13px;line-height:19px;margin:0}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.panel.selected{border-color:var(--gold)}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{border:1px solid var(--border);border-radius:8px;padding:8px;min-height:64px;display:flex;flex-direction:column;justify-content:flex-end}
+.sw b{font-size:13px} .sw span{font-family:var(--mono);font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:44px;padding:10px 14px;border-radius:8px;background:var(--elevated);color:var(--sage);border:1px solid var(--border);font:inherit}
+.tab.on{background:var(--active);color:#fff;border-color:var(--active)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;transition:all 120ms ease-out}
+.primary{min-height:44px;padding:10px 16px;border-radius:8px;background:var(--active);color:#fff;border:1px solid var(--active)}
+.quiet{min-height:44px;padding:10px 16px;border-radius:8px;background:var(--elevated);color:var(--sage);border:1px solid var(--border)}
+.badge{border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.6px}
+.badge.gold{background:var(--gold);color:var(--ground)} .badge.plain{background:var(--elevated);color:var(--moss)}
+.mono{font-family:var(--mono);font-size:12px}
+.gauge{height:10px;background:var(--elevated);border-radius:9999px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--gold);border-radius:9999px}
+.ready{color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.6px}
+input[type=text]{width:100%;min-height:44px;background:var(--elevated);color:var(--sage);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit}
+input[type=text]:focus{outline:none;border-color:var(--gold)}
+input[type=range]{flex:1;accent-color:var(--sage)}
+.states{display:flex;flex-direction:column;gap:8px}
+.state{background:var(--elevated);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.state b{font-size:13px} .state p{margin:2px 0 0;color:var(--moss);font-size:13px;line-height:19px}
+.err{color:#fff;background:var(--error);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.6px}
+.rule{border-left:3px solid var(--gold);padding-left:12px}
+</style></head><body><main class="wrap">
+<header>
+ <div class="label">Alice · Enchanted Forest</div>
+ <h1>The design system, where you can see it</h1>
+ <p class="hint">Built only from the tokens in the library file — no new colours, no new sizes. Phone width, 390px, the way the phone face will read it.</p>
+</header>
+
+<section class="panel"><div><div class="label">Colour</div><h2>Green is the world, gold is the signal</h2></div>
+ <div class="swatches">
+  <div class="sw" style="background:#071911"><b>Forest ground</b><span>#071911</span></div>
+  <div class="sw" style="background:#0e291d"><b>Forest panel</b><span>#0e291d</span></div>
+  <div class="sw" style="background:#1B3629"><b>Elevated</b><span>#1B3629</span></div>
+  <div class="sw" style="background:#145A38;color:#fff"><b>Active</b><span>#145A38</span></div>
+  <div class="sw" style="background:#c9a24d;color:#071911"><b>Muted gold</b><span>#c9a24d</span></div>
+  <div class="sw" style="background:#E0F6E8;color:#071911"><b>Sage text</b><span>#E0F6E8</span></div>
+ </div>
+ <p class="hint">Gold means exactly three things: selected, ready, quest. One gold thing per panel.</p>
+</section>
+
+<section class="panel"><div><div class="label">Type</div><h2>Three voices, one job each</h2></div>
+ <div><div style="font-family:var(--serif);font-size:24px;line-height:30px">EB Garamond names the world</div><p class="hint">Titles, character names, stage names.</p></div>
+ <div><div>Varela Round guides the player</div><p class="hint">Buttons, labels, explanations. If it tells you what to do, Varela says it.</p></div>
+ <div><span class="mono">0 / 100 &nbsp;·&nbsp; 3 ITEMS &nbsp;·&nbsp; x1</span><p class="hint">Spline Sans Mono counts, so numbers never jitter.</p></div>
+</section>
+
+<section class="panel"><div><div class="label">Tabs</div><h2>Wrap, never clip</h2></div>
+ <div class="tabs"><button class="tab on">Stage</button><button class="tab">Adventure</button><button class="tab">Party</button><button class="tab">Pocket in Space Time</button><button class="tab">Quest Log</button></div>
+ <p class="hint">Too many for one row? They take two. A tab cut off at the edge is a broken promise.</p>
+</section>
+
+<section class="panel selected"><div class="row" style="justify-content:space-between"><div><div class="label">Selected card · gold border</div><h2>The Queen's Court</h2></div><span class="badge gold">QUEST</span></div>
+ <p class="hint">Gold border because this stage is selected — that is the one gold signal in this panel.</p>
+ <div><div class="row" style="justify-content:space-between"><span class="label">Model readiness</span><span class="ready">READY</span></div>
+ <div class="gauge"><i style="width:100%"></i></div></div>
+ <div class="row"><button class="primary">Begin Adventure</button><button class="quiet">Clear the stage</button><span class="badge plain">3 ITEMS</span></div>
+</section>
+
+<section class="panel"><div><div class="label">Controls</div><h2>44px thumbs</h2></div>
+ <div><div class="label" style="margin-bottom:4px">Character name</div>
+ <input type="text" value="Tap here — gold border on focus"><p class="hint">One calm hint sentence, in moss.</p></div>
+ <div class="row"><span>Power</span><input type="range" value="80"><span class="mono">80 / 100</span></div>
+</section>
+
+<section class="panel"><div><div class="label">The five states</div><h2>Every screen is five screens</h2></div>
+ <div class="states">
+  <div class="state"><b>Empty</b><p>Your party is empty — tap + New to build your first character.</p></div>
+  <div class="state"><b>Working</b><p>The model is warming. The gauge shows honest progress, never a frozen lie.</p></div>
+  <div class="state"><b>Error</b> <span class="err">ERROR</span><p>Alice can't reach the bridge. Check the computer is awake, then try again.</p></div>
+  <div class="state"><b>Partial</b><p>Your stage is here. Your party pictures are still drawing.</p></div>
+  <div class="state"><b>Full</b><p>Everything present — and gold still means one thing.</p></div>
+ </div>
+</section>
+
+<p class="rule hint">The check, before any preview: if a screen disagrees with the library file, the file wins — or the file changes first, on your tap.</p>
+</main></body></html>

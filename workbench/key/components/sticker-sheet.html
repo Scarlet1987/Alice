@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Alice components sticker sheet</title>
+<style>
+:root{--ground:#071911;--panel:#0e291d;--elevated:#1B3629;--active:#145A38;--gold:#c9a24d;--sage:#E0F6E8;--moss:#9BB0A3;--border:#22342B;--error:#BA1A1A}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--sage);font-family:"Varela Round",system-ui,sans-serif;font-size:14px;line-height:21px}
+.wrap{max-width:390px;margin:0 auto;padding:16px}
+h1{font-family:"EB Garamond",Georgia,serif;font-size:28px;line-height:34px;margin:8px 0}
+h2{font-family:"EB Garamond",Georgia,serif;font-size:20px;margin:0 0 8px}
+.label{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--moss);margin:20px 0 8px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.selected{border-color:var(--gold)}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--sage);padding:10px 16px;font:inherit;cursor:pointer}
+.btn-primary{background:var(--active);color:#fff;border-color:var(--active)}
+.btn-gold{background:var(--gold);color:var(--ground);border-color:var(--gold);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tab{min-height:44px;padding:10px 14px;border-radius:8px;background:var(--elevated);border:1px solid var(--border);color:var(--sage);font:inherit;cursor:pointer}
+.tab.on{background:var(--active);color:#fff}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.6px}
+.badge-gold{background:var(--gold);color:var(--ground)}.badge-quiet{background:var(--elevated);color:var(--moss)}
+.mono{font-family:"Spline Sans Mono",ui-monospace,monospace;font-size:12px}
+.gauge{height:10px;border-radius:9999px;background:var(--elevated);overflow:hidden}.gauge i{display:block;height:100%;background:var(--gold)}
+input{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--elevated);color:var(--sage);padding:10px 12px;font:inherit}
+input:focus{outline:none;border-color:var(--gold)}
+.hint{color:var(--moss);font-size:13px;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.error{background:var(--error);color:#fff;border-radius:8px;padding:10px 12px}
+</style></head><body><div class="wrap">
+<h1>Components</h1>
+<p class="hint">Every component in the Alice design system, built only from its tokens. Green is the world, gold is the signal, sage is the words.</p>
+
+<div class="label">Buttons — one primary per panel</div>
+<div class="panel"><div class="row">
+<button class="btn btn-primary">Begin Adventure</button>
+<button class="btn">Clear the stage</button>
+<button class="btn">Equip</button>
+</div><p class="hint">Primary is forest-active. Quiet buttons are elevated. 44px tall, verb phrases.</p></div>
+
+<div class="label">Tabs — wrap, never clip</div>
+<div class="panel"><div class="tabs">
+<button class="tab on">Stage</button><button class="tab">Adventure</button>
+<button class="tab">Party</button><button class="tab">Pocket in Space Time</button>
+<button class="tab">Quest Log</button>
+</div></div>
+
+<div class="label">Card — selected gets the gold border</div>
+<div class="panel selected"><h2>Alice</h2>
+<div class="row"><span class="badge badge-gold">QUEST</span><span class="badge badge-quiet">PARTY · MAIN</span><span class="mono">80 / 100</span></div>
+<p class="hint">Wayfarer. Curious · Kind · Quietly brave.</p>
+<div class="gauge"><i style="width:100%"></i></div>
+<p class="hint"><span style="color:var(--gold);font-weight:600">READY</span> — the model has warmed to the character.</p></div>
+
+<div class="label">Input — gold border on focus</div>
+<div class="panel"><div class="label" style="margin-top:0">Stage name</div>
+<input value="The Rabbit Hole"><p class="hint">One short line under the name — what the stage feels like.</p></div>
+
+<div class="label">Badges &amp; counters</div>
+<div class="panel"><div class="row">
+<span class="badge badge-gold">3 QUESTS</span><span class="badge badge-quiet">0 / 10 PARTY</span>
+<span class="mono">3 ITEMS · x1</span></div>
+<p class="hint">Gold badges are quest or ready. Quiet badges are plain counts. Numbers live in mono.</p></div>
+
+<div class="label">The five states</div>
+<div class="panel"><h2>Empty</h2><p class="hint">Your party is empty — tap + New to build your first character.</p></div>
+<div class="panel"><h2>Working</h2><div class="gauge"><i style="width:60%"></i></div><p class="hint">Warming the model… the gauge is the progress.</p></div>
+<div class="panel"><h2>Error</h2><div class="error">Alice can't reach the bridge. Check the server is running, then try again.</div></div>
+<div class="panel"><h2>Partial</h2><p class="hint">Stage loaded. Party pictures are still being drawn — they will show here once forged.</p></div>
+<div class="panel selected"><h2>Full</h2><p class="hint">Everything present, gold still meaning one thing: ready.</p></div>
+
+<p class="hint">Spec: alice-design-system.md in this folder. If this sheet and the spec disagree, the spec wins.</p>
+</div></body></html>
