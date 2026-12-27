@@ -6,6 +6,23 @@ One-time purchase, no cloud, no account. Your characters, worlds, and chats stay
 
 Web home: https://scarlet1987.github.io — the redesigned GitHub homepage, and the web home for this repo.
 
+## Get Alice
+
+**[Download Alice (ZIP)](https://github.com/Scarlet1987/Alice/archive/refs/heads/main.zip)**
+
+Or on this page, click the green **Code** button, then **Download ZIP**.
+
+1. Unzip the download.
+2. Open the unzipped folder, then open the `workbench` folder inside it.
+3. **Windows:** double-click `install-alice.bat`. When it finishes, double-click `launch-alice.bat`.
+   **Linux:** run `./install-alice.sh`, then `~/alice-workbench/launch-alice.sh`.
+4. Open http://127.0.0.1:8081 in your browser.
+
+The installer asks where your models live, identifies your graphics
+card, recommends a model that fits it, and fetches what is missing,
+checksum-verified. Alice needs Python 3. Your saves and password file
+are never overwritten by an install.
+
 ## Screenshots
 
 Desktop home — model, reply length, and this computer.
@@ -24,9 +41,7 @@ Desktop Gear Forge.
 
 ![Alice desktop Gear Forge](docs/screenshots/alice-desktop-gear-forge.png)
 
-## Install
-
-One path — gather, prep, install:
+## Install with git instead
 
 ```bash
 git clone https://github.com/Scarlet1987/Alice.git
@@ -36,12 +51,9 @@ cd Alice/workbench
 ~/alice-workbench/launch-alice.sh
 ```
 
-Windows: double-click `install-alice.bat`, then `launch-alice.bat`.
 The installer fetches what is missing, checksum-verified: Ollama
 (portable build), a starter model sized to your graphics card (AMD or
 NVIDIA), the sd.cpp Vulkan image engine, and a starter image model.
-Then open http://127.0.0.1:8081. Alice needs Python 3. Your saves and
-password file are never overwritten by an install.
 
 ## How Alice splits the work
 
