@@ -1417,7 +1417,10 @@ def write_save(keys, source="mobile"):
                     return "—","Brass Pocket Watch"
                 return worn,carried
             state=rec.get("state") if isinstance(rec.get("state"),dict) else {}
-            body=", ".join(str(x) for x in (rec.get("sex") or (rec.get("appearance") or {}).get("sex") or (rec.get("figure") or {}).get("sex"),rec.get("pronouns"),rec.get("height"),rec.get("build")) if x) or None
+            _sex=str(rec.get("sex") or (rec.get("appearance") or {}).get("sex") or (rec.get("figure") or {}).get("sex") or "").strip().lower()
+            if _sex not in ("male","female","custom"): _sex=""
+            _pron={"female":"she/her","male":"he/him","custom":"they/them"}.get(_sex) or rec.get("pronouns")
+            body=", ".join(str(x) for x in (_sex,_pron,rec.get("height"),rec.get("build")) if x) or None
             hair=", ".join(str(x) for x in (rec.get("hair"),rec.get("hairLength")) if x) or None
             _section = (
               "### %s\n\n#### Identity\n- Name: %s\n- Species: %s\n- Standing: %s\n- Job: %s\n- Alignment: %s\n- Level: %s\n- Role: %s (%s)\n- ID: %s\n- Subclasses: %s\n\n"
@@ -2627,7 +2630,10 @@ class Handler(BaseHTTPRequestHandler):
             for _m in (party or [character]):
                 if not isinstance(_m,dict) or not _m.get("name"): continue
                 _sx=str(_m.get("sex") or (_m.get("appearance") or {}).get("sex") or (_m.get("figure") or {}).get("sex") or "").strip().lower()
-                _pr=str(_m.get("pronouns") or {"female":"she/her","male":"he/him","custom":"they/them"}.get(_sx,"")).strip()
+                if _sx not in ("male","female","custom"): _sx=""
+                # Locked gender wins: pronouns derive from the pill,
+                # a stale saved pronouns field never overrides it.
+                _pr=str({"female":"she/her","male":"he/him","custom":"they/them"}.get(_sx) or _m.get("pronouns") or "").strip()
                 if _pr: _pron.append("%s: %s"%(_m.get("name"),_pr))
             if _pron:
                 system += ("\n\nPRONOUN LOCK: " + "; ".join(_pron) +

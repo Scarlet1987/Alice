@@ -834,14 +834,14 @@
 
           <!-- Wrapping Toggle Pills (Body Preset + Unit) -->
           <div class="flex flex-wrap items-center gap-gutter-sm">
-            <div role="group" aria-label="Body preset" class="flex flex-wrap gap-gutter-xs">
-              <button type="button" data-preset="male" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold">
+            <div role="group" aria-label="Gender" class="flex flex-wrap gap-gutter-xs">
+              <button type="button" data-preset="male" aria-pressed="false" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Male</span>
               </button>
-              <button type="button" data-preset="female" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+              <button type="button" data-preset="female" aria-pressed="false" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Female</span>
               </button>
-              <button type="button" data-preset="custom" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
+              <button type="button" data-preset="custom" aria-pressed="false" class="toggle-pill min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold">
                 <span class="font-body text-body-sm" data-design-text-token="body-sm">Custom</span>
               </button>
             </div>
@@ -1074,7 +1074,7 @@
           </a>
         </div>
         <p class="font-body text-body-sm text-text-muted text-pretty" data-design-text-token="body-sm">
-          Forging saves the character on this machine and takes you back home, where they join the roster.
+          Forging saves the character on this machine, then moves into forging their gear.
         </p>
       </footer>
 
@@ -1875,9 +1875,11 @@
             pills.forEach(function (p) {
               p.classList.remove('bg-forest-active', 'text-on-forest-active', 'border-muted-gold');
               p.classList.add('bg-forest-elevated', 'text-on-forest-elevated', 'border-forest-border-strong');
+              p.setAttribute('aria-pressed', 'false');
             });
             pill.classList.remove('bg-forest-elevated', 'text-on-forest-elevated', 'border-forest-border-strong');
             pill.classList.add('bg-forest-active', 'text-on-forest-active', 'border-muted-gold');
+            pill.setAttribute('aria-pressed', 'true');
             if (onSelect) onSelect(pill);
           });
         });
@@ -2269,6 +2271,23 @@
       /* Figure structure (2026-12-18): Tailor proportions are
          saved on forge (appearance + figure, same shape as desktop)
          and restored on edit, so the live figure comes back as made. */
+      // Gender lock (2026-12-27): the picked pill is the locked
+      // gender; no default, tapping it again never clears it
+      // (bindPillGroup only moves the pick). Pronouns derive from it.
+      function lockedGender() {
+        var e = document.querySelector('.toggle-pill.bg-forest-active');
+        return window.ALICE_CONSTANTS.normalizeGender(e && e.getAttribute('data-preset'));
+      }
+      function paintGenderPills(value) {
+        var v = window.ALICE_CONSTANTS.normalizeGender(value);
+        document.querySelectorAll('.toggle-pill').forEach(function (b) {
+          var on = b.getAttribute('data-preset') === v;
+          b.classList.toggle('bg-forest-active', on); b.classList.toggle('text-on-forest-active', on);
+          b.classList.toggle('border-muted-gold', on); b.classList.toggle('bg-forest-elevated', !on);
+          b.classList.toggle('text-on-forest-elevated', !on); b.classList.toggle('border-forest-border-strong', !on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
       function collectAppearance() {
         function num(id, dflt) { var e = document.getElementById(id); var v = e ? parseInt(e.value, 10) : NaN; return isFinite(v) ? v : dflt; }
         var pressed = function (sel) { var e = document.querySelector(sel + '.bg-forest-active'); return e ? e.textContent.trim() : ''; };
@@ -2280,7 +2299,7 @@
           bustSize: num('m-bust', 36), shoulderWidth: num('m-shoulder', 17), sleeveLength: num('m-sleeve', 32),
           waist: num('m-waist', 28), hips: num('m-hips', 38), height: height,
           fatContent: num('m-fat', 20), muscleContent: num('m-muscle', 30),
-          sex: (function(){var e=document.querySelector('.toggle-pill.bg-forest-active');return e?(e.getAttribute('data-preset')||'').toLowerCase():'';})(), units: 'in'
+          sex: lockedGender(), units: 'in'
         };
       }
       function figureOf(a) {
@@ -2296,13 +2315,7 @@
         set('m-hips', a.hips, 38); set('m-fat', a.fatContent, 20); set('m-muscle', a.muscleContent, 30);
         var h = (a.height != null ? a.height : 67);
         set('height-ft', Math.floor(h / 12), 5); set('height-in', h % 12, 7);
-        var _sx=String((rec&&(rec.sex||a.sex))||'').toLowerCase();
-        if (_sx) document.querySelectorAll('.toggle-pill').forEach(function(b){
-          var on=b.getAttribute('data-preset')===_sx;
-          b.classList.toggle('bg-forest-active',on); b.classList.toggle('text-on-forest-active',on);
-          b.classList.toggle('border-muted-gold',on); b.classList.toggle('bg-forest-elevated',!on);
-          b.classList.toggle('text-on-forest-elevated',!on); b.classList.toggle('border-forest-border-strong',!on);
-        });
+        paintGenderPills(window.ALICE_CONSTANTS.genderOf(rec));
         refreshMeasurements(); refreshHeight(); refreshBuild();
         if (window.__aliceLiveFigure) window.__aliceLiveFigure.render();
       }
@@ -2329,7 +2342,7 @@
           subclasses: (window.__aliceIdentityExtras?window.__aliceIdentityExtras.snapshot().subclasses:[]),
           level: 1,
           wealthByClass: ((document.getElementById('char-class-society') || {}).value || '').trim(),
-          sex: (function(){var e=document.querySelector('.toggle-pill.bg-forest-active');return e?(e.getAttribute('data-preset')||'').toLowerCase():'';})(),
+          sex: lockedGender(), pronouns: window.ALICE_CONSTANTS.pronounsFor(lockedGender()),
           hair: txt('label-hair'), eyes: txt('label-eye'), skin: txt('label-skin'),
           hairLength: pressed('.hair-pill'),
           appearance: collectAppearance(),
@@ -2367,6 +2380,15 @@
       var forgeCharBtn = document.querySelector('#view-character footer button[data-component-variant="primary"]');
       if (forgeCharBtn) {
         forgeCharBtn.addEventListener('click', function () {
+          if (!lockedGender()) {
+            var gst = document.getElementById('char-preview-status');
+            if (gst) gst.textContent = 'Pick Male, Female, or Custom first — the pill locks their gender and pronouns.';
+            var appearanceTab = document.querySelector('#view-character .char-tab[data-target="appearance"]');
+            if (appearanceTab) appearanceTab.click();
+            var firstPill = document.querySelector('.toggle-pill');
+            if (firstPill) { firstPill.scrollIntoView({ block: 'center' }); firstPill.focus(); }
+            return;
+          }
           // Editing an existing character: a blank row the saved record
           // never had (e.g. Mana on a desktop-forged character) must not
           // block saving journey/seed edits (2026-12-25 wiring).
@@ -2407,7 +2429,7 @@
               level: 1,
               wealthByClass: classVal,
               desc: traitVal,
-              sex: (function(){var e=document.querySelector('.toggle-pill.bg-forest-active');return e?(e.getAttribute('data-preset')||'').toLowerCase():'';})(),
+              sex: lockedGender(), pronouns: window.ALICE_CONSTANTS.pronounsFor(lockedGender()),
               hair: txt('label-hair'), eyes: txt('label-eye'), skin: txt('label-skin'),
               hairLength: pressed('.hair-pill'),
               voice: parseInt((document.getElementById('stat-voice-val') || {}).dataset && document.getElementById('stat-voice-val').dataset.value, 10) || 0,
@@ -2476,7 +2498,11 @@
             localStorage.setItem('alice_hub_ui', JSON.stringify(ui));
             if (window.aliceHubRender) window.aliceHubRender();
           } catch (e) {}
-          if (window.aliceShowView) window.aliceShowView("hub");
+          // Forge Character -> Gear Forge (2026-12-27): land in
+          // Loadout with Gear Forge open on this character.
+          try { history.pushState(null, "", "#loadout"); } catch (e) {}
+          if (window.aliceShowView) window.aliceShowView("loadout");
+          if (window.__aliceOpenGearForge) window.__aliceOpenGearForge(rec.id);
           };
           if (rec.img) { doSave(); }
           else {
@@ -3382,11 +3408,30 @@
           });
           samples.appendChild(b);
         });
-        el("gf-toggle").addEventListener("click", function () {
-          var body = el("gf-body"), open = body.hidden;
-          body.hidden = !open;
+        function setGearForgeOpen(open) {
+          el("gf-body").hidden = !open;
           el("gf-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+          el("gf-toggle").textContent = open ? "Close Gear Forge" : "Open Gear Forge";
           if (open) { renderChars(); renderShelf(); }
+        }
+        // Forge Character -> Gear Forge (2026-12-27): open already
+        // aimed at the character just forged, seed box ready.
+        window.__aliceOpenGearForge = function (characterId) {
+          setGearForgeOpen(true);
+          var roster = gfRoster();
+          for (var i = 0; i < roster.length; i++) {
+            if (roster[i] && characterId && roster[i].id === characterId) {
+              el("gf-char").value = String(i);
+              break;
+            }
+          }
+          renderOpenSpots(); renderShelf();
+          if (gfState.item) renderCard(gfState.item);
+          wrap.scrollIntoView({ block: "start" });
+          el("gf-seed").focus({ preventScroll: true });
+        };
+        el("gf-toggle").addEventListener("click", function () {
+          setGearForgeOpen(el("gf-body").hidden);
         });
         el("gf-char").addEventListener("change", function () {
           renderOpenSpots(); renderShelf();
@@ -3796,7 +3841,7 @@
         fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: (localStorage.getItem("alice_active_model") || undefined), message: text, character: (function(){ try { var roster=JSON.parse(localStorage.getItem('alice-roster-v1')||'[]'); var partyIdxs=JSON.parse(localStorage.getItem('alice-party-v1')||'[]'); var mainName=localStorage.getItem('alice-main-character')||''; var party=(Array.isArray(partyIdxs)?partyIdxs:[]).map(function(i){return roster[i];}).filter(Boolean); if(!party.length) party=Array.isArray(roster)?roster.slice(0,10):[]; var mainId=localStorage.getItem('alice-main-character-id')||''; var main=null; party.forEach(function(c){ if(c&&c.characterRole==='main'&&(!mainId||c.id===mainId)) main=c; }); if(!main)party.forEach(function(c){ if(c&&c.characterRole==='main') main=c; }); var c=main||JSON.parse(localStorage.getItem('alice_active_character')||'null'); function sum(x,role){return {id:x.id||'',name:x.name,characterRole:role,classSociety:x.classSociety||'',job:x.job||'',jobMix:x.jobMix||[],jobMixText:x.jobMixText||'',trait:x.trait||'',species:x.species||'',alignment:x.alignment||'',subclasses:x.subclasses||[],level:x.level||1,wealthByClass:x.wealthByClass||x.classSociety||'',bornInto:x.bornInto!==false,leavingRoute:x.leavingRoute||null,storySeed:x.storySeed||{kind:'',text:''},journey:x.journey||{ordinary:'',call:'',refusal:'',mentor:'',threshold:''},pocketStarter:x.pocketStarter||null,pocket:x.pocket||null,heartglass:x.heartglass||null,sex:String(x.sex||(x.appearance&&x.appearance.sex)||(x.figure&&x.figure.sex)||'').toLowerCase(),pronouns:x.pronouns||''};} if(c&&c.name){ var out=sum(c, main?'main':(c.characterRole==='main'?'main':(c.characterRole==='love-interest'?'love-interest':'npc'))); out.partyLocked=(function(){try{return !!JSON.parse(localStorage.getItem('alice_hub_ui')||'{}').partyFinalized;}catch(e){return false;}})(); out.party=party.map(function(x){return sum(x,(main&&x===main)?'main':(x.characterRole==='love-interest'?'love-interest':'npc'));}); return out; } } catch(e){} return 'alice'; })(), history: history, stream: true,
+          body: JSON.stringify({ model: (localStorage.getItem("alice_active_model") || undefined), message: text, character: (function(){ try { var roster=JSON.parse(localStorage.getItem('alice-roster-v1')||'[]'); var partyIdxs=JSON.parse(localStorage.getItem('alice-party-v1')||'[]'); var mainName=localStorage.getItem('alice-main-character')||''; var party=(Array.isArray(partyIdxs)?partyIdxs:[]).map(function(i){return roster[i];}).filter(Boolean); if(!party.length) party=Array.isArray(roster)?roster.slice(0,10):[]; var mainId=localStorage.getItem('alice-main-character-id')||''; var main=null; party.forEach(function(c){ if(c&&c.characterRole==='main'&&(!mainId||c.id===mainId)) main=c; }); if(!main)party.forEach(function(c){ if(c&&c.characterRole==='main') main=c; }); var c=main||JSON.parse(localStorage.getItem('alice_active_character')||'null'); function sum(x,role){return {id:x.id||'',name:x.name,characterRole:role,classSociety:x.classSociety||'',job:x.job||'',jobMix:x.jobMix||[],jobMixText:x.jobMixText||'',trait:x.trait||'',species:x.species||'',alignment:x.alignment||'',subclasses:x.subclasses||[],level:x.level||1,wealthByClass:x.wealthByClass||x.classSociety||'',bornInto:x.bornInto!==false,leavingRoute:x.leavingRoute||null,storySeed:x.storySeed||{kind:'',text:''},journey:x.journey||{ordinary:'',call:'',refusal:'',mentor:'',threshold:''},pocketStarter:x.pocketStarter||null,pocket:x.pocket||null,heartglass:x.heartglass||null,sex:window.ALICE_CONSTANTS.genderOf(x),pronouns:window.ALICE_CONSTANTS.pronounsFor(window.ALICE_CONSTANTS.genderOf(x))||x.pronouns||''};} if(c&&c.name){ var out=sum(c, main?'main':(c.characterRole==='main'?'main':(c.characterRole==='love-interest'?'love-interest':'npc'))); out.partyLocked=(function(){try{return !!JSON.parse(localStorage.getItem('alice_hub_ui')||'{}').partyFinalized;}catch(e){return false;}})(); out.party=party.map(function(x){return sum(x,(main&&x===main)?'main':(x.characterRole==='love-interest'?'love-interest':'npc'));}); return out; } } catch(e){} return 'alice'; })(), history: history, stream: true,
             mode: turnMode,
             settings: { perspective: pills.perspective || '2nd Person (You)', pacing: pills.pacing || 'Gentle' },
             num_predict: window.ALICE_CONSTANTS.PACING[pills.pacing] || window.ALICE_CONSTANTS.PACING[window.ALICE_CONSTANTS.PACING_DEFAULT] })

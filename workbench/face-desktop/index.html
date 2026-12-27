@@ -1632,6 +1632,11 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
                 c.journey = { ordinary: oldSix.who || "", call: oldSix.why || "", refusal: oldSix.fears || oldDetail.fears || "", mentor: "", threshold: "" };
               }
               if (rec.appearance && typeof rec.appearance === "object") c.appearance = rec.appearance;
+              if (rec.figure && typeof rec.figure === "object") c.figure = rec.figure;
+              c.sex = window.ALICE_CONSTANTS.genderOf(rec) || window.ALICE_CONSTANTS.genderOf(c);
+              c.pronouns = window.ALICE_CONSTANTS.pronounsFor(c.sex);
+              if (c.appearance) c.appearance.sex = c.sex;
+              if (c.figure) c.figure.sex = c.sex;
               if (rec.health != null) c.health = rec.health;
               ['id','characterRole','classSociety','species','alignment','subclasses','level','jobMix','jobMixText','pocket','pocketStarter','state','heartglass','storySeed','seedJourneyAt']
                 .forEach(function(k){ if (rec[k] !== undefined) c[k] = rec[k]; });
@@ -1674,7 +1679,11 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
                 }
                 if (!newJourney) newJourney = {};
                 if (!newJourney.refusal && rec.detail && rec.detail.fears) newJourney.refusal = rec.detail.fears;
-                PARTY_CHARS.push({ id: rec.id || ('c-' + Date.now().toString(36)), characterRole: rec.characterRole || 'npc', classSociety: rec.classSociety || 'Working class', species: rec.species || '', alignment: rec.alignment || '', subclasses: rec.subclasses || [], level: rec.level || 1, jobMix: rec.jobMix, jobMixText: rec.jobMixText, pocket: rec.pocket, pocketStarter: rec.pocketStarter, state: rec.state, heartglass: rec.heartglass, storySeed: rec.storySeed, name: rec.name, job: rec.job || 'Wayfarer', trait: rec.trait || '', desc: rec.desc || '', voice: rec.voice || 80, vision: rec.vision || 80, story: rec.story || 80, attributes: Array.isArray(rec.attributes) ? rec.attributes : [], journey: newJourney, appearance: (rec.appearance && typeof rec.appearance === 'object') ? rec.appearance : {}, img: rec.img || '', health: (rec.health != null ? rec.health : 200), tag: rec.desc || rec.trait || 'Yours to forge' });
+                var _sex = window.ALICE_CONSTANTS.genderOf(rec);
+                var _appearance = (rec.appearance && typeof rec.appearance === 'object') ? rec.appearance : {};
+                var _figure = (rec.figure && typeof rec.figure === 'object') ? rec.figure : {};
+                _appearance.sex = _sex; _figure.sex = _sex;
+                PARTY_CHARS.push({ id: rec.id || ('c-' + Date.now().toString(36)), characterRole: rec.characterRole || 'npc', classSociety: rec.classSociety || 'Working class', species: rec.species || '', alignment: rec.alignment || '', subclasses: rec.subclasses || [], level: rec.level || 1, jobMix: rec.jobMix, jobMixText: rec.jobMixText, pocket: rec.pocket, pocketStarter: rec.pocketStarter, state: rec.state, heartglass: rec.heartglass, storySeed: rec.storySeed, name: rec.name, job: rec.job || 'Wayfarer', trait: rec.trait || '', desc: rec.desc || '', voice: rec.voice || 80, vision: rec.vision || 80, story: rec.story || 80, attributes: Array.isArray(rec.attributes) ? rec.attributes : [], journey: newJourney, sex: _sex, pronouns: window.ALICE_CONSTANTS.pronounsFor(_sex), appearance: _appearance, figure: _figure, img: rec.img || '', health: (rec.health != null ? rec.health : 200), tag: rec.desc || rec.trait || 'Yours to forge' });
                 saveRoster();
               }
             }
@@ -2761,11 +2770,30 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
           });
           samples.appendChild(b);
         });
-        el("gf-toggle").addEventListener("click", function () {
-          var body = el("gf-body"), open = body.hidden;
-          body.hidden = !open;
+        function setGearForgeOpen(open) {
+          el("gf-body").hidden = !open;
           el("gf-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+          el("gf-toggle").textContent = open ? "Close Gear Forge" : "Open Gear Forge";
           if (open) { renderChars(); renderShelf(); }
+        }
+        // Forge Character -> Gear Forge (2026-12-27): open already
+        // aimed at the character just forged, seed box ready.
+        window.__aliceOpenGearForge = function (characterId) {
+          setGearForgeOpen(true);
+          var roster = gfRoster();
+          for (var i = 0; i < roster.length; i++) {
+            if (roster[i] && characterId && roster[i].id === characterId) {
+              el("gf-char").value = String(i);
+              break;
+            }
+          }
+          renderOpenSpots(); renderShelf();
+          if (gfState.item) renderCard(gfState.item);
+          wrap.scrollIntoView({ block: "start" });
+          el("gf-seed").focus({ preventScroll: true });
+        };
+        el("gf-toggle").addEventListener("click", function () {
+          setGearForgeOpen(el("gf-body").hidden);
         });
         el("gf-char").addEventListener("change", function () {
           renderOpenSpots(); renderShelf();
@@ -3030,6 +3058,18 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
   });
   restorePocket();
   initGearForge();
+  // One-shot handoff from Forge Character: land in Gear Forge.
+  (function () {
+    var intent = null;
+    try {
+      intent = JSON.parse(localStorage.getItem("alice-gear-forge-open-v1") || "null");
+      if (intent) localStorage.removeItem("alice-gear-forge-open-v1");
+    } catch (e) {}
+    if ((intent && intent.characterId) || location.hash === "#gear-forge") {
+      if (window.__aliceOpenGearForge)
+        window.__aliceOpenGearForge(intent && intent.characterId);
+    }
+  })();
   restoreQuests();
   restoreActivity();
   renderSockLength();

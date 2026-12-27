@@ -313,10 +313,10 @@
     <div class="cell tailor-cell">
       <div class="tailor-head">
         <h2>Tailor Filter</h2>
-        <span class="len-row" id="sexRow">
-          <button type="button" class="len-btn" data-sex="male">Male</button>
-          <button type="button" class="len-btn" data-sex="female">Female</button>
-          <button type="button" class="len-btn" data-sex="custom">Custom</button>
+        <span class="len-row" id="sexRow" role="group" aria-label="Gender">
+          <button type="button" class="len-btn" data-sex="male" aria-pressed="false">Male</button>
+          <button type="button" class="len-btn" data-sex="female" aria-pressed="false">Female</button>
+          <button type="button" class="len-btn" data-sex="custom" aria-pressed="false">Custom</button>
         </span>
         <div class="len-row" id="unitRow">
           <button type="button" class="len-btn" data-unit="in">Inches</button>
@@ -464,7 +464,7 @@
       <button type="button" class="forge" id="forgeBtn">Forge the character</button>
       <a href="/desktop/">Cancel</a>
     </div>
-    <p class="note" id="saveNote">Forging saves the character on this machine and takes you back home, where they join the roster. Add puts them in the party.</p>
+    <p class="note" id="saveNote">Forging saves the character on this machine, then moves into forging their gear.</p>
   </main>
 </div>
 
@@ -532,6 +532,7 @@
     </div>
   </div>
 </div>
+<script src="alice-constants.js"></script>
 <script>
 (function(){
   // EDIT mode: the home page leaves the member to edit in
@@ -1045,7 +1046,7 @@
     document.getElementById('pageTitle').textContent = 'Edit ' + (edit.name || 'character');
     document.getElementById('pageLede').textContent = 'Change them here, then forge — they go back to the Party with the changes.';
     document.getElementById('forgeBtn').textContent = 'Save the changes';
-    document.getElementById('saveNote').textContent = 'Saving takes you back home, where the Party shows the changes.';
+    document.getElementById('saveNote').textContent = 'Saving keeps their locked gender, then moves into forging their gear.';
     nameEl.value = edit.name || '';
     jobEl.value = edit.job || '';
     traitEl.value = edit.trait || '';
@@ -1486,7 +1487,7 @@
       sleeveLength: sleeveLengthEl ? (parseInt(sleeveLengthEl.value, 10) || 0) : 0,
       neck: neckEl ? (parseInt(neckEl.value, 10) || 0) : 0,
       thigh: thighEl ? (parseInt(thighEl.value, 10) || 0) : 0,
-      sex: sex.value,
+      sex: window.ALICE_CONSTANTS.normalizeGender(sex.value),
       bmi: deriveBmi(),
       fatContent: bodyFatEl ? (parseInt(bodyFatEl.value, 10) || 0) : 0,
       muscleContent: bodyMuscleEl ? (parseInt(bodyMuscleEl.value, 10) || 0) : 0,
@@ -1496,6 +1497,15 @@
   // Edit mode: pre-fill appearance AFTER the swatches exist. The
   // isEdit block above runs before buildSwatches, so hairColor etc.
   // are still undefined there — this lives here instead.
+  if (isEdit) {
+    // Locked gender read-back, wherever the save kept it.
+    sex.value = window.ALICE_CONSTANTS.genderOf(edit);
+    document.querySelectorAll('#sexRow .len-btn').forEach(function (b) {
+      var on = b.getAttribute('data-sex') === sex.value;
+      b.classList.toggle('is-picked', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
   if (isEdit && edit.appearance && typeof edit.appearance === 'object') {
     if (edit.appearance.bustHeight != null && bustHeightEl) setBustHeight(edit.appearance.bustHeight);
     if (edit.appearance.bustSize != null && bustSizeEl) { bustSizeEl.value = edit.appearance.bustSize; bustSizeNum.textContent = fmtMeasure(edit.appearance.bustSize); }
@@ -1507,12 +1517,6 @@
     if (edit.appearance.sleeveLength != null && sleeveLengthEl) { sleeveLengthEl.value = edit.appearance.sleeveLength; sleeveLengthNum.textContent = fmtMeasure(edit.appearance.sleeveLength); }
     if (edit.appearance.neck != null && neckEl) { neckEl.value = edit.appearance.neck; neckNum.textContent = fmtMeasure(edit.appearance.neck); }
     if (edit.appearance.thigh != null && thighEl) { thighEl.value = edit.appearance.thigh; thighNum.textContent = fmtMeasure(edit.appearance.thigh); }
-    if (edit.appearance.sex) {
-      sex.value = edit.appearance.sex;
-      document.querySelectorAll('#sexRow .len-btn').forEach(function (b) {
-        b.classList.toggle('is-picked', b.getAttribute('data-sex') === edit.appearance.sex);
-      });
-    }
     if (edit.appearance.fatContent != null && bodyFatEl) { bodyFatEl.value = edit.appearance.fatContent; syncPct(bodyFatEl, bodyFatNum); }
     if (edit.appearance.muscleContent != null && bodyMuscleEl) { bodyMuscleEl.value = edit.appearance.muscleContent; syncPct(bodyMuscleEl, bodyMuscleNum); }
     syncBmi();
@@ -1531,15 +1535,17 @@
   document.querySelectorAll('#unitRow .len-btn').forEach(function (b) {
     b.addEventListener('click', function () { setUnit(b.getAttribute('data-unit')); });
   });
-  // SEX (2026-12-08): Male / Female / Custom pills in the
-  // Tailor Filter header. One picked at a time; tap the picked one
-  // again to clear it back to neither.
+  // GENDER LOCK (2026-12-27): Male / Female / Custom pills in the
+  // Tailor Filter header. One picked at a time, and the pick locks:
+  // tapping the picked pill again never clears it, so a stray tap
+  // cannot unlock the character's gender. Pick another pill to change it.
   document.querySelectorAll('#sexRow .len-btn').forEach(function (b) {
     b.addEventListener('click', function () {
-      var v = b.getAttribute('data-sex');
-      sex.value = (sex.value === v) ? '' : v;
+      sex.value = window.ALICE_CONSTANTS.normalizeGender(b.getAttribute('data-sex'));
       document.querySelectorAll('#sexRow .len-btn').forEach(function (x) {
-        x.classList.toggle('is-picked', x.getAttribute('data-sex') === sex.value);
+        var on = x.getAttribute('data-sex') === sex.value;
+        x.classList.toggle('is-picked', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     });
   });
@@ -1700,6 +1706,13 @@
   document.getElementById('forgeBtn').addEventListener('click', function(){
     var name = nameEl.value.trim();
     if (!name) { nameEl.focus(); nameEl.style.outline = '2px solid #c9a24d'; return; }
+    if (!window.ALICE_CONSTANTS.normalizeGender(sex.value)) {
+      var genderNoteEl = document.getElementById('saveNote');
+      if (genderNoteEl) genderNoteEl.textContent = 'Pick Male, Female, or Custom first — the pill locks their gender and pronouns.';
+      var firstSexBtn = document.querySelector('#sexRow .len-btn');
+      if (firstSexBtn) { firstSexBtn.scrollIntoView({ block: 'center' }); firstSexBtn.focus(); }
+      return;
+    }
     // ROLL (2026-12-09): no forging before the dice — a row
     // left blank has no number yet.
     if (attrList.querySelectorAll('.attr-row[data-rolled="0"]').length ||
@@ -1732,8 +1745,8 @@
       journey: collectJourney(),
       storySeed: (window.__aliceStorySeed ? window.__aliceStorySeed.snapshot() : {kind:'',text:''}),
       seedJourneyAt: Date.now(),
-      sex: forgeAppearance.sex || '',
-      pronouns: forgeAppearance.sex==='female'?'she/her':forgeAppearance.sex==='male'?'he/him':forgeAppearance.sex==='custom'?'they/them':'',
+      sex: forgeAppearance.sex,
+      pronouns: window.ALICE_CONSTANTS.pronounsFor(forgeAppearance.sex),
       appearance: forgeAppearance,
       /* Figure structure (2026-12-18): the proportions the
          live figure morphs from, saved on forge, restored on edit. */
@@ -1788,8 +1801,12 @@
     try {
       localStorage.setItem('alice-character-save', JSON.stringify(rec));
       localStorage.removeItem('alice-character-edit');
+      // Forge Character -> Gear Forge (2026-12-27): home consumes
+      // this one-shot handoff, opens Gear Forge on this character.
+      localStorage.setItem('alice-gear-forge-open-v1',
+        JSON.stringify({ characterId: rec.id, at: Date.now() }));
     } catch(e) { /* storage unavailable: still go home */ }
-    window.location.href = '/desktop/';
+    window.location.href = '/desktop/#gear-forge';
   });
 })();
 </script>
