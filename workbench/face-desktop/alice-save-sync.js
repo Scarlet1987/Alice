@@ -197,8 +197,24 @@
     [(_gfS.items || []), (_gfL.items || [])].forEach(function (list) { (Array.isArray(list) ? list : []).forEach(function (x) {
       if (!x || !x.id) return; if (_gfSeen[x.id]) { _gfItems[_gfSeen[x.id] - 1] = x; } else { _gfSeen[x.id] = _gfItems.length + 1; _gfItems.push(x); } }); });
     if (_gfItems.length) out['alice-gear-forge-v1'] = JSON.stringify({ version: 1, items: _gfItems });
+    // Clear tombstone: cleared turns never resurrect from a stale
+    // face; turns stamped after the clear survive.
+    var clearedAt = Math.max(
+      parseInt(local['alice-story-cleared-at-v1'] || '0', 10) || 0,
+      parseInt(server['alice-story-cleared-at-v1'] || '0', 10) || 0);
+    if (clearedAt) out['alice-story-cleared-at-v1'] = String(clearedAt);
     var turns = unionArr(parse(local['alice_story_messages'], []), parse(server['alice_story_messages'], []));
-    if (turns.length) out['alice_story_messages'] = JSON.stringify(turns);
+    if (clearedAt) turns = turns.filter(function (t) {
+      return t && (+t.at || 0) > clearedAt; });
+    if (turns.length || clearedAt) out['alice_story_messages'] = JSON.stringify(turns);
+    if (clearedAt && out['alice-checkpoint-v1']) {
+      var cp = parse(out['alice-checkpoint-v1'], null);
+      if (cp && Array.isArray(cp.history)) {
+        cp.history = cp.history.filter(function (h) {
+          return h && (+h.at || 0) > clearedAt; });
+        out['alice-checkpoint-v1'] = JSON.stringify(cp);
+      }
+    }
     var lq = parse(local['alice-quests-v1'], []), sq = parse(server['alice-quests-v1'], []);
     var quests = unionArr(Array.isArray(lq) ? lq : (lq.quests || []),
                           Array.isArray(sq) ? sq : (sq.quests || []));

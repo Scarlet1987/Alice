@@ -541,6 +541,7 @@ def tag_turn(turn, char_name=None, player_name=None, npc_names=None, love_names=
         return "user", tag + " " + wrap_mode_marker(mode, content)
     if role == "system":
         return "system", "[SYSTEM] " + content
+    content = normalize_tags(content)
     if player_name and low == str(player_name).lower():
         return "assistant", "[MODEL/NARRATOR] " + content
     npc = author or char_name or "Alice"
@@ -1385,6 +1386,34 @@ def _reconcile_stale_push(clean, existing):
                                 for s in (_list(clean, "alice-stages-v1") or [])))
                 for t in _dead):
             clean.pop("alice_active_stage", None)
+    # Clear tombstone (chat window): cleared turns never resurrect
+    # from a stale push; turns stamped after the clear survive.
+    # JS twin: alice-save-sync.js merge().
+    def _cleared_at(keys):
+        try:
+            return int(float(keys.get("alice-story-cleared-at-v1") or 0))
+        except Exception:
+            return 0
+    _cleared = max(_cleared_at(existing), _cleared_at(clean))
+    if _cleared:
+        clean["alice-story-cleared-at-v1"] = str(_cleared)
+        _turns_in = _list(clean, "alice_story_messages")
+        if _turns_in is not None:
+            clean["alice_story_messages"] = json.dumps(
+                [x for x in _turns_in if isinstance(x, dict)
+                 and int(float(x.get("at") or 0)) > _cleared],
+                ensure_ascii=False)
+        if clean.get("alice-checkpoint-v1"):
+            try:
+                _cp = json.loads(clean["alice-checkpoint-v1"])
+            except Exception:
+                _cp = None
+            if isinstance(_cp, dict) and isinstance(_cp.get("history"), list):
+                _cp["history"] = [
+                    h for h in _cp["history"] if isinstance(h, dict)
+                    and int(float(h.get("at") or 0)) > _cleared]
+                clean["alice-checkpoint-v1"] = json.dumps(
+                    _cp, ensure_ascii=False)
     if kicked and existing.get("alice-pocket-v1"):
         clean["alice-pocket-v1"] = existing["alice-pocket-v1"]
     def _ts(keys):
@@ -2710,7 +2739,7 @@ class Handler(BaseHTTPRequestHandler):
             system += _detail_context(character, party)
         if data.get("kardashev"):
             system += "\nKardashev level: " + str(data["kardashev"])
-        _mode_name = data.get("mode") if data.get("mode") in ("Speak", "Act", "Narrate") else None
+        _mode_name = data.get("mode") if data.get("mode") in ("Speak", "Act", "Narrate", "Mixed") else None
         _mode = {
             "Speak": ("SPEAK turn. The player's words arrive wrapped in double quotes, \"like this\": that is spoken dialogue, instantly recognised. Reply as the "
                       "non-player characters present: dialogue first, with brief action "
@@ -2730,6 +2759,12 @@ class Handler(BaseHTTPRequestHandler):
                         "pressure building. Do not put words, actions, thoughts, "
                         "steps, nods, or glances into the player; the scene moves, "
                         "the player does not, until the player moves them."),
+            "Mixed": ("MIXED turn. The player's turn holds tagged segments: "
+                      "\"spoken dialogue\", *completed action*, ((scene "
+                      "narration)). Each segment is already complete and "
+                      "belongs to the player; answer the whole beat as the "
+                      "world and non-player characters, never extending "
+                      "any segment for them."),
         }.get(_mode_name)
         if _mode:
             system += "\n\nTurn mode contract: " + _mode
@@ -2816,6 +2851,7 @@ class Handler(BaseHTTPRequestHandler):
             messages.append({"role": role, "content": tagged})
         _hist=[x for x in (data.get("history") or []) if isinstance(x,dict) and x.get("content")]
         _collapsed=max(0,len(_hist)-20)
+        _hist_start=len(messages)
         for turn in _hist[-20:]:
             if isinstance(turn, dict) and turn.get("content"):
                 _history_turn(turn)
@@ -2823,6 +2859,7 @@ class Handler(BaseHTTPRequestHandler):
             for turn in data["messages"]:
                 if isinstance(turn, dict) and turn.get("content"):
                     _history_turn(turn)
+        _hist_end=len(messages)
         _anchor = _scene_anchor(data)
         if _anchor and (data.get("message") or data.get("messages")):
             messages.append({"role":"system","content":_anchor})
@@ -2848,6 +2885,22 @@ class Handler(BaseHTTPRequestHandler):
                                  "content": "[PLAYER \u2014 %s] " % _who
                                             + str(data["message"])})
 
+        # Honest context: count the assembly actually sent (system,
+        # journal, history, anchor, loadout, reminders, this turn),
+        # reserve the reply cap, drop oldest history turns to fit.
+        # Loadout/anchor/journal/system are never dropped here.
+        def _ctx_est(msgs):
+            return (sum(len(str(m.get("content") or "")) for m in msgs) + 3) // 4
+        _ctx_dropped = _collapsed
+        while (_hist_end > _hist_start
+               and _ctx_est(messages) > NUM_CTX - _tok_cap):
+            del messages[_hist_start]
+            _hist_end -= 1
+            _ctx_dropped += 1
+        _ctx_tokens = _ctx_est(messages)
+        _hist_sent = _hist_end - _hist_start
+        _collapse_note = (("%d oldest turn(s) left out to fit context."
+                           % _ctx_dropped) if _ctx_dropped else "")
         try:
             _temp = float(data.get("temperature"))
         except (TypeError, ValueError):
@@ -2950,6 +3003,13 @@ class Handler(BaseHTTPRequestHandler):
         best = trim_reply(best,_char_cap,PACE_PARAS.get(_pace_name))
         reply = strip_speaker_tags(best)
         reply = trim_reply(reply,_char_cap,PACE_PARAS.get(_pace_name))
+        # Model replies paired always: trim can sever a pair, so
+        # normalize last; pairing wins over a few chars of cap.
+        reply = normalize_tags(reply)
+        if len(reply) > _char_cap:
+            reply = normalize_tags(
+                trim_reply(reply, max(0, _char_cap - 4),
+                           PACE_PARAS.get(_pace_name)))
         if not reply.strip():
             reply = "The scene holds where it stands, waiting on the next move."
 
@@ -2959,7 +3019,7 @@ class Handler(BaseHTTPRequestHandler):
                                    "refusal_violations": 0, "reply_chars": len(reply), "char_cap": _char_cap, "party_count": len(_party_names), "party_violations": party_violations(reply,_party_names),
                                    "pools": "md-only", "age_floor_verdict": "MD", "age_floor_violations": 0,
                                    "pools_brief_chars": _brief_chars, "refresh_dumped": _refresh_dumped[0],
-                                   "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name), "history_collapsed": _collapsed, "collapse_note": ("Earlier turns collapsed to journal." if _collapsed else "")})
+                                   "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name), "history_collapsed": _ctx_dropped, "collapse_note": _collapse_note, "context_tokens_est": _ctx_tokens, "context_limit": NUM_CTX, "history_sent": _hist_sent, "history_dropped": _ctx_dropped})
 
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
@@ -2968,7 +3028,7 @@ class Handler(BaseHTTPRequestHandler):
                                "pools": "md-only", "age_floor_verdict": "MD",
                                "pools_brief_chars": _brief_chars,
                                "refresh_dumped": _refresh_dumped[0],
-                               "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name), "history_collapsed": _collapsed, "collapse_note": ("Earlier turns collapsed to journal." if _collapsed else "")}}
+                               "mode": _mode_name, "mode_violations": mode_violations(reply, _mode_name), "history_collapsed": _ctx_dropped, "collapse_note": _collapse_note, "context_tokens_est": _ctx_tokens, "context_limit": NUM_CTX, "history_sent": _hist_sent, "history_dropped": _ctx_dropped}}
         try:
             self.wfile.write((json.dumps(meta) + "\n").encode())
             for i in range(0, len(reply), 48):

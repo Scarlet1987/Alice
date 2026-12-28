@@ -230,16 +230,25 @@
     return Math.ceil(String(text || "").length / 4);
   }
   // Context budget visible: estimate vs bridge NUM_CTX 10240.
-  function contextLine(chars) {
+  function contextLine(chars, limit, note) {
     var used = Math.ceil((chars || 0) / 4);
-    return "Context ~" + used.toLocaleString() + " / 10,240 tokens" +
-      (used > 10240 ? " — over budget, oldest turns drop first" : "");
+    return contextLineTokens(used, limit || 10240, 0, note);
+  }
+  function contextLineTokens(used, limit, dropped, note) {
+    limit = limit || 10240;
+    return "Context ~" + (used || 0).toLocaleString() + " / " +
+      limit.toLocaleString() + " tokens" +
+      (dropped ? " — " + dropped + " oldest turn" + (dropped === 1 ? "" : "s") +
+        " left out to fit" : "") +
+      (used > limit ? " — over budget, oldest turns drop first" : "") +
+      (note ? " (" + note + ")" : "");
   }
 
   global.ALICE_TAGS = {
     normalizeTags: normalizeTags, hasTags: hasTags, tagModes: tagModes,
     renderProse: renderProse, wireComposer: wireComposer,
     modelInfo: modelInfo, modelLine: modelLine,
-    estimateTokens: estimateTokens, contextLine: contextLine
+    estimateTokens: estimateTokens, contextLine: contextLine,
+    contextLineTokens: contextLineTokens
   };
 })(typeof window !== "undefined" ? window : globalThis);

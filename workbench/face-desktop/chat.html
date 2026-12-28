@@ -235,7 +235,12 @@
       if (cp && typeof cp === "object") {
         savedCheckpoint = cp;
         if (Array.isArray(cp.history) && cp.history.length) {
-          savedHistory = cp.history.slice(-20);
+          var clearedAt = 0;
+          try { clearedAt = +localStorage.getItem("alice-story-cleared-at-v1") || 0; } catch (e) {}
+          savedHistory = cp.history.filter(function (h) {
+            return !clearedAt || (+h.at || 0) > clearedAt;
+          }).slice(-20);
+          if (!savedHistory.length) savedHistory = null;
         }
         if (cp.setup) {
           setup = {
@@ -411,18 +416,29 @@
       var roll = Math.floor(Math.random() * 20) + 1;
       var text = "Rolled " + roll + " against the scene.";
       addMsg("Dice", text, "dice");
-      history.push({ role: "assistant", author: "Dice", mode: "d20", content: text });
+      history.push({ role: "assistant", author: "Dice", mode: "d20", content: text, at: Date.now() });
       if (history.length > 20) history = history.slice(-20);
     });
   }
   var turnMode = "Speak";
   var tagWire = null;
+  var lastContext = null;
   function paintContext() {
     var el = document.getElementById("contextLine");
     if (!el || !window.ALICE_TAGS) return;
-    var chars = history.reduce(function (n, h) {
+    if (lastContext && !input.value) {
+      el.textContent = ALICE_TAGS.contextLineTokens(
+        lastContext.tokens, lastContext.limit, lastContext.dropped,
+        "counted from what was sent");
+      return;
+    }
+    var sent = restedContext.concat(questInstruction,
+      history.filter(function (h) {
+        return diceOn() || !(h.author === "Dice" || h.mode === "d20"); }));
+    var chars = sent.reduce(function (n, h) {
       return n + String(h.content || "").length; }, 0) + input.value.length;
-    el.textContent = ALICE_TAGS.contextLine(chars);
+    el.textContent = ALICE_TAGS.contextLine(chars, 10240,
+      "history + draft; full count after Send");
   }
   if (window.ALICE_TAGS) {
     tagWire = ALICE_TAGS.wireComposer({
@@ -513,6 +529,9 @@
       // the model's own lines. No reader (old browser) = whole reply.
       if (!r.body || !r.body.getReader) {
         return r.json().then(function (data) {
+          if (data && data.context_tokens_est != null) lastContext = {
+            tokens: data.context_tokens_est, limit: data.context_limit,
+            dropped: data.history_dropped || 0 };
           return { reply: data && data.reply, character: data && data.character, streamed: false };
         });
       }
@@ -525,6 +544,10 @@
         try { data = JSON.parse(line); } catch (e) { return; }
         if (data.alice_meta) {
           if (data.alice_meta.character) narratorName = data.alice_meta.character;
+          if (data.alice_meta.context_tokens_est != null) lastContext = {
+            tokens: data.alice_meta.context_tokens_est,
+            limit: data.alice_meta.context_limit,
+            dropped: data.alice_meta.history_dropped || 0 };
           return;
         }
         var tok = data.message && data.message.content;
@@ -559,6 +582,7 @@
       status.remove();
       var reply = (data && data.reply) ? data.reply : "The model did not answer.";
       reply = stripSpeakerTags(reply);
+      if (window.ALICE_TAGS) reply = ALICE_TAGS.normalizeTags(reply);
       collectModelQuests(reply);
       try {
         if (localStorage.getItem("alice_voice") === "1" && "speechSynthesis" in window) {
@@ -567,10 +591,18 @@
         }
       } catch (e) {}
       if (data && data.character) narratorName = data.character;
-      if (!data || !data.streamed) addMsg(narratorName, reply, "narrator");
-      history.push({ role: "user", author: characterName, mode: turnMode, content: message });
-      history.push({ role: "assistant", author: narratorName, content: stripSpeakerTags(reply) });
+      // Final render is the paired text, even if streaming showed
+      // a partial pair while words arrived.
+      var finalBubble = log.querySelector("p.msg.narrator:last-of-type");
+      if (data && data.streamed && finalBubble && window.ALICE_TAGS)
+        ALICE_TAGS.renderProse(finalBubble, reply,
+          { char: narratorName, user: characterName });
+      else if (!data || !data.streamed) addMsg(narratorName, reply, "narrator");
+      var nowAt = Date.now();
+      history.push({ role: "user", author: characterName, mode: turnMode, content: message, at: nowAt });
+      history.push({ role: "assistant", author: narratorName, content: reply, at: nowAt + 1 });
       if (history.length > 20) history = history.slice(-20);
+      paintContext();
     }).catch(function (e) {
       status.remove();
       addMsg("Alice", "The model is not answering right now. Check that Ollama is running, then try again.", "narrator");
@@ -622,13 +654,19 @@
   document.getElementById("clear").addEventListener("click", function () {
     if (!window.confirm("Clear the chat transcript? Party, stage, journal and saves are kept.")) return;
     history = [];
+    lastContext = null;
     log.innerHTML = "";
     try {
+      // Clear tombstone: sync merge honors this stamp, cleared
+      // turns never resurrect from a stale face. New turns carry
+      // a later at-stamp and survive.
+      localStorage.setItem("alice-story-cleared-at-v1", String(Date.now()));
       var cpRaw2 = localStorage.getItem("alice-checkpoint-v1");
       if (cpRaw2) { var cp2 = JSON.parse(cpRaw2); cp2.history = [];
         localStorage.setItem("alice-checkpoint-v1", JSON.stringify(cp2)); }
-      localStorage.removeItem("alice_story_messages");
+      localStorage.setItem("alice_story_messages", "[]");
     } catch (e) {}
+    paintContext();
     addMsg("Alice", "Chat cleared. Party, stage and journal are kept \u2014 write your next line to begin again.", "dice");
     input.focus();
   });

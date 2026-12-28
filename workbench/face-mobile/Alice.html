@@ -3622,16 +3622,47 @@
       var currentMode = 'Speak';
       var modeChips = document.querySelectorAll('.mode-chip');
       var tagWire = null;
+      var lastContext = null;
+      function chatNames() {
+        var user = 'Elaina', char = 'Alice';
+        try {
+          user = localStorage.getItem('alice-main-character') || user;
+          var act = JSON.parse(localStorage.getItem('alice_active_character') || 'null');
+          if (act && act.name && act.name !== user) char = act.name;
+          else {
+            var roster = JSON.parse(localStorage.getItem('alice-roster-v1') || '[]');
+            var party = JSON.parse(localStorage.getItem('alice-party-v1') || '[]');
+            for (var i = 0; i < party.length; i++) {
+              var c = roster[party[i]];
+              if (c && c.name && c.name !== user &&
+                  c.characterRole !== 'main') { char = c.name; break; }
+            }
+          }
+        } catch (e) {}
+        return { char: char, user: user };
+      }
       function paintContext() {
         var el = document.getElementById('context-line');
         if (!el || !window.ALICE_TAGS) return;
+        var inp = document.getElementById('chat-input');
+        if (lastContext && !(inp && inp.value)) {
+          el.textContent = ALICE_TAGS.contextLineTokens(
+            lastContext.tokens, lastContext.limit, lastContext.dropped,
+            'counted from what was sent');
+          return;
+        }
         var chars = 0;
         try {
+          // Only the turns actually sent (last 20), not the whole pile.
           chars = JSON.parse(localStorage.getItem('alice_story_messages') || '[]')
+            .filter(function (t) {
+              return diceOn() || !(t.author === 'Dice' || t.roleLabel === 'd20'); })
+            .slice(-20)
             .reduce(function (n, t) { return n + String(t.text || '').length; }, 0);
         } catch (e) {}
-        var inp = document.getElementById('chat-input');
-        el.textContent = ALICE_TAGS.contextLine(chars + (inp ? inp.value.length : 0));
+        el.textContent = ALICE_TAGS.contextLine(
+          chars + (inp ? inp.value.length : 0), 10240,
+          'history + draft; full count after Send');
       }
       if (window.ALICE_TAGS) {
         tagWire = ALICE_TAGS.wireComposer({
@@ -3721,7 +3752,7 @@
           bodyEl.style.marginLeft = '1.5rem';
           bodyEl.style.color = '#e8d9a8';
         }
-        if (window.ALICE_TAGS) ALICE_TAGS.renderProse(bodyEl, text, {});
+        if (window.ALICE_TAGS) ALICE_TAGS.renderProse(bodyEl, text, chatNames());
         else bodyEl.textContent = text;
         card.appendChild(bodyEl);
         feed.appendChild(card);
@@ -3736,6 +3767,10 @@
       var savedTurns = [];
       try {
         savedTurns = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        var clearedAt = +localStorage.getItem('alice-story-cleared-at-v1') || 0;
+        if (Array.isArray(savedTurns) && clearedAt)
+          savedTurns = savedTurns.filter(function (t) {
+            return (+t.at || 0) > clearedAt; });
         if (Array.isArray(savedTurns)) {
           savedTurns.forEach(function (t) {
             if (!diceOn() && (t.author === 'Dice' || t.roleLabel === 'd20')) return;
@@ -3763,11 +3798,15 @@
       document.getElementById('btn-clear-chat').addEventListener('click', function () {
         if (!window.confirm('Clear the chat transcript? Party, stage, journal and saves are kept.')) return;
         savedTurns = [];
+        lastContext = null;
         try {
-          localStorage.removeItem(STORAGE_KEY);
+          // Clear tombstone: sync merge honors this stamp.
+          localStorage.setItem('alice-story-cleared-at-v1', String(Date.now()));
+          localStorage.setItem(STORAGE_KEY, '[]');
           localStorage.setItem('alice_story_cleared', '1');
         } catch (e) {}
         showClearedEmpty();
+        paintContext();
         input.focus();
       });
 
@@ -3775,8 +3814,9 @@
         var _wait = document.getElementById('alice-waiting-prompt');
         if (_wait) _wait.remove();
         appendTurn(author, roleLabel, text, isPlayer);
-        savedTurns.push({ author: author, roleLabel: roleLabel, text: stripSpeakerTags(text), isPlayer: isPlayer });
+        savedTurns.push({ author: author, roleLabel: roleLabel, text: stripSpeakerTags(text), isPlayer: isPlayer, at: Date.now() });
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedTurns)); } catch (e) {}
+        paintContext();
       }
 
       var sending = false;
@@ -3795,7 +3835,9 @@
       }
 
       function persistTurn(author, roleLabel, text, isPlayer) {
-        savedTurns.push({ author: author, roleLabel: roleLabel, text: stripSpeakerTags(text), isPlayer: isPlayer });
+        var clean = stripSpeakerTags(text);
+        if (!isPlayer && window.ALICE_TAGS) clean = ALICE_TAGS.normalizeTags(clean);
+        savedTurns.push({ author: author, roleLabel: roleLabel, text: clean, isPlayer: isPlayer, at: Date.now() });
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedTurns)); } catch (e) {}
       }
 
@@ -3854,7 +3896,7 @@
           turn.badgeEl.textContent = 'Writing';
           turn.bodyEl.style.fontStyle = '';
           turn.bodyEl.style.opacity = '';
-          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, stripSpeakerTags(reply), {}); else turn.bodyEl.textContent = stripSpeakerTags(reply);
+          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, stripSpeakerTags(reply), chatNames()); else turn.bodyEl.textContent = stripSpeakerTags(reply);
         }
         function handleLine(line) {
           if (!line.trim()) return;
@@ -3862,6 +3904,10 @@
           try { data = JSON.parse(line); } catch (e) { return; }
           if (data.alice_meta) {
             if (data.alice_meta.character) author = data.alice_meta.character;
+            if (data.alice_meta.context_tokens_est != null) lastContext = {
+              tokens: data.alice_meta.context_tokens_est,
+              limit: data.alice_meta.context_limit,
+              dropped: data.alice_meta.history_dropped || 0 };
             return;
           }
           var tok = (data.message && data.message.content) || data.reply || '';
@@ -3882,6 +3928,9 @@
           if (!r.body || !r.body.getReader) {
             return r.json().then(function (data) {
               if (data && data.character) author = data.character;
+              if (data && data.context_tokens_est != null) lastContext = {
+                tokens: data.context_tokens_est, limit: data.context_limit,
+                dropped: data.history_dropped || 0 };
               if (data && data.reply) { reply = data.reply; showReply(); }
             });
           }
@@ -3905,10 +3954,13 @@
           return pump();
         }).then(function () {
           if (!reply.trim()) throw new Error('empty reply');
+          reply = stripSpeakerTags(reply);
+          if (window.ALICE_TAGS) reply = ALICE_TAGS.normalizeTags(reply);
           turn.nameEl.textContent = author;
           turn.badgeEl.textContent = turnMode;
-          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, stripSpeakerTags(reply), {}); else turn.bodyEl.textContent = stripSpeakerTags(reply);
+          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, stripSpeakerTags(reply), chatNames()); else turn.bodyEl.textContent = stripSpeakerTags(reply);
           persistTurn(author, turnMode, reply, false);
+          paintContext();
           // Settings switches, wired 2026-12-18: voice replies + auto-log.
           try {
             var st = JSON.parse(localStorage.getItem('alice_settings') || '{}');
@@ -3936,7 +3988,10 @@
           turn.nameEl.textContent = author;
           if (reply.trim()) {
             turn.badgeEl.textContent = 'Interrupted';
-            turn.bodyEl.textContent = reply + '\n\n(The reply was interrupted. Send again to continue.)';
+            var partial = window.ALICE_TAGS ? ALICE_TAGS.normalizeTags(stripSpeakerTags(reply)) : reply;
+            if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, partial, chatNames());
+            else turn.bodyEl.textContent = partial;
+            turn.bodyEl.appendChild(document.createTextNode('\n\n(The reply was interrupted. Send again to continue.)'));
             persistTurn(author, 'Interrupted', reply, false);
           } else {
             turn.badgeEl.textContent = 'Error';
