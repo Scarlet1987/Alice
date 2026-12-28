@@ -96,10 +96,10 @@ chips[0].click();
 if (ALICE_TAGS.normalizeTags(input.value) !== '*waves* "hi"')
   throw new Error("mixed " + input.value);
 // plain picker + context budget
-if (!ALICE_TAGS.modelLine("alice-text:latest").includes("Default")) throw new Error("default");
+if (!ALICE_TAGS.modelLine("hf.co/FadedRedStar/Anubis-Mini-8B-v1-heretic-GGUF:Q4_K_M").includes("Default")) throw new Error("default");
 if (!ALICE_TAGS.modelLine("rocinante-x-heresy:latest").includes("2.3 GB spill"))
   throw new Error("spill");
-if (!ALICE_TAGS.contextLine(40960).includes("10,240")) throw new Error("context");
+if (!ALICE_TAGS.contextLine(24576).includes("6,144")) throw new Error("context");
 console.log("js ok");
 """
     import json

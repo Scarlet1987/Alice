@@ -197,10 +197,16 @@
   }
 
   // Plain model picker words: best for, spill, default. Measured on
-  // Elaina's RX 580 (2026-12-25/26); unknown models say so plainly.
+  // Elaina's RX 580 (2026-12-25/27); unknown models say so plainly.
   var MODEL_INFO = {
+    "hf.co/FadedRedStar/Anubis-Mini-8B-v1-heretic-GGUF:Q4_K_M": {
+      label: "Anubis-Mini · 8B heretic", best: "Live-person roleplay voice",
+      spill: "no spill · ~34 tok/s · context 6,144", isDefault: true },
+    "hf.co/mlabonne/Hermes-3-Llama-3.1-8B-lorablated-GGUF:Q4_K_M": {
+      label: "Hermes-3 · 8B lorablated", best: "Fast chat fallback",
+      spill: "no spill · ~34 tok/s", isDefault: false },
     "alice-text:latest": { label: "alice-text · 8B", best: "Fast everyday chat",
-      spill: "~226 MB spill · 37–39 tok/s", isDefault: true },
+      spill: "~226 MB spill · 37–39 tok/s", isDefault: false },
     "alice-cli:latest": { label: "alice-cli", best: "Command-line work",
       spill: "spill not measured", isDefault: false },
     "qwen3-8b-heretic:latest": { label: "Qwen3-8B-heretic · 8B",
@@ -229,13 +235,13 @@
   function estimateTokens(text) {
     return Math.ceil(String(text || "").length / 4);
   }
-  // Context budget visible: estimate vs bridge NUM_CTX 10240.
+  // Context budget visible: estimate vs bridge NUM_CTX cap 6144.
   function contextLine(chars, limit, note) {
     var used = Math.ceil((chars || 0) / 4);
-    return contextLineTokens(used, limit || 10240, 0, note);
+    return contextLineTokens(used, limit || 6144, 0, note);
   }
   function contextLineTokens(used, limit, dropped, note) {
-    limit = limit || 10240;
+    limit = limit || 6144;
     return "Context ~" + (used || 0).toLocaleString() + " / " +
       limit.toLocaleString() + " tokens" +
       (dropped ? " — " + dropped + " oldest turn" + (dropped === 1 ? "" : "s") +

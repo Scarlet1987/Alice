@@ -33,7 +33,8 @@ def _load_config():
 CONFIG = _load_config()  # installer choices; env vars still win
 PORT = int(os.environ.get("ALICE_PORT", "8081"))
 OLLAMA = os.environ.get("ALICE_OLLAMA", "http://127.0.0.1:11434")
-MODEL = os.environ.get("ALICE_MODEL", CONFIG.get("model", "alice-text:latest"))  # alice-text true GPU fit, Elaina tapped 2026-12-26; Rocinante-X/12B still installed, picker revert
+ANUBIS_MODEL = "hf.co/FadedRedStar/Anubis-Mini-8B-v1-heretic-GGUF:Q4_K_M"
+MODEL = os.environ.get("ALICE_MODEL", CONFIG.get("model", ANUBIS_MODEL))  # Anubis 8B default trial, Elaina tapped 2026-12-27; Rocinante-X heresy stays selectable
 
 _ADD_MODEL = {"state": "idle", "model": None, "plain": ""}
 def _add_model_worker(model):
@@ -70,6 +71,46 @@ def _list_ollama_models():
     except Exception:
         return [MODEL]
 
+def _active_model(models):
+    """Seat the default trial once; later picker choices stick.
+
+    Elaina seated Anubis 2026-12-27 while Rocinante-X heresy stays
+    selectable. The stamp is written only when the default is actually
+    installed, so a fresh machine without it keeps its saved choice.
+    """
+    world_path = os.path.join(SAVES_DIR, "state", "world.json")
+    with SAVE_LOCK:
+        try:
+            with open(world_path, encoding="utf-8") as f:
+                world = json.load(f)
+            if not isinstance(world, dict):
+                world = {}
+        except Exception:
+            world = {}
+        keys = world.get("keys")
+        if not isinstance(keys, dict):
+            keys = {}
+            world["keys"] = keys
+        saved = keys.get("alice_active_model")
+        if keys.get("alice_default_seat_v1") == MODEL:
+            return saved if saved in models else MODEL
+        if MODEL not in models:
+            return saved if saved in models else MODEL
+        keys["alice_active_model"] = MODEL
+        keys["alice_active_model_at"] = str(int(time.time() * 1000))
+        keys["alice_default_seat_v1"] = MODEL
+        world.setdefault("version", 1)
+        world["source"] = "default-seat"
+        try:
+            os.makedirs(os.path.dirname(world_path), exist_ok=True)
+            tmp = world_path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(world, f, ensure_ascii=False, indent=1)
+            os.replace(tmp, world_path)
+        except Exception:
+            pass
+        return MODEL
+
 def _unload_other_models(target):
     try:
         with urllib.request.urlopen(OLLAMA + "/api/ps", timeout=3) as r:
@@ -87,7 +128,9 @@ def _unload_other_models(target):
                     pass
     except Exception:
         pass
-NUM_CTX = int(os.environ.get("ALICE_NUM_CTX", CONFIG.get("num_ctx", 10240)))
+# RX 580 finding 2026-12-27: 8B Q4 garbled at ctx 8192, clean at
+# 6144. Cap chat context there even if an older config says more.
+NUM_CTX = min(6144, int(os.environ.get("ALICE_NUM_CTX", CONFIG.get("num_ctx", 6144))))
 NUM_PREDICT = int(os.environ.get("ALICE_NUM_PREDICT", "768"))  # ceiling above Literary 700 cap, 2026-12-23
 NUM_GPU = int(os.environ.get("ALICE_NUM_GPU", CONFIG.get("num_gpu", 999)))  # GPU-only text (Elaina 2026-12-25): all layers on GPU; Modelfile num_gpu 0 overridden per request. Revert: ALICE_NUM_GPU=0.
 # Image model off except portrait work (Elaina 2026-12-25): scene/stage/chat
@@ -2636,14 +2679,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(_recommendations())
         if path == "/api/models":
             _models = _list_ollama_models()
-            _active = MODEL
-            try:
-                _w = json.load(open(os.path.join(SAVES_DIR, "state", "world.json"), encoding="utf-8"))
-                _saved = (_w.get("keys") or {}).get("alice_active_model")
-                if _saved in _models:
-                    _active = _saved
-            except Exception:
-                pass
+            _active = _active_model(_models)
             return self.send_json({"models": _models, "default": MODEL, "active": _active, "adding": _ADD_MODEL})
         return self.send_json({"error": "not found"}, 404)
 

@@ -437,7 +437,7 @@
         return diceOn() || !(h.author === "Dice" || h.mode === "d20"); }));
     var chars = sent.reduce(function (n, h) {
       return n + String(h.content || "").length; }, 0) + input.value.length;
-    el.textContent = ALICE_TAGS.contextLine(chars, 10240,
+    el.textContent = ALICE_TAGS.contextLine(chars, 6144,
       "history + draft; full count after Send");
   }
   if (window.ALICE_TAGS) {

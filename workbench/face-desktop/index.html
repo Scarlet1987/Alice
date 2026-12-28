@@ -706,6 +706,7 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
       note: "Installed Ollama model synced via /api/models. Selecting this card updates alice_active_model." }
   };
   function prettyModel(name) {
+    if (name.indexOf("Anubis-Mini-8B") >= 0) return "Anubis-Mini-8B heretic";
     if (name === "rocinante-x-heresy:latest") return "Rocinante-X";
     if (name === "rocinante-12b:latest") return "Rocinante-12B";
     return String(name || "").split("/").pop().replace(/:latest$/, "");
@@ -3320,6 +3321,7 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
   // Fetch failure leaves the static cards untouched.
   const KEY = "alice_active_model";
   function pretty(name) {
+    if (name.indexOf("Anubis-Mini-8B") >= 0) return "Anubis-Mini-8B heretic";
     if (name === "rocinante-x-heresy:latest") return "Rocinante-X";
     if (name === "rocinante-12b:latest") return "Rocinante-12B";
     return String(name).split("/").pop().replace(/:latest$/, "");

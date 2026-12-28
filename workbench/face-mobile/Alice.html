@@ -3661,7 +3661,7 @@
             .reduce(function (n, t) { return n + String(t.text || '').length; }, 0);
         } catch (e) {}
         el.textContent = ALICE_TAGS.contextLine(
-          chars + (inp ? inp.value.length : 0), 10240,
+          chars + (inp ? inp.value.length : 0), 6144,
           'history + draft; full count after Send');
       }
       if (window.ALICE_TAGS) {
