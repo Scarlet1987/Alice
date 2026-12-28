@@ -309,5 +309,34 @@
       if (!sessionStorage.getItem('alice-save-pulled')) {
         sessionStorage.setItem('alice-save-pulled', '1'); location.reload(); } });
   }).catch(function () { becomeReady(); status('Metal shelves unreachable — playing from browser copy.'); });
+  /* Behind-the-scenes close (Elaina 2026-12-28): tell the bridge
+     this face is open; when the last face closes, the bridge
+     unloads the GPU and stops itself. No Close icon, no click.
+     Navigation/reload re-registers inside the bridge grace. */
+  var presenceId = '';
+  try { presenceId = sessionStorage.getItem('alice-presence-id') || ''; } catch (e) {}
+  if (!presenceId) {
+    presenceId = FACE + '-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2, 10);
+    try { sessionStorage.setItem('alice-presence-id', presenceId); } catch (e) {}
+  }
+  function presence(state) {
+    var body = JSON.stringify({ session: presenceId, state: state });
+    try {
+      if (state === 'gone' && navigator.sendBeacon &&
+          navigator.sendBeacon('/api/presence',
+            new Blob([body], { type: 'application/json' }))) return;
+    } catch (e) {}
+    try { fetch('/api/presence', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: body,
+      keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+  if (window.addEventListener) {  // real face, not a test harness
+    presence('alive');
+    setInterval(function () { presence('alive'); }, 4000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) presence('alive'); });
+    window.addEventListener('pagehide', function () { presence('gone'); });
+  }
   window.__aliceSaveSync = { collect: collect, merge: merge, push: push };
 })();

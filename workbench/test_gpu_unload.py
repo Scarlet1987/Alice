@@ -1,8 +1,9 @@
 """GPU unloaded when Alice/terminal closed (Elaina 2026-12-27).
 
 Keep-alive 2m on every chat turn + launcher-spawned Ollama, unload
-all on bridge close (signal/atexit), loopback-only /api/unload and
-/api/shutdown close hook behind launch_alice.py --stop.
+all on bridge close (signal/atexit), and behind-the-scenes close:
+faces heartbeat presence, last face gone -> bridge unloads GPU and
+stops itself. No Close Alice icon, no extra click (2026-12-28).
 """
 import json, os, signal, subprocess, sys, threading, time
 import urllib.request
@@ -81,6 +82,11 @@ def test_wiring_in_source():
     assert '"OLLAMA_KEEP_ALIVE"' in launch            # CLI models too
     assert '"--stop" in sys.argv' in launch
     assert "/api/shutdown" in launch
+    assert '"/api/presence"' in src and "_presence_watchdog" in src
+    assert "SIGHUP" in src  # terminal close too
+    shared = read("face-desktop", "alice-save-sync.js")
+    assert "presence('alive')" in shared and "presence('gone')" in shared
+    assert "pagehide" in shared and "sendBeacon" in shared
 
 
 def _post(url):
@@ -133,6 +139,55 @@ def test_sigterm_unloads_live():
             except Exception:
                 time.sleep(0.25)
         proc.send_signal(signal.SIGTERM)
+        proc.wait(timeout=10)
+        assert fake.loaded == [], fake.loaded
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        fake.server.shutdown()
+
+
+def _post_json(url, obj):
+    req = urllib.request.Request(url, data=json.dumps(obj).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read().decode())
+
+
+def test_last_face_close_stops_bridge_and_empties_gpu():
+    fake = FakeOllama()
+    env = dict(os.environ, ALICE_OLLAMA=fake.url, ALICE_PORT="18083",
+               ALICE_CLOSE_GRACE="1")
+    proc = subprocess.Popen(
+        [sys.executable, os.path.join(HERE, "bridge", "alice_bridge.py")],
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(40):
+            try:
+                urllib.request.urlopen("http://127.0.0.1:18083/api/health",
+                                       timeout=1)
+                break
+            except Exception:
+                time.sleep(0.25)
+        # Two faces open; one closes: nothing stops.
+        _post_json("http://127.0.0.1:18083/api/presence",
+                   {"session": "desktop-1", "state": "alive"})
+        _post_json("http://127.0.0.1:18083/api/presence",
+                   {"session": "mobile-1", "state": "alive"})
+        out = _post_json("http://127.0.0.1:18083/api/presence",
+                         {"session": "desktop-1", "state": "gone"})
+        assert out["faces_open"] == 1 and not out["closing"]
+        # Last face closes but returns inside grace (navigation):
+        _post_json("http://127.0.0.1:18083/api/presence",
+                   {"session": "mobile-1", "state": "gone"})
+        out = _post_json("http://127.0.0.1:18083/api/presence",
+                         {"session": "mobile-1", "state": "alive"})
+        assert not out["closing"] and proc.poll() is None
+        time.sleep(1.6)
+        assert proc.poll() is None and fake.loaded  # navigation survived
+        # Last face really closes: GPU empties, bridge stops itself.
+        _post_json("http://127.0.0.1:18083/api/presence",
+                   {"session": "mobile-1", "state": "gone"})
         proc.wait(timeout=10)
         assert fake.loaded == [], fake.loaded
     finally:

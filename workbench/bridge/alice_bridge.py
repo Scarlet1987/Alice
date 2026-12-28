@@ -161,6 +161,43 @@ def _loaded_models():
         return [m.get("name") for m in data.get("models", []) if m.get("name")]
     except Exception:
         return []
+# Behind-the-scenes close (Elaina 2026-12-28): no Close Alice
+# icon, no extra click. Faces heartbeat presence through the shared
+# save-sync script; when the LAST face says gone (tab/window closed)
+# and none returns within the grace (page navigation/reload), the
+# bridge unloads the GPU and stops itself. A bridge nobody opened
+# yet stays up, so the launcher/phone door still works.
+try:
+    CLOSE_GRACE = max(0.5, float(os.environ.get("ALICE_CLOSE_GRACE", "12")))
+except ValueError:
+    CLOSE_GRACE = 12.0
+_PRESENCE = {"sessions": {}, "ever": False, "close_at": None}
+_PRESENCE_LOCK = threading.Lock()
+
+def _presence(session, state):
+    now = time.monotonic()
+    with _PRESENCE_LOCK:
+        if state == "alive" and session:
+            _PRESENCE["sessions"][session] = now
+            _PRESENCE["ever"] = True
+            _PRESENCE["close_at"] = None
+        elif state == "gone" and session:
+            _PRESENCE["sessions"].pop(session, None)
+            if _PRESENCE["ever"] and not _PRESENCE["sessions"]:
+                _PRESENCE["close_at"] = now + CLOSE_GRACE
+        return {"ok": True, "faces_open": len(_PRESENCE["sessions"]),
+                "closing": _PRESENCE["close_at"] is not None}
+
+def _presence_watchdog():
+    while True:
+        time.sleep(0.5)
+        with _PRESENCE_LOCK:
+            due = (_PRESENCE["close_at"] is not None
+                   and not _PRESENCE["sessions"]
+                   and time.monotonic() >= _PRESENCE["close_at"])
+        if due:
+            _shutdown_bridge()
+
 # RX 580 finding 2026-12-27: 8B Q4 garbled at ctx 8192, clean at
 # 6144. Cap chat context there even if an older config says more.
 NUM_CTX = min(6144, int(os.environ.get("ALICE_NUM_CTX", CONFIG.get("num_ctx", 6144))))
@@ -2436,6 +2473,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": False, "adding": _ADD_MODEL}, 409)
             threading.Thread(target=_add_model_worker, args=(model,), daemon=True).start()
             return self.send_json({"ok": True, "adding": {"state": "downloading", "model": model}})
+        if path == "/api/presence":
+            try:
+                data = json.loads(raw.decode("utf-8", "replace") or "{}")
+            except ValueError:
+                data = {}
+            return self.send_json(_presence(
+                str(data.get("session") or "")[:80],
+                str(data.get("state") or "")))
         if path in ("/api/unload", "/api/shutdown"):
             # Close hook: only this machine may empty the GPU / stop
             # the bridge; a phone on the LAN cannot.
@@ -3143,7 +3188,7 @@ def _close_hook(signum=None, frame=None):
 
 if __name__ == "__main__":
     atexit.register(_unload_models)
-    for _sig in (signal.SIGTERM, signal.SIGINT):
+    for _sig in (signal.SIGTERM, signal.SIGINT, getattr(signal, "SIGHUP", signal.SIGTERM)):
         try:
             signal.signal(_sig, _close_hook)
         except (ValueError, OSError):
@@ -3157,4 +3202,5 @@ if __name__ == "__main__":
                 return
             super().handle_error(request, client_address)
     ensure_save_skeleton()
+    threading.Thread(target=_presence_watchdog, daemon=True).start()
     Server(("0.0.0.0", PORT), Handler).serve_forever()
