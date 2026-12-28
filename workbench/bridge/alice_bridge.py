@@ -6,7 +6,7 @@ Token-gated for non-loopback (password once, remembered in a cookie).
 Chat proxies to local Ollama with the hand-rails above every turn.
 Stdlib only. Built 2026-12-15 on the fresh workbench.
 """
-import copy, json
+import atexit, copy, json, signal
 import mimetypes
 import os, sys
 import urllib.request
@@ -111,13 +111,27 @@ def _active_model(models):
             pass
         return MODEL
 
-def _unload_other_models(target):
+# GPU quiet when Alice/terminal closed (Elaina 2026-12-27): a model
+# may sit in VRAM only this long after its last turn, then Ollama
+# unloads it by itself. Closing the window/tab/terminal needs no
+# click; the next turn simply reloads. ALICE_KEEP_ALIVE overrides.
+import re as _re_ka
+_ka = str(os.environ.get("ALICE_KEEP_ALIVE", CONFIG.get("keep_alive", "2m")))
+KEEP_ALIVE = _ka if _re_ka.fullmatch(r"\d+[smh]?", _ka) else "2m"
+
+def _unload_models(keep=None):
+    """Unload every loaded model except `keep` (keep_alive 0).
+
+    Returns the names unloaded. Best effort: Ollama down = nothing
+    loaded = already quiet.
+    """
+    done = []
     try:
         with urllib.request.urlopen(OLLAMA + "/api/ps", timeout=3) as r:
             data = json.loads(r.read().decode("utf-8"))
         for m in data.get("models", []):
             name = m.get("name")
-            if name and name != target:
+            if name and name != keep:
                 payload = json.dumps({"model": name, "keep_alive": 0}).encode("utf-8")
                 req = urllib.request.Request(
                     OLLAMA + "/api/generate",
@@ -126,8 +140,21 @@ def _unload_other_models(target):
                 )
                 with urllib.request.urlopen(req, timeout=15) as _:
                     pass
+                done.append(name)
     except Exception:
         pass
+    return done
+
+def _unload_other_models(target):
+    return _unload_models(keep=target)
+
+def _loaded_models():
+    try:
+        with urllib.request.urlopen(OLLAMA + "/api/ps", timeout=3) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        return [m.get("name") for m in data.get("models", []) if m.get("name")]
+    except Exception:
+        return []
 # RX 580 finding 2026-12-27: 8B Q4 garbled at ctx 8192, clean at
 # 6144. Cap chat context there even if an older config says more.
 NUM_CTX = min(6144, int(os.environ.get("ALICE_NUM_CTX", CONFIG.get("num_ctx", 6144))))
@@ -2403,6 +2430,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": False, "adding": _ADD_MODEL}, 409)
             threading.Thread(target=_add_model_worker, args=(model,), daemon=True).start()
             return self.send_json({"ok": True, "adding": {"state": "downloading", "model": model}})
+        if path in ("/api/unload", "/api/shutdown"):
+            # Close hook: only this machine may empty the GPU / stop
+            # the bridge; a phone on the LAN cannot.
+            if not self.is_loopback():
+                return self.send_json({"error": "this machine only"}, 403)
+            unloaded = _unload_models()
+            if path == "/api/unload":
+                return self.send_json({"ok": True, "unloaded": unloaded,
+                                       "loaded": _loaded_models()})
+            self.send_json({"ok": True, "unloaded": unloaded,
+                            "loaded": _loaded_models(),
+                            "plain": "Alice closed. GPU unloaded."})
+            threading.Thread(target=_shutdown_bridge, daemon=True).start()
+            return
         if path == "/api/chat":
             return self.chat(raw)
         if path == "/api/image":
@@ -2963,6 +3004,7 @@ class Handler(BaseHTTPRequestHandler):
             _unload_other_models(req_model)
             payload = json.dumps({"model": req_model,
                                   "messages": normalize_messages(msgs),
+                                  "keep_alive": KEEP_ALIVE,
                                   "stream": True, "options": opts}).encode()
             req = urllib.request.Request(
                 OLLAMA + "/api/chat", data=payload,
@@ -3081,7 +3123,25 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+def _shutdown_bridge():
+    _unload_models()
+    time.sleep(0.2)
+    os._exit(0)
+
+def _close_hook(signum=None, frame=None):
+    # Bridge stopped (terminal close, kill, Ctrl+C): empty the GPU
+    # on the way out instead of leaving a model resident.
+    _unload_models()
+    if signum is not None:
+        raise SystemExit(0)
+
 if __name__ == "__main__":
+    atexit.register(_unload_models)
+    for _sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            signal.signal(_sig, _close_hook)
+        except (ValueError, OSError):
+            pass
     print("Alice bridge on 0.0.0.0:%d (desktop + mobile faces, device filter)" % PORT, flush=True)
     class Server(ThreadingHTTPServer):
         daemon_threads = True

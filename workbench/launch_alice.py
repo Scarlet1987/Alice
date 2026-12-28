@@ -55,7 +55,44 @@ def ollama_exe(config):
     return "ollama"
 
 
+def stop():
+    """Close Alice properly: empty the GPU, then stop the bridge.
+
+    Ollama itself is left running but with nothing loaded, so the
+    card goes quiet; the next launch/turn reloads on demand.
+    """
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:8081/api/shutdown", data=b"{}",
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            print(r.read().decode("utf-8", "replace"))
+    except Exception:
+        # Bridge already down: still empty the GPU directly.
+        try:
+            with urllib.request.urlopen(
+                    "http://127.0.0.1:11434/api/ps", timeout=3) as r:
+                import json as _json
+                names = [m.get("name") for m in
+                         _json.loads(r.read().decode()).get("models", [])]
+            for name in names:
+                if not name:
+                    continue
+                req = urllib.request.Request(
+                    "http://127.0.0.1:11434/api/generate",
+                    data=json.dumps({"model": name,
+                                     "keep_alive": 0}).encode(),
+                    headers={"Content-Type": "application/json"})
+                urllib.request.urlopen(req, timeout=15).read()
+            print("Alice bridge was already closed. GPU unloaded.")
+        except Exception:
+            print("Alice and Ollama are already closed. GPU quiet.")
+    return 0
+
+
 def main():
+    if "--stop" in sys.argv:
+        return stop()
     config = {}
     try:
         with open(os.path.join(ROOT, "alice-config.json")) as f:
@@ -63,7 +100,13 @@ def main():
     except (OSError, ValueError):
         pass
     if not up("http://127.0.0.1:11434/api/tags"):
-        env = {"OLLAMA_HOST": "127.0.0.1:11434", **ollama_env(config.get("vendor", ""))}
+        # OLLAMA_KEEP_ALIVE: any model (Alice turn or a CLI
+        # `ollama run` in a terminal) unloads itself 2 minutes
+        # after its last use, so closing the terminal/window
+        # leaves the GPU empty instead of resident for 5+.
+        env = {"OLLAMA_HOST": "127.0.0.1:11434",
+               "OLLAMA_KEEP_ALIVE": os.environ.get("ALICE_KEEP_ALIVE", "2m"),
+               **ollama_env(config.get("vendor", ""))}
         if config.get("models_dir"):
             env["OLLAMA_MODELS"] = config["models_dir"]
         spawn([ollama_exe(config), "serve"], env, "ollama.log")
