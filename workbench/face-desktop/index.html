@@ -375,7 +375,7 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
       <div><span>Speed</span><strong id="speedText">Snappy</strong></div>
       <div><span>Best for</span><strong id="bestText">Everyday chat</strong></div>
     </div>
-    <p class="model-note" id="modelNote">The quick one. Short, bright replies that keep up with you — the everyday driver, and the 12B ceiling stays the ceiling: no 14B, no 30B, no bloat.</p>
+    <p class="model-note" id="modelNote" aria-live="polite">The quick one. Short, bright replies that keep up with you — the everyday driver, and the 12B ceiling stays the ceiling: no 14B, no 30B, no bloat.</p>
     <button type="button" id="modelApply" style="min-height:44px">Use this model</button>
     <div class="slider-row">
       <label for="tempRange">Creativity <output id="tempOut" for="tempRange">Balanced</output></label>
@@ -727,7 +727,11 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
         (exactName === active ? "Active now. " : "Preview only \u2014 tap Use this model to switch. ") +
         exactName + " \u00b7 best for: " + info.best + " \u00b7 " + info.spill + ".";
       var applyBtn = document.getElementById("modelApply");
-      if (applyBtn) applyBtn.disabled = exactName === active;
+      if (applyBtn) {
+        // Never a silent dead button: label says why (2026-12-27).
+        applyBtn.disabled = exactName === active;
+        applyBtn.textContent = exactName === active ? "Active now" : "Use this model";
+      }
       return;
     }
     if (!m) {
@@ -796,10 +800,20 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
   });
   document.getElementById("modelApply").addEventListener("click", function () {
     var exact = window.__alicePreviewModel;
-    if (!exact) return;
+    if (!exact) {
+      var card = document.querySelector("#modelFlow .cf-card[data-model]");
+      exact = card && card.dataset ? card.dataset.model : "";
+    }
+    var note = document.getElementById("modelNote");
+    if (!exact) {
+      if (note) note.textContent = "Models are still loading \u2014 try again in a moment.";
+      return;
+    }
     try { localStorage.setItem("alice_active_model", exact);
           localStorage.setItem("alice_active_model_at", String(Date.now())); } catch (e) {}
     setModel("other", exact);
+    if (note) note.textContent = "Active now \u2014 chat will use " +
+      prettyModel(exact) + ".";
   });
   document.getElementById("modelPrev").addEventListener("click", model.prev);
   document.getElementById("modelNext").addEventListener("click", model.next);

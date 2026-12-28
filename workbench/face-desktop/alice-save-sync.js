@@ -9,6 +9,7 @@
   'use strict';
   var FACE = window.__aliceFace || 'desktop';
   var META = 'alice-save-sync-meta', timer = null, pushing = false, dirty = false, gearRemoved = [];
+  var ready = false, readyWaiters = []; // no push before initial pull settles (seat-stamp wipe race)
   var statusEl = document.getElementById('save-sync-status');
   if (!statusEl && FACE !== 'mobile') {
     statusEl = document.createElement('div');
@@ -231,7 +232,21 @@
   }
   function apply(keys) { Object.keys(keys).forEach(function (k) {
     try { localStorage.setItem(k, keys[k]); } catch (e) {} }); }
+  function becomeReady() {
+    if (ready) return; ready = true;
+    var waiters = readyWaiters; readyWaiters = [];
+    if (waiters.length) {
+      // Flush after the pull handler's merge/apply completes, so the
+      // queued push carries the merged pile, never the stale one.
+      setTimeout(function () {
+        var done = function () { waiters.forEach(function (w) { w.res(); }); };
+        push(waiters[waiters.length - 1].source).then(done, done);
+      }, 0);
+    } else if (dirty) { dirty = false; schedule(); }
+  }
   function push(source) {
+    if (!ready) return new Promise(function (res) {
+      readyWaiters.push({ source: source, res: res }); });
     var keys = collect();
     if (!Object.keys(keys).length && !meta().resetPending) { status('Nothing to stash yet — server shelves kept.'); return Promise.resolve(); }
     if (pushing) { dirty = true; return Promise.resolve(); }
@@ -272,6 +287,7 @@
         push('import').then(function () { location.reload(); });
       }).catch(function () { status('Import failed — that file is not an Alice save.'); }); }); }
   fetch('/api/save').then(function (r) { return r.json(); }).then(function (srv) {
+    becomeReady();
     var local = collect(), m = meta();
     if (m.resetPending && !Object.keys(local).length) {
       push('reset').then(function () { setMeta({});
@@ -292,6 +308,6 @@
     push(FACE + '-merge').then(function () {
       if (!sessionStorage.getItem('alice-save-pulled')) {
         sessionStorage.setItem('alice-save-pulled', '1'); location.reload(); } });
-  }).catch(function () { status('Metal shelves unreachable — playing from browser copy.'); });
+  }).catch(function () { becomeReady(); status('Metal shelves unreachable — playing from browser copy.'); });
   window.__aliceSaveSync = { collect: collect, merge: merge, push: push };
 })();

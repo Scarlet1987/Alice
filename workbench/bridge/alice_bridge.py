@@ -1464,6 +1464,12 @@ def _reconcile_stale_push(clean, existing):
             return int(float(keys.get("alice_active_model_at") or 0))
         except Exception:
             return 0
+    # Seat stamp survives every push (2026-12-27): a browser pile
+    # that never pulled it (or pushed before the pull landed) used
+    # to wipe it, then _active_model re-seated the default over the
+    # picker choice — Use this model appeared to do nothing.
+    if existing.get("alice_default_seat_v1") and not clean.get("alice_default_seat_v1"):
+        clean["alice_default_seat_v1"] = existing["alice_default_seat_v1"]
     if existing.get("alice_active_model") and _ts(existing) > _ts(clean):
         clean["alice_active_model"] = existing["alice_active_model"]
         if existing.get("alice_active_model_at"):
