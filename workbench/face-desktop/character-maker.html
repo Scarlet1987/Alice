@@ -373,6 +373,7 @@
             <div class="pv-group pv-who" id="pvGroupWho"><b id="pvName">New character</b><span id="pvJob"></span><span id="pvTrait"></span><div id="pvPools"></div></div>
             <div class="pv-group" id="pvGroupAttrs"><div class="pv-head">Attributes</div><div id="pvAttrs"></div></div>
           </div>
+          <div id="makerChecklist" aria-live="polite" style="margin-top:14px;font-size:15px;line-height:1.7"></div>
         </div>
       </div>
     </div>
@@ -533,6 +534,7 @@
   </div>
 </div>
 <script src="alice-constants.js"></script>
+<script src="alice-tags.js"></script>
 <script>
 (function(){
   // EDIT mode: the home page leaves the member to edit in
@@ -2150,6 +2152,53 @@
  window.__aliceIdentityExtras={snapshot:function(){return{species:state.species,alignment:state.alignment,subclasses:state.subclasses.slice(),characterRole:state.characterRole,level:1};},restore:restore,state:state};
  try{var _e2=JSON.parse(localStorage.getItem('alice-character-edit')||'null');if(_e2)restore(_e2);}catch(e){}
  sync();
+})();
+</script>
+<script>
+(function () {
+  // Maker checklist (2026-12-27): required left, token split,
+  // who reads each field. Preview above; Forge is the commit.
+  var box = document.getElementById('makerChecklist');
+  if (!box || !window.ALICE_TAGS) return;
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+  function paint() {
+    var sex = document.querySelector('#sexRow .len-btn.is-picked');
+    var unrolled = document.querySelectorAll('.attr-row[data-rolled="0"]').length;
+    var img = document.getElementById('pvImg');
+    var rows = [
+      ['Name', !!val('charName'), 'model reads it', val('charName')],
+      ['Job', !!val('charJob'), 'model reads it', val('charJob')],
+      ['Trait line', !!val('charTrait'), 'model reads it', val('charTrait')],
+      ['Gender locked', !!sex, 'model reads pronouns', sex ? sex.textContent : ''],
+      ['Attributes rolled', unrolled === 0, 'model reads numbers', ''],
+      ['Portrait', !!(img && img.style.display !== 'none' && img.src),
+       'card only, not counted', '']
+    ];
+    var required = rows.slice(0, 5);
+    var left = required.filter(function (r) { return !r[1]; }).length;
+    var total = 0;
+    var lines = rows.map(function (r) {
+      var tok = r[3] ? ALICE_TAGS.estimateTokens(r[3]) : 0;
+      total += tok;
+      return (r[1] ? '✓ ' : '○ ') + r[0] + ' — ' + r[2] +
+             (tok ? ' · ~' + tok + ' tokens' : '');
+    });
+    box.innerHTML = '';
+    var head = document.createElement('b');
+    head.textContent = left ? left + ' required left' : 'Ready to forge';
+    box.appendChild(head);
+    lines.forEach(function (line) {
+      var d = document.createElement('div'); d.textContent = line; box.appendChild(d);
+    });
+    var foot = document.createElement('div');
+    foot.textContent = 'Character text ~' + total + ' tokens of 10,240 context. ' +
+      'Preview is above — Forge commits.';
+    box.appendChild(foot);
+  }
+  document.addEventListener('input', paint);
+  document.addEventListener('click', function () { setTimeout(paint, 0); });
+  setInterval(paint, 1500);
+  paint();
 })();
 </script>
 <script src="alice-save-sync.js"></script>

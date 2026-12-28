@@ -71,6 +71,7 @@
 </style>
 <!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
 <script src="alice-constants.js"></script>
+<script src="alice-tags.js"></script>
 </head>
 <body>
 <header>
@@ -80,9 +81,11 @@
 <figure id="stageBanner" hidden><img id="stageBannerImg" src="" alt=""><figcaption id="stageBannerCap"></figcaption></figure>
 <main id="log"></main>
 <div class="mode-row" role="group" aria-label="How you take your turn">
-  <button type="button" data-mode="Speak" aria-pressed="true">Speak</button>
-  <button type="button" data-mode="Act" aria-pressed="false">Act</button>
-  <button type="button" data-mode="Narrate" aria-pressed="false">Narrate</button>
+  <button type="button" data-mode="Speak" aria-pressed="false">"Speak"</button>
+  <button type="button" data-mode="Act" aria-pressed="false">*Act*</button>
+  <button type="button" data-mode="Narrate" aria-pressed="false">((Narrate))</button>
+  <button type="button" data-token="{{char}}">{{char}}</button>
+  <button type="button" data-token="{{user}}">{{user}}</button>
 </div>
 <div class="pace-row" role="group" aria-label="Reply length">
   <button type="button" data-pace="Concise" aria-pressed="false">Concise 130</button>
@@ -93,11 +96,13 @@
 <footer>
   <button type="button" id="back">&lt; Home</button>
   <button type="button" id="roll" hidden aria-label="Roll for outcome">Roll</button>
-  <input id="input" type="text" placeholder="Write what you say or do…" autocomplete="off">
+  <textarea id="input" rows="2" placeholder="Write what you say or do…" autocomplete="off"></textarea>
   <button type="button" id="send">Send</button>
   <button type="button" id="clear">Clear story</button>
   <button type="button" id="save">Save story</button>
 </footer>
+<div id="tagPill" hidden style="max-width:760px;width:100%;margin:0 auto;padding:6px 20px 0;color:#c9a24d;font-size:14px"></div>
+<div id="contextLine" style="max-width:760px;width:100%;margin:0 auto;padding:6px 20px 0;color:#B7C9BC;font-size:13px"></div>
 <div id="saveNote"></div>
 <script>
 (function () {
@@ -385,7 +390,9 @@
     // tags in the transcript, parity with the mobile face.
     var p = document.createElement("p");
     p.className = "msg " + (cls || "narrator");
-    p.appendChild(document.createTextNode(text));
+    if (window.ALICE_TAGS) ALICE_TAGS.renderProse(p, text,
+      { char: narratorName, user: characterName });
+    else p.appendChild(document.createTextNode(text));
     log.appendChild(p);
     log.scrollTop = log.scrollHeight;
     return p;
@@ -409,13 +416,28 @@
     });
   }
   var turnMode = "Speak";
-  document.querySelectorAll("[data-mode]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      turnMode = b.getAttribute("data-mode");
-      document.querySelectorAll("[data-mode]").forEach(function (x) {
-        x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  var tagWire = null;
+  function paintContext() {
+    var el = document.getElementById("contextLine");
+    if (!el || !window.ALICE_TAGS) return;
+    var chars = history.reduce(function (n, h) {
+      return n + String(h.content || "").length; }, 0) + input.value.length;
+    el.textContent = ALICE_TAGS.contextLine(chars);
+  }
+  if (window.ALICE_TAGS) {
+    tagWire = ALICE_TAGS.wireComposer({
+      input: input, pill: document.getElementById("tagPill"),
+      chips: Array.prototype.slice.call(document.querySelectorAll("[data-mode]")),
+      tokenChips: Array.prototype.slice.call(document.querySelectorAll("[data-token]")),
+      onChange: paintContext
     });
-  });
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        turnMode = b.getAttribute("data-mode"); });
+    });
+  }
+  input.addEventListener("input", paintContext);
+  setTimeout(paintContext, 0);
   function partyPayload() {
     var roster = [], idxs = [], hub = {};
     try { roster = JSON.parse(localStorage.getItem("alice-roster-v1") || "[]");
@@ -511,10 +533,11 @@
           if (!bubble) {
             status.remove();
             bubble = addMsg(narratorName, "", "narrator");
-            textNode = bubble.childNodes[0];
           }
           reply += tok;
-          textNode.textContent = stripSpeakerTags(reply);
+          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(bubble,
+            stripSpeakerTags(reply), { char: narratorName, user: characterName });
+          else bubble.textContent = stripSpeakerTags(reply);
           log.scrollTop = log.scrollHeight;
         }
       }
@@ -582,8 +605,17 @@
   function submit() {
     var text = input.value.trim();
     if (!text) return;
+    if (window.ALICE_TAGS) {
+      text = ALICE_TAGS.normalizeTags(text);
+      if (!text) return;
+      var modes = ALICE_TAGS.tagModes(text);
+      if (modes.length > 1) turnMode = "Mixed";
+      else if (modes.length === 1) turnMode = modes[0];
+      if (tagWire) tagWire.finish();
+    }
     input.value = "";
     addMsg("You", text, "you");
+    paintContext();
     send(text);
   }
 
@@ -601,7 +633,7 @@
     input.focus();
   });
   sendBtn.addEventListener("click", submit);
-  input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } });
   document.getElementById("back").addEventListener("click", function () { window.location.href = "/"; });
   // Save a checkpoint: one slot, overwritten every time. The next chat
   // load resumes from it, so the model continues instead of starting

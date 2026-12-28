@@ -327,6 +327,7 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
 </style>
 <!-- Bridge cookie login gates LAN; no duplicate token prompt (2026-12-18). -->
 <script src="alice-constants.js"></script>
+<script src="alice-tags.js"></script>
 </head>
 <body>
 <header>
@@ -375,6 +376,7 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
       <div><span>Best for</span><strong id="bestText">Everyday chat</strong></div>
     </div>
     <p class="model-note" id="modelNote">The quick one. Short, bright replies that keep up with you — the everyday driver, and the 12B ceiling stays the ceiling: no 14B, no 30B, no bloat.</p>
+    <button type="button" id="modelApply" style="min-height:44px">Use this model</button>
     <div class="slider-row">
       <label for="tempRange">Creativity <output id="tempOut" for="tempRange">Balanced</output></label>
       <input type="range" id="tempRange" min="0" max="100" value="50" />
@@ -710,15 +712,26 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
   }
   function setModel(key, exactName) {
     var m = MODELS[key];
-    if (!m) {
-      document.getElementById("crystalModel").textContent = exactName ? prettyModel(exactName) : "New model";
-      document.getElementById("vramText").textContent = "\u2014";
+    if (exactName && window.ALICE_TAGS) {
+      var info = ALICE_TAGS.modelInfo(exactName);
+      document.getElementById("crystalModel").textContent =
+        info.label + (info.isDefault ? " \u00b7 Default" : "");
+      document.getElementById("vramText").textContent = info.spill;
       document.getElementById("vramFill").style.width = "0%";
-      document.getElementById("speedText").textContent = "\u2014";
-      document.getElementById("bestText").textContent = "\u2014";
-      document.getElementById("modelNote").textContent = exactName
-        ? ("Installed on this computer \u00b7 " + exactName + ". Selecting this card makes chat run this model.")
-        : "A new model, waiting to be forged.";
+      document.getElementById("speedText").textContent = info.spill;
+      document.getElementById("bestText").textContent = info.best;
+      var active = "";
+      try { active = localStorage.getItem("alice_active_model") || ""; } catch (e) {}
+      document.getElementById("modelNote").textContent =
+        (exactName === active ? "Active now. " : "Preview only \u2014 tap Use this model to switch. ") +
+        exactName + " \u00b7 best for: " + info.best + " \u00b7 " + info.spill + ".";
+      var applyBtn = document.getElementById("modelApply");
+      if (applyBtn) applyBtn.disabled = exactName === active;
+      return;
+    }
+    if (!m) {
+      document.getElementById("crystalModel").textContent = "New model";
+      document.getElementById("modelNote").textContent = "A new model, waiting to be forged.";
       return;
     }
     document.getElementById("crystalModel").textContent = m.label;
@@ -769,13 +782,23 @@ input[type=range]::-webkit-slider-thumb{background:#e9c349}
     var card = list && list[i];
     var exact = card && card.dataset ? (card.dataset.model || "") : "";
     if (exact) {
-      try { localStorage.setItem("alice_active_model", exact);
-            if (!window.__aliceModelSyncing) localStorage.setItem("alice_active_model_at", String(Date.now())); } catch (e) {}
-      setModel(exact === "rocinante-x-heresy:latest" ? "fast"
-        : (exact === "rocinante-12b:latest" ? "big" : "other"), exact);
+      // Preview before commit (2026-12-27): browsing cards only
+      // previews; Use this model commits. Initial sync is active.
+      window.__alicePreviewModel = exact;
+      if (window.__aliceModelSyncing) {
+        try { localStorage.setItem("alice_active_model", exact); } catch (e) {}
+      }
+      setModel("other", exact);
     } else {
       setModel(i === 0 ? "fast" : (i === 1 ? "big" : "new"));
     }
+  });
+  document.getElementById("modelApply").addEventListener("click", function () {
+    var exact = window.__alicePreviewModel;
+    if (!exact) return;
+    try { localStorage.setItem("alice_active_model", exact);
+          localStorage.setItem("alice_active_model_at", String(Date.now())); } catch (e) {}
+    setModel("other", exact);
   });
   document.getElementById("modelPrev").addEventListener("click", model.prev);
   document.getElementById("modelNext").addEventListener("click", model.next);

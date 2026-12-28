@@ -413,9 +413,76 @@ def strip_speaker_tags(text):
     out = _MARKER_LEAK.sub("", out)
     return out.strip()
 
+_TAG_MARKERS = {"Speak": ('"', '"'), "Act": ("*", "*"), "Narrate": ("((", "))")}
+
+def normalize_tags(text):
+    """Paired always (2026-12-27): crossed pairs close intervening
+    first, orphan closers drop, unclosed auto-close, empty prune,
+    stray turn-end markers strip. JS twin: alice-tags.js."""
+    s = str(text or "")
+    if s.count("*") % 2 or s.count(chr(34)) % 2:
+        s = _re.sub(r'([.!?…]["”])\s*[*"]+\s$', r"\1", s)
+    root = [None, []]
+    stack = [root]
+    buf = []
+    def flush():
+        if buf:
+            stack[-1][1].append("".join(buf)); buf.clear()
+    def close_to(mode):
+        for k in range(len(stack) - 1, 0, -1):
+            if stack[k][0] == mode:
+                flush(); del stack[k:]; return True
+        return False
+    def toggle(mode):
+        if stack[-1][0] == mode:
+            flush(); stack.pop(); return
+        if close_to(mode):
+            return
+        flush()
+        node = [mode, []]
+        stack[-1][1].append(node); stack.append(node)
+    i = 0
+    while i < len(s):
+        if s[i:i+2] == "((":
+            toggle("Narrate"); i += 2
+        elif s[i:i+2] == "))":
+            close_to("Narrate"); i += 2
+        elif s[i] == "*":
+            toggle("Act"); i += 1
+        elif s[i] == '"':
+            toggle("Speak"); i += 1
+        else:
+            buf.append(s[i]); i += 1
+    flush()
+    def render(node):
+        out = []
+        for c in node[1]:
+            if isinstance(c, str):
+                out.append(c)
+            else:
+                inner = render(c)
+                if inner.strip():
+                    m = _TAG_MARKERS[c[0]]
+                    out.append(m[0] + inner + m[1])
+        return "".join(out)
+    return render(root).strip()
+
+def tag_modes(text):
+    found = []
+    for mode, probe in (("Speak", '"'), ("Act", "*"), ("Narrate", "((")):
+        if probe in normalize_tags(text):
+            found.append(mode)
+    return found
+
 def wrap_mode_marker(mode, content):
     text = (content or "").strip()
-    if not text or mode not in ("Speak", "Act", "Narrate"):
+    if not text:
+        return text
+    # Tagged turn (mixed Speak/Act/Narrate segments): structure is
+    # declared by markers, pass through normalized, never re-wrap.
+    if any(c in text for c in '*"') or "((" in text:
+        return normalize_tags(text)
+    if mode not in ("Speak", "Act", "Narrate"):
         return text
     if text.startswith("((") and text.endswith("))") and len(text) > 4:
         text = text[2:-2].strip()
@@ -467,7 +534,9 @@ def tag_turn(turn, char_name=None, player_name=None, npc_names=None, love_names=
     is_player = bool(turn.get("isPlayer")) or low in ("you", "player") or role == "user"
     if is_player:
         who = ("Main character: %s" % player_name) if player_name else "main chat"
-        tag = ("[PLAYER \u2014 %s, %s turn]" % (who, mode) if mode
+        modes = tag_modes(content)
+        label = mode if len(modes) <= 1 else "Mixed"
+        tag = ("[PLAYER \u2014 %s, %s turn]" % (who, label) if label
                else "[PLAYER \u2014 %s]" % who)
         return "user", tag + " " + wrap_mode_marker(mode, content)
     if role == "system":

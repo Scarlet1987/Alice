@@ -73,6 +73,7 @@
     #view-stage main footer, #view-character main > footer { position: sticky; bottom: 0; z-index: 20; background: #071911; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
   </style>
 <script src="alice-constants.js"></script>
+<script src="alice-tags.js"></script>
 </head>
 <body class="bg-forest-ground text-on-forest-ground font-body antialiased">
 
@@ -1283,14 +1284,14 @@
         <!-- Turn Mode Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="flex w-full gap-gutter-xs" role="group" aria-label="Turn mode">
-            <button type="button" data-mode="Speak" aria-pressed="true" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold transition-colors duration-state-change ease-state-change">
-              <span class="font-body text-label-sm" data-design-text-token="label-sm">Speak</span>
+            <button type="button" data-mode="Speak" aria-pressed="false" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-active text-on-forest-active border border-muted-gold transition-colors duration-state-change ease-state-change">
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">"Speak"</span>
             </button>
             <button type="button" data-mode="Act" aria-pressed="false" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
-              <span class="font-body text-label-sm" data-design-text-token="label-sm">Act</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">*Act*</span>
             </button>
             <button type="button" data-mode="Narrate" aria-pressed="false" class="mode-chip min-h-11 px-gutter-md py-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold transition-colors duration-state-change ease-state-change">
-              <span class="font-body text-label-sm" data-design-text-token="label-sm">Narrate</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">((Narrate))</span>
             </button>
           </div>
         </div>
@@ -1306,6 +1307,8 @@
         <!-- Textarea + Action Row -->
         <label for="chat-input" class="sr-only">Write your next line</label>
         <textarea id="chat-input" rows="3" placeholder="Write what you say or do…" class="w-full rounded bg-forest-ground text-on-forest-ground placeholder-text-subtle border border-forest-border-strong px-gutter-md py-gutter-sm font-body text-body-md focus:border-muted-gold focus:ring-1 focus:ring-muted-gold"></textarea>
+        <div id="tag-pill" hidden style="color:#c9a24d;font-size:14px"></div>
+        <div id="context-line" style="color:#B7C9BC;font-size:13px"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="flex items-center gap-gutter-xs">
@@ -1314,7 +1317,9 @@
             </button>
 
 
-            <button id="btn-clear-chat" type="button" aria-label="Clear the story text" class="inline-flex items-center justify-center rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-gold"><span class="font-body text-label-sm">Clear</span></button>
+            <button id="btn-clear-chat" type="button" aria-label="Clear the story text" class="inline-flex items-center justify-center min-h-11 rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-gold"><span class="font-body text-label-sm">Clear</span></button>
+            <button type="button" data-token="{{char}}" class="inline-flex items-center justify-center min-h-11 px-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong"><span class="font-body text-label-sm">{{char}}</span></button>
+            <button type="button" data-token="{{user}}" class="inline-flex items-center justify-center min-h-11 px-gutter-xs rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong"><span class="font-body text-label-sm">{{user}}</span></button>
             <button id="btn-roll-turn" hidden data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Roll for outcome" class="inline-flex items-center justify-center min-w-11 min-h-11 rounded bg-forest-elevated text-on-forest-elevated border border-forest-border-strong hover:border-muted-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-gold transition-colors duration-state-change ease-state-change">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">casino</span>
             </button>
@@ -3616,22 +3621,40 @@
 (function () {
       var currentMode = 'Speak';
       var modeChips = document.querySelectorAll('.mode-chip');
-
-      modeChips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-          currentMode = chip.getAttribute('data-mode');
-          modeChips.forEach(function (c) {
-            var active = c === chip;
-            c.setAttribute('aria-pressed', active ? 'true' : 'false');
-            c.classList.toggle('bg-forest-active', active);
-            c.classList.toggle('text-on-forest-active', active);
-            c.classList.toggle('border-muted-gold', active);
-            c.classList.toggle('bg-forest-elevated', !active);
-            c.classList.toggle('text-on-forest-elevated', !active);
-            c.classList.toggle('border-forest-border-strong', !active);
-          });
+      var tagWire = null;
+      function paintContext() {
+        var el = document.getElementById('context-line');
+        if (!el || !window.ALICE_TAGS) return;
+        var chars = 0;
+        try {
+          chars = JSON.parse(localStorage.getItem('alice_story_messages') || '[]')
+            .reduce(function (n, t) { return n + String(t.text || '').length; }, 0);
+        } catch (e) {}
+        var inp = document.getElementById('chat-input');
+        el.textContent = ALICE_TAGS.contextLine(chars + (inp ? inp.value.length : 0));
+      }
+      if (window.ALICE_TAGS) {
+        tagWire = ALICE_TAGS.wireComposer({
+          input: document.getElementById('chat-input'),
+          pill: document.getElementById('tag-pill'),
+          chips: Array.prototype.slice.call(modeChips),
+          tokenChips: Array.prototype.slice.call(document.querySelectorAll('[data-token]')),
+          paintChip: function (chip, on) {
+            chip.classList.toggle('bg-forest-active', on);
+            chip.classList.toggle('text-on-forest-active', on);
+            chip.classList.toggle('border-muted-gold', on);
+            chip.classList.toggle('bg-forest-elevated', !on);
+            chip.classList.toggle('text-on-forest-elevated', !on);
+            chip.classList.toggle('border-forest-border-strong', !on);
+          },
+          onChange: paintContext
         });
-      });
+        modeChips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            currentMode = chip.getAttribute('data-mode'); });
+        });
+      }
+      setTimeout(paintContext, 0);
 
       var feed = document.getElementById('chat-feed');
       // Dice mechanics off by default (2026-12-20): absent
@@ -3698,7 +3721,8 @@
           bodyEl.style.marginLeft = '1.5rem';
           bodyEl.style.color = '#e8d9a8';
         }
-        bodyEl.textContent = text;
+        if (window.ALICE_TAGS) ALICE_TAGS.renderProse(bodyEl, text, {});
+        else bodyEl.textContent = text;
         card.appendChild(bodyEl);
         feed.appendChild(card);
         // Detached stand-ins: existing callers still set author/badge
@@ -3778,6 +3802,14 @@
       function sendMessage(rawText) {
         var text = (rawText || input.value).trim();
         if (!text || sending) return;
+        if (window.ALICE_TAGS) {
+          text = ALICE_TAGS.normalizeTags(text);
+          if (!text) return;
+          var _modes = ALICE_TAGS.tagModes(text);
+          if (_modes.length > 1) currentMode = 'Mixed';
+          else if (_modes.length === 1) currentMode = _modes[0];
+          if (tagWire) tagWire.finish();
+        }
         sending = true;
         sendBtn.disabled = true;
         try { localStorage.removeItem('alice_story_cleared'); } catch (e) {}
@@ -3822,7 +3854,7 @@
           turn.badgeEl.textContent = 'Writing';
           turn.bodyEl.style.fontStyle = '';
           turn.bodyEl.style.opacity = '';
-          turn.bodyEl.textContent = stripSpeakerTags(reply);
+          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, stripSpeakerTags(reply), {}); else turn.bodyEl.textContent = stripSpeakerTags(reply);
         }
         function handleLine(line) {
           if (!line.trim()) return;
@@ -3875,7 +3907,7 @@
           if (!reply.trim()) throw new Error('empty reply');
           turn.nameEl.textContent = author;
           turn.badgeEl.textContent = turnMode;
-          turn.bodyEl.textContent = stripSpeakerTags(reply);
+          if (window.ALICE_TAGS) ALICE_TAGS.renderProse(turn.bodyEl, stripSpeakerTags(reply), {}); else turn.bodyEl.textContent = stripSpeakerTags(reply);
           persistTurn(author, turnMode, reply, false);
           // Settings switches, wired 2026-12-18: voice replies + auto-log.
           try {
@@ -4092,10 +4124,9 @@
         var sel = document.getElementById('text-model');
         if (!sel) return;
         function pretty(name) {
-          if (name === 'rocinante-x-heresy:latest') return 'Rocinante-X \u00b7 12B heresy (installed)';
-          if (name === 'rocinante-12b:latest') return 'Rocinante-12B (installed fallback)';
-          var tail = String(name).split('/').pop();
-          return tail.replace(/:latest$/, '') + ' (installed)';
+          // Plain picker (2026-12-27): best for, spill, default.
+          if (window.ALICE_TAGS) return ALICE_TAGS.modelLine(name);
+          return String(name).split('/').pop().replace(/:latest$/, '') + ' (installed)';
         }
         sel.addEventListener('change', function () {
           try { localStorage.setItem('alice_active_model', sel.value);
