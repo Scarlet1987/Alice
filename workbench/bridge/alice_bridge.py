@@ -143,6 +143,12 @@ def _unload_models(keep=None):
                 done.append(name)
     except Exception:
         pass
+    # Ollama unloads async; wait briefly so "loaded: []" is true
+    # when we say it, not a couple of seconds later.
+    for _ in range(20):
+        if not [n for n in _loaded_models() if n != keep]:
+            break
+        time.sleep(0.25)
     return done
 
 def _unload_other_models(target):
