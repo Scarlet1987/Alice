@@ -337,6 +337,10 @@
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) presence('alive'); });
     window.addEventListener('pagehide', function () { presence('gone'); });
+    /* Shell WebKit may skip pagehide on window close; beforeunload is
+       a second chance. If both are missed, the bridge prunes this
+       session when its heartbeat goes stale and frees the port. */
+    window.addEventListener('beforeunload', function () { presence('gone'); });
   }
   window.__aliceSaveSync = { collect: collect, merge: merge, push: push };
 })();

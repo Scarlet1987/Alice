@@ -83,10 +83,12 @@ def test_wiring_in_source():
     assert '"--stop" in sys.argv' in launch
     assert "/api/shutdown" in launch
     assert '"/api/presence"' in src and "_presence_watchdog" in src
+    assert "_prune_presence" in src and "PRESENCE_TIMEOUT" in src
     assert "SIGHUP" in src  # terminal close too
     shared = read("face-desktop", "alice-save-sync.js")
     assert "presence('alive')" in shared and "presence('gone')" in shared
     assert "pagehide" in shared and "sendBeacon" in shared
+    assert "beforeunload" in shared  # shell close second chance
 
 
 def _post(url):
@@ -193,4 +195,51 @@ def test_last_face_close_stops_bridge_and_empties_gpu():
     finally:
         if proc.poll() is None:
             proc.kill()
+        fake.server.shutdown()
+
+
+def test_stale_heartbeat_releases_port_and_reopen_binds():
+    # Shell close that never sends "gone": heartbeat simply stops.
+    fake = FakeOllama()
+    env = dict(os.environ, ALICE_OLLAMA=fake.url, ALICE_PORT="18084",
+               ALICE_CLOSE_GRACE="1", ALICE_PRESENCE_TIMEOUT="1")
+    proc = subprocess.Popen(
+        [sys.executable, os.path.join(HERE, "bridge", "alice_bridge.py")],
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc2 = None
+    try:
+        for _ in range(40):
+            try:
+                urllib.request.urlopen("http://127.0.0.1:18084/api/health",
+                                       timeout=1)
+                break
+            except Exception:
+                time.sleep(0.25)
+        _post_json("http://127.0.0.1:18084/api/presence",
+                   {"session": "desktop-shell", "state": "alive"})
+        # No "gone" ever arrives; stale pruning must stop the bridge.
+        proc.wait(timeout=10)
+        assert fake.loaded == [], fake.loaded
+        # Port freed: a fresh bridge (launcher reopen) binds it again.
+        fake.loaded = ["anubis:test"]
+        proc2 = subprocess.Popen(
+            [sys.executable, os.path.join(HERE, "bridge", "alice_bridge.py")],
+            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(
+                        "http://127.0.0.1:18084/api/health", timeout=1) as r:
+                    assert r.status == 200
+                break
+            except Exception:
+                time.sleep(0.25)
+        else:
+            raise AssertionError("reopened bridge did not bind freed port")
+        _post("http://127.0.0.1:18084/api/shutdown")
+        proc2.wait(timeout=10)
+        assert fake.loaded == [], fake.loaded
+    finally:
+        for p in (proc, proc2):
+            if p is not None and p.poll() is None:
+                p.kill()
         fake.server.shutdown()

@@ -167,23 +167,47 @@ def _loaded_models():
 # and none returns within the grace (page navigation/reload), the
 # bridge unloads the GPU and stops itself. A bridge nobody opened
 # yet stays up, so the launcher/phone door still works.
+# Robust release (2026-12-31): the shell WebKit close may never send
+# "gone", so a session whose heartbeat goes stale is pruned too.
+# Once every seen face is gone or stale, the bridge exits and frees
+# the port; the launcher then starts a fresh bridge on reopen.
 try:
     CLOSE_GRACE = max(0.5, float(os.environ.get("ALICE_CLOSE_GRACE", "12")))
 except ValueError:
     CLOSE_GRACE = 12.0
+try:
+    # Faces heartbeat every 4s; never expire a live face between beats
+    # just because the explicit-close grace was set very short.
+    PRESENCE_TIMEOUT = max(0.5, float(os.environ.get(
+        "ALICE_PRESENCE_TIMEOUT", str(max(CLOSE_GRACE, 12.0)))))
+except ValueError:
+    PRESENCE_TIMEOUT = max(CLOSE_GRACE, 12.0)
 _PRESENCE = {"sessions": {}, "ever": False, "close_at": None}
 _PRESENCE_LOCK = threading.Lock()
+
+def _prune_presence(now):
+    """Drop stale sessions; caller holds _PRESENCE_LOCK."""
+    stale = [s for s, seen in _PRESENCE["sessions"].items()
+             if now - seen > PRESENCE_TIMEOUT]
+    for s in stale:
+        del _PRESENCE["sessions"][s]
+    if (stale and _PRESENCE["ever"] and not _PRESENCE["sessions"]
+            and _PRESENCE["close_at"] is None):
+        # The grace already elapsed since the last heartbeat.
+        _PRESENCE["close_at"] = now
 
 def _presence(session, state):
     now = time.monotonic()
     with _PRESENCE_LOCK:
+        _prune_presence(now)
         if state == "alive" and session:
             _PRESENCE["sessions"][session] = now
             _PRESENCE["ever"] = True
             _PRESENCE["close_at"] = None
         elif state == "gone" and session:
-            _PRESENCE["sessions"].pop(session, None)
-            if _PRESENCE["ever"] and not _PRESENCE["sessions"]:
+            was_open = _PRESENCE["sessions"].pop(session, None) is not None
+            if (_PRESENCE["ever"] and not _PRESENCE["sessions"]
+                    and (was_open or _PRESENCE["close_at"] is None)):
                 _PRESENCE["close_at"] = now + CLOSE_GRACE
         return {"ok": True, "faces_open": len(_PRESENCE["sessions"]),
                 "closing": _PRESENCE["close_at"] is not None}
@@ -191,10 +215,12 @@ def _presence(session, state):
 def _presence_watchdog():
     while True:
         time.sleep(0.5)
+        now = time.monotonic()
         with _PRESENCE_LOCK:
+            _prune_presence(now)
             due = (_PRESENCE["close_at"] is not None
                    and not _PRESENCE["sessions"]
-                   and time.monotonic() >= _PRESENCE["close_at"])
+                   and now >= _PRESENCE["close_at"])
         if due:
             _shutdown_bridge()
 
