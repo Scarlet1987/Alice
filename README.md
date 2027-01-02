@@ -2,15 +2,23 @@
 
 A local-first character-chat app. You author the main character, the AI writes the supporting cast, and everything runs on your machine.
 
-One-time purchase, no cloud, no account. Your characters, worlds, and chats stay on your machine.
+Free in beta ($25 one-time from v2.0), no cloud, no account. Your characters, worlds, and chats stay on your machine.
 
 Web home: https://scarlet1987.github.io — the redesigned GitHub homepage, and the web home for this repo.
 
 ## Get Alice
 
-**[Download Alice (ZIP)](https://github.com/Scarlet1987/Alice/archive/refs/heads/main.zip)**
+**[Download Alice v1.1.0-beta — free beta (ZIP, 2.7 MB)](https://github.com/Scarlet1987/Alice/releases/download/v1.1.0-beta/Alice-v1.1.0-beta.zip)**
 
-Or on this page, click the green **Code** button, then **Download ZIP**.
+Windows or Linux. No account, no cloud; your characters and chats stay
+on your machine. Alice needs Python 3. The first install fetches a model
+that fits your graphics card, several GB, checksum-verified — after that,
+Alice runs offline.
+
+SHA256: `c641191f5885d9eb788bb3d8a98ec2737b8a3b40c4086d9b5685d349f08b8ab6`
+
+Prefer the newest code instead? Click the green **Code** button above,
+then **Download ZIP**.
 
 1. Unzip the download.
 2. Open the unzipped folder, then open the `workbench` folder inside it.
